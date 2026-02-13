@@ -572,8 +572,8 @@ export default function Page() {
         const updateZoomSettings = () => {
             if (window.innerWidth < 768) {
                 // Mobile
-                setMaxZoom(150);
-                setZoom(150);
+                setMaxZoom(125);
+                setZoom(125);
             } else {
                 // Tablet/Desktop
                 setMaxZoom(375);
