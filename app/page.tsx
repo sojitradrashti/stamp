@@ -1,0 +1,3025 @@
+"use client"
+
+import jsPDF from "jspdf";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+import { FaBold, FaCaretDown, FaCopy, FaItalic, FaUnderline } from "react-icons/fa";
+import { MdFormatAlignCenter, MdFormatAlignLeft, MdFormatAlignRight } from "react-icons/md";
+
+
+
+const FONTS: FontOption[] = [
+    {
+        name: "Americana [Fett]",
+        css: "font-serif font-bold",
+        family: "serif", // fallback
+    },
+    {
+        name: "Arial [Fett] [Kursiv]",
+        css: "font-sans font-bold italic",
+        family: "Arial",
+    },
+    {
+        name: "Arnold Böcklin No.2",
+        css: "font-[fantasy]",
+        family: "fantasy",
+    },
+    {
+        name: "Broadway [Fett]",
+        css: "font-bold",
+        family: "Broadway",
+    },
+    {
+        name: "Comic Sans [Fett]",
+        css: "font-[Comic_Sans_MS] font-bold",
+        family: "Comic Sans MS",
+    },
+    {
+        name: "Compliment",
+        css: "font-cursive",
+        family: "cursive",
+    },
+    {
+        name: "Data Seventy",
+        css: "font-mono",
+        family: "monospace",
+    },
+    {
+        name: "English 157",
+        css: "font-cursive italic",
+        family: "cursive",
+    },
+    {
+        name: "Enviro",
+        css: "font-sans",
+        family: "sans-serif",
+    },
+    {
+        name: "Equinox",
+        css: "font-bold",
+        family: "sans-serif",
+    },
+    {
+        name: "Expresso",
+        css: "font-bold",
+        family: "sans-serif",
+    },
+    {
+        name: "Felt Tip Roman",
+        css: "font-cursive",
+        family: "cursive",
+    },
+    {
+        name: "Friz Quadrata",
+        css: "font-serif",
+        family: "serif",
+    },
+    {
+        name: "Handel Gothic",
+        css: "font-bold",
+        family: "sans-serif",
+    },
+    {
+        name: "Hobo",
+        css: "font-cursive",
+        family: "cursive",
+    },
+    {
+        name: "Isabelle Layne",
+        css: "font-serif",
+        family: "serif",
+    },
+    {
+        name: "Lifehack",
+        css: "font-cursive",
+        family: "cursive",
+    },
+    {
+        name: "Moonflower",
+        css: "font-mono uppercase tracking-widest",
+        family: "monospace",
+    },
+    {
+        name: "Onyx",
+        css: "font-bold",
+        family: "sans-serif",
+    },
+    {
+        name: "Script Bold",
+        css: "font-cursive font-bold",
+        family: "cursive",
+    },
+    {
+        name: "Souvenir Gothic",
+        css: "font-sans",
+        family: "sans-serif",
+    },
+    {
+        name: "Times New Roman [Fett] [Kursiv]",
+        css: "font-serif font-bold italic",
+        family: "Times New Roman",
+    },
+    {
+        name: "VAG Rundschrift [Fett]",
+        css: "font-sans font-bold",
+        family: "sans-serif",
+    },
+    {
+        name: "Verdana [Fett] [Kursiv]",
+        css: "font-[Verdana] font-bold italic",
+        family: "Verdana",
+    },
+    {
+        name: "Wittenberger Fraktur [Fett]",
+        css: "font-cursive font-bold",
+        family: "cursive",
+    },
+];
+
+
+const FONT_SIZES = [
+    "Auto",
+    ...Array.from({ length: 141 }, (_, i) => `${i + 10}pt`),
+];
+
+const CLIPART_DATA = {
+    Flowers: [
+        "/assets/clipart/flowers-1.svg",
+        "/assets/clipart/flowers-2.svg",
+        "/assets/clipart/flowers-3.svg",
+        "/assets/clipart/flowers-4.svg",
+        "/assets/clipart/flowers-5.svg",
+        "/assets/clipart/flowers-6.svg",
+    ],
+    Comic: [
+        "/assets/clipart/comic-1.svg",
+        "/assets/clipart/comic-2.svg",
+        "/assets/clipart/comic-3.svg",
+        "/assets/clipart/comic-4.svg",
+        "/assets/clipart/comic-5.svg",
+        "/assets/clipart/comic-6.svg",
+        "/assets/clipart/comic-7.svg",
+        "/assets/clipart/comic-8.svg",
+        "/assets/clipart/comic-9.svg",
+        "/assets/clipart/comic-10.svg",
+
+
+    ],
+    Unicorn: [
+        "/assets/clipart/unicorn-1.svg",
+        "/assets/clipart/unicorn-2.svg",
+        "/assets/clipart/unicorn-3.svg",
+    ],
+    Halloween: [
+        "/assets/clipart/halloween-1.svg",
+        "/assets/clipart/halloween-2.svg",
+        "/assets/clipart/halloween-3.svg",
+    ],
+    Bookplate: [
+        "/assets/clipart/bookplate-1.svg",
+        "/assets/clipart/bookplate-2.svg",
+        "/assets/clipart/bookplate-3.svg",
+        "/assets/clipart/bookplate-5.svg",
+        "/assets/clipart/bookplate-6.svg",
+
+    ],
+    Geocaching: [
+        "/assets/clipart/geocaching-1.svg",
+        "/assets/clipart/geocaching-2.svg",
+        "/assets/clipart/geocaching-3.svg",
+        "/assets/clipart/geocaching-4.svg",
+        "/assets/clipart/geocaching-5.svg",
+        "/assets/clipart/geocaching-6.svg",
+        "/assets/clipart/geocaching-7.svg",
+        "/assets/clipart/geocaching-8.svg",
+        "/assets/clipart/geocaching-9.svg",
+    ],
+
+} as const;
+
+
+
+type ClipartCategory = keyof typeof CLIPART_DATA;
+
+
+
+type FontOption = {
+    name: string;
+    css: string;
+    family: string;
+};
+type Line = {
+    text: string;
+    font: FontOption;
+    size: string; // "Auto" | "24pt" etc
+    bold: boolean;
+    italic: boolean;
+    underline: boolean;
+    inverted: boolean;
+    invertPadding: number;
+    align: "left" | "center" | "right";
+    verticalAlign: "top" | "center" | "bottom";
+    letterSpacing: number; // WIDTH control
+    x: number; // horizontal position
+    y: number; // vertical position
+};
+type FrameConfig = {
+    enabled: boolean;
+    strength: number;
+    type: | "single" | "double" | "outline-thick" | "inline-thick";
+
+    style: "round" | "dash" | "dot" | "mix";
+    shape: "square" | "round";
+    pages: "single" | "double" | "all";
+    radius: number;
+};
+
+
+type StampImage = {
+    src: string;
+    width: number;
+    height: number;
+    x: number;
+    y: number;
+};
+
+
+
+
+const createEmptyLine = (): Line => ({
+    text: "",
+    font: FONTS[0],
+    size: "Auto",
+    bold: false,
+    italic: false,
+    underline: false,
+    inverted: false,
+    invertPadding: 6,
+    align: "center",
+    verticalAlign: "center",
+    letterSpacing: 0,
+    x: 0,
+    y: 0,
+});
+const MIN_INVERT_PADDING = 2;
+const MAX_INVERT_PADDING = 16;
+const LINE_GAP_PX = 4; // ≈ 1mm
+
+function clamp(value: number, min: number, max: number) {
+    return Math.max(min, Math.min(max, value));
+}
+
+
+
+
+
+
+export default function Page() {
+
+
+    const [activeTab, setActiveTab] = useState<"text" | "frame" | "graphic" | "clipart">("text");
+    const [lines, setLines] = useState<Line[]>([
+        createEmptyLine(),
+    ]);
+
+    const [mounted, setMounted] = useState(false);
+    const [frame, setFrame] = useState<FrameConfig>({
+        enabled: false,
+        strength: 1,
+        type: "single",
+        style: "round",
+        shape: "square",
+        pages: "single",
+        radius: 5,
+    });
+
+    const [graphicImage, setGraphicImage] = useState<StampImage | null>(null);
+    const [clipartImage, setClipartImage] = useState<StampImage | null>(null);
+
+    const dragRef = useRef<{ type: "text" | "image"; index?: number } | null>(null);
+
+
+
+    useEffect(() => {
+        setMounted(true);
+    }, []);
+
+    const MIN_ZOOM = 25;
+    const MAX_ZOOM = 375;
+    const STEP = 25;
+
+    // Base sizes
+    const MM_TO_PX = 96 / 25.4;
+    const MM_PX = MM_TO_PX;
+
+
+
+    const RULER = 36;
+    const CANVAS_W = 50 * MM_TO_PX; // ≈ 189px
+    const CANVAS_H = 30 * MM_TO_PX; // ≈ 113px
+
+
+    const CANVAS_MARGIN = 8; // m-2
+    const BORDER = 2; // 1px each side
+
+    const [zoom, setZoom] = useState(375);
+    const scale = zoom / 100;
+
+    const BASE_W = 50 * MM_TO_PX;
+    const BASE_H = 30 * MM_TO_PX;
+
+    // const viewW = BASE_W / scale;
+    // const viewH = BASE_H / scale;
+    const STAMP_W = BASE_W;
+    const STAMP_H = BASE_H;
+
+    const scaledW = BASE_W * scale;
+    const scaledH = BASE_H * scale;
+
+    // const TEXT_SAFE_PADDING = 10;
+
+
+
+
+
+    const BASE_WIDTH =
+        RULER + CANVAS_W + CANVAS_MARGIN + BORDER;
+
+    const BASE_HEIGHT =
+        RULER + CANVAS_H + CANVAS_MARGIN + BORDER;
+
+    const tabClass = (tab: string) =>
+        `rounded-[10px] py-[10px] border border-blue-900 transition
+   ${activeTab === tab
+            ? "bg-blue-900 text-white"
+            : "bg-white text-blue-900 "
+        }`;
+
+    const getBaseY = (
+        line: Line,
+        fontSize: number,
+        totalTextHeight: number
+    ) => {
+        switch (line.verticalAlign) {
+            case "top":
+                return 0;
+
+            case "center":
+                return (STAMP_H - totalTextHeight) / 2;
+
+            case "bottom":
+                return STAMP_H - totalTextHeight;
+
+            default:
+                return 0;
+        }
+    };
+
+
+
+
+    const startDragText = (e: React.MouseEvent, index: number) => {
+        dragRef.current = { type: "text", index };
+    };
+
+    const startDragImage = (e: React.MouseEvent) => {
+        dragRef.current = { type: "image" };
+    };
+
+    useEffect(() => {
+        const handleMove = (e: MouseEvent) => {
+            if (!dragRef.current) return;
+
+            const svg = document.querySelector("svg");
+            if (!svg) return;
+
+            const rect = svg.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / scale;
+            const y = (e.clientY - rect.top) / scale;
+
+            if (dragRef.current?.type === "text") {
+                const index = dragRef.current.index;
+
+                if (index === undefined) return;
+
+                setLines(prev => {
+                    if (!prev[index]) return prev;
+
+                    const copy = [...prev];
+
+                    copy[index] = {
+                        ...copy[index],
+                        x: x - STAMP_W / 2,
+                        y: y - STAMP_H / 2,
+                    };
+
+                    return copy;
+                });
+            }
+
+
+            if (dragRef.current.type === "image") {
+
+                setGraphicImage(img =>
+                    img && {
+                        ...img,
+                        x: x - img.width / 2,
+                        y: y - img.height / 2,
+                    }
+                );
+
+                setClipartImage(img =>
+                    img && {
+                        ...img,
+                        x: x - img.width / 2,
+                        y: y - img.height / 2,
+                    }
+                );
+            }
+
+
+        };
+
+        const handleUp = () => {
+            dragRef.current = null;
+        };
+
+        window.addEventListener("mousemove", handleMove);
+        window.addEventListener("mouseup", handleUp);
+
+        return () => {
+            window.removeEventListener("mousemove", handleMove);
+            window.removeEventListener("mouseup", handleUp);
+        };
+    }, [scale]);
+
+    const handlePrintPDF = () => {
+        const svg = document.querySelector("svg");
+        if (!svg) return;
+
+        // ---- Clone SVG so editor is not affected ----
+        const clonedSvg = svg.cloneNode(true) as SVGSVGElement;
+
+        // ---- Remove outer canvas border (first rect only) ----
+        const outerRect = clonedSvg.querySelector("rect");
+        if (outerRect) {
+            outerRect.setAttribute("stroke", "none");
+        }
+
+        const serializer = new XMLSerializer();
+        const svgString = serializer.serializeToString(clonedSvg);
+
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        const img = new window.Image();
+        const blob = new Blob([svgString], {
+            type: "image/svg+xml;charset=utf-8",
+        });
+
+        const url = URL.createObjectURL(blob);
+
+        img.onload = () => {
+            const DPI = 300; // professional print DPI
+            const MM_TO_INCH = 1 / 25.4;
+
+            // Calculate required pixel size for true 300 DPI
+            const printWidthPx = 50 * MM_TO_INCH * DPI;   // ≈ 590px
+            const printHeightPx = 30 * MM_TO_INCH * DPI;  // ≈ 354px
+
+            canvas.width = printWidthPx;
+            canvas.height = printHeightPx;
+
+            // Scale drawing to match new resolution
+            ctx.setTransform(
+                printWidthPx / BASE_W,
+                0,
+                0,
+                printHeightPx / BASE_H,
+                0,
+                0
+            );
+
+            ctx.drawImage(img, 0, 0);
+
+            const imgData = canvas.toDataURL("image/png", 1.0);
+
+            const pdf = new jsPDF("p", "mm", "a4");
+
+            // ===== TITLE =====
+            pdf.setFontSize(24);
+            pdf.text("Holzstempel", 105, 25, { align: "center" });
+
+            // ---- Stamp placement (REAL SIZE 50x30 mm) ----
+            const stampW = 50;
+            const stampH = 30;
+            const stampX = (210 - stampW) / 2;
+            const stampY = 65;
+
+            // ---- Grey background only around frame ----
+            const margin = frame?.enabled
+                ? Math.max(4, frame.strength * 2)
+                : 4;
+
+            pdf.setFillColor(170, 170, 170);
+            pdf.rect(
+                stampX - margin,
+                stampY - margin,
+                stampW + margin * 2,
+                stampH + margin * 2,
+                "F"
+            );
+
+            // ---- Add stamp (now high resolution) ----
+            pdf.addImage(
+                imgData,
+                "PNG",
+                stampX,
+                stampY,
+                stampW,
+                stampH
+            );
+
+            // ===== FOOTER =====
+            pdf.setFontSize(16);
+            pdf.text("Abdruckfläche 50x30 mm", 105, stampY + stampH + 25, {
+                align: "center",
+            });
+
+            pdf.setFontSize(10);
+            pdf.text(
+                "(umlaufend benötigen wir 1mm freien Raum)",
+                105,
+                stampY + stampH + 32,
+                { align: "center" }
+            );
+
+            pdf.save("stamp-preview.pdf");
+
+            URL.revokeObjectURL(url);
+        };
+
+
+        img.src = url;
+    };
+
+
+
+
+
+
+
+
+
+    return (
+        <>
+            <div className="">
+                <div className="    mx-auto  lg:max-w-5xl xl:max-w-6xl md:max-w-3xl sm:px-0 px-0 lg:px-8 xl:px-0
+            py-[40px]">
+
+                    <h1 className="text-[40px] font-medium text-blue-900 mb-4">Wooden Stamps - Create Your Own Stamp
+                    </h1>
+
+
+
+                    <div className="flex justify-between">
+                        <div className="relative w-fit">
+
+                            {/* TOP RULER */}
+                            <div className=" relative ml-3"
+                                style={{ width: `${CANVAS_W * scale}px` }}>
+
+
+                                {/* TICKS */}
+                                <div className="flex h-full items-end ">
+                                    {Array.from({ length: 51 }).map((_, i) => (
+                                        <div
+                                            key={i}
+                                            className="relative"
+                                            style={{ width: `${MM_PX * scale}px` }}
+                                        >
+                                            <div
+                                                className={`mx-auto bg-black ${i % 10 === 0
+                                                    ? "h-4 w-[1px]"
+                                                    : i % 5 === 0
+                                                        ? "h-3 w-[1px]"
+                                                        : "h-2 w-[1px]"
+                                                    }`}
+                                            />
+                                            {i % 10 === 0 && (
+                                                <div className="absolute -top-4 left-1/2 -translate-x-1/2 text-xs">
+                                                    {i}
+                                                </div>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+
+                            <div className="flex">
+
+                                {/* LEFT RULER */}
+                                <div className=" relative "
+                                    style={{ height: `${CANVAS_H}px` }}>
+                                    <div className="flex flex-col">
+                                        {Array.from({ length: 31 }).map((_, i) => (
+                                            <div
+                                                key={i}
+                                                className="relative"
+                                                style={{ height: `${MM_PX * scale}px` }}
+
+                                            >
+                                                <div
+                                                    className={`mx-auto bg-black  ${i % 10 === 0
+                                                        ? "w-4 h-[1px]"
+                                                        : i % 5 === 0
+                                                            ? "w-3 h-[1px]"
+                                                            : "w-2 h-[1px]"
+                                                        }`}
+                                                />
+                                                {i % 10 === 0 && (
+                                                    <div className="absolute -top-2 -left-4  text-xs">
+                                                        {i}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+
+                                {/* MAIN CANVAS */}
+                                <div
+                                    style={{
+                                        width: scaledW,
+                                        height: scaledH,
+                                        position: "relative",
+                                    }}
+                                >
+                                    <div
+                                        style={{
+                                            transform: `scale(${scale})`,
+                                            transformOrigin: "top left",
+                                            position: "absolute",
+                                            top: 0,
+                                            left: 0,
+                                        }}
+                                    >
+                                        <svg
+                                            width={BASE_W}
+                                            height={BASE_H}
+                                            preserveAspectRatio="xMinYMin"
+
+                                        >
+                                            {/* ========================= */}
+                                            {/* BACKGROUND + BORDER */}
+                                            {/* ========================= */}
+                                            <rect
+                                                x="0"
+                                                y="0"
+                                                width={STAMP_W}
+                                                height={STAMP_H}
+                                                fill="white"
+                                                stroke="black"
+                                                strokeWidth={1}
+                                            />
+                                            {frame.enabled && (
+                                                <StampFrame frame={frame} STAMP_W={STAMP_W}
+                                                    STAMP_H={STAMP_H} />
+                                            )}
+
+                                            {/* ========================= */}
+                                            {/* TEXT CONTENT */}
+                                            {/* ========================= */}
+                                            {mounted &&
+                                                (() => {
+                                                    const visibleLines = lines.filter(l => l.text.trim() !== "");
+
+                                                    const fontSizes = visibleLines.map(l =>
+                                                        l.size === "Auto"
+                                                            ? getAutoFontSize(l.text, CANVAS_W)
+                                                            : parseFloat(l.size)
+                                                    );
+
+                                                    const textMetrics = visibleLines.map((l, i) =>
+                                                        measureTextMetrics(l.text, fontSizes[i], l.font.family)
+                                                    );
+
+                                                    const textHeights = textMetrics.map(m => m.height);
+
+
+                                                    const totalTextHeight =
+                                                        textHeights.reduce((sum, h) => sum + h, 0) +
+                                                        Math.max(0, visibleLines.length - 1) * LINE_GAP_PX;
+
+                                                    return visibleLines.map((line, i) => {
+                                                        const fontSizePx = fontSizes[i];
+
+                                                        const prevLinesHeight = textHeights
+                                                            .slice(0, i)
+                                                            .reduce((sum, h) => sum + h + LINE_GAP_PX, 0);
+
+                                                        const baseY = getBaseY(line, fontSizePx, totalTextHeight);
+
+                                                        const textWidth = measureTextWidth(line.text, fontSizePx);
+                                                        const textHeight = textHeights[i];
+                                                        const padding = line.invertPadding;
+
+                                                        const xBase =
+                                                            line.align === "left"
+                                                                ? line.x
+                                                                : line.align === "center"
+                                                                    ? STAMP_W / 2 + line.x
+                                                                    : STAMP_W + line.x;
+
+                                                        const metrics = textMetrics[i];
+
+                                                        let yText;
+
+                                                        switch (line.verticalAlign) {
+                                                            case "top":
+                                                                yText =
+                                                                    metrics.ascent +
+                                                                    prevLinesHeight +
+                                                                    line.y;
+                                                                break;
+
+                                                            case "center":
+                                                                yText =
+                                                                    (STAMP_H - totalTextHeight) / 2 +
+                                                                    prevLinesHeight +
+                                                                    metrics.ascent +
+                                                                    line.y;
+                                                                break;
+
+                                                            case "bottom":
+                                                                yText =
+                                                                    STAMP_H -
+                                                                    totalTextHeight +
+                                                                    prevLinesHeight +
+                                                                    metrics.ascent +
+                                                                    line.y;
+                                                                break;
+
+
+
+                                                        }
+
+
+                                                        const yRect = yText - metrics.ascent - padding;
+
+                                                        return (
+                                                            <g key={i}>
+                                                                {/* INVERT BACKGROUND (SQUARE, CENTERED) */}
+                                                                {line.inverted && (
+                                                                    <rect
+                                                                        x={
+                                                                            line.align === "left"
+                                                                                ? xBase - padding
+                                                                                : line.align === "center"
+                                                                                    ? xBase - textWidth / 2 - padding
+                                                                                    : xBase - textWidth - padding
+                                                                        }
+                                                                        y={yRect}
+                                                                        width={textWidth + padding * 2}
+                                                                        height={textHeight + padding * 2}
+                                                                        fill="#000000"
+                                                                    />
+                                                                )}
+
+                                                                {/* TEXT */}
+                                                                <text
+                                                                    x={xBase}
+                                                                    y={yText}
+                                                                    textAnchor={
+                                                                        line.align === "left"
+                                                                            ? "start"
+                                                                            : line.align === "center"
+                                                                                ? "middle"
+                                                                                : "end"
+                                                                    }
+                                                                    fontSize={fontSizePx}
+                                                                    fontWeight={line.bold ? "bold" : "normal"}
+                                                                    fontStyle={line.italic ? "italic" : "normal"}
+                                                                    fontFamily={line.font.family}
+                                                                    letterSpacing={line.letterSpacing}
+                                                                    fill={line.inverted ? "#ffffff" : "#000000"}
+                                                                    textDecoration={line.underline ? "underline" : "none"}
+                                                                    style={{
+                                                                        textDecorationColor: line.inverted ? "#ffffff" : "#000000",
+                                                                        cursor: "move"
+                                                                    }}
+                                                                    onMouseDown={(e) => startDragText(e, i)}
+
+                                                                >
+                                                                    {line.text}
+                                                                </text>
+                                                            </g>
+                                                        );
+
+
+                                                    });
+                                                })()}
+
+                                            {(graphicImage || clipartImage) && (
+                                                <image
+                                                    href={(graphicImage || clipartImage)!.src}
+                                                    x={(graphicImage || clipartImage)!.x}
+                                                    y={(graphicImage || clipartImage)!.y}
+                                                    width={(graphicImage || clipartImage)!.width}
+                                                    height={(graphicImage || clipartImage)!.height}
+                                                    preserveAspectRatio="xMidYMid meet"
+                                                    onMouseDown={startDragImage}
+                                                    style={{ cursor: "move" }}
+                                                />
+                                            )}
+
+
+
+                                        </svg>
+                                    </div>
+                                </div>
+
+
+                                {/* </div> */}
+                                {/* </div> */}
+                            </div>
+                        </div>
+
+                        <div className="">
+                            <button
+                                onClick={handlePrintPDF}
+                                className="bg-blue-900 text-white px-4 py-2 rounded-lg ml-4"
+                            >
+                                Print Stamp (PDF)
+                            </button>
+                        </div>
+
+                    </div>
+
+
+                    {/* </div> */}
+
+                    <div className="flex gap-4 items-center pl-10 mt-5">
+                        <button
+                            onClick={() =>
+                                setZoom(z => Math.max(z - STEP, MIN_ZOOM))
+                            }
+                            className="border border-gray-800 rounded-[5px] w-[50px] h-[50px] flex justify-center"
+                        >
+                            <Image
+                                src="/assets/Linear/Essentional, UI/Minus Circle.svg"
+                                alt="zoom out"
+                                width={24}
+                                height={24}
+                            />
+                        </button>
+
+                        <button
+                            onClick={() => setZoom(100)}
+                            className="border border-gray-800 rounded-[5px] w-[50px] h-[50px]"
+                        >
+                            1:1
+                        </button>
+
+                        <h1 className="min-w-[60px] text-center font-medium">
+                            {zoom}%
+                        </h1>
+
+                        <button
+                            onClick={() => setZoom(MAX_ZOOM)}
+                            className="border border-gray-800 rounded-[5px] w-[50px] h-[50px]"
+                        >
+                            MAX
+                        </button>
+                        <button
+                            onClick={() =>
+                                setZoom(z => Math.min(z + STEP, MAX_ZOOM))
+                            }
+                            className="border border-gray-800 rounded-[5px] w-[50px] h-[50px] flex justify-center"
+                        >
+                            <Image
+                                src="/assets/Linear/Essentional, UI/Add Circle.svg"
+                                alt="zoom in"
+                                width={24}
+                                height={24}
+                            />
+                        </button>
+
+
+
+                    </div>
+
+                    <div className="flex gap-3 mt-6">
+                        <button
+                            onClick={() => setActiveTab("text")}
+                            className={`${tabClass("text")} w-[100px]`}
+                        >
+                            Text
+                        </button>
+
+                        <button
+                            onClick={() => setActiveTab("frame")}
+                            className={`${tabClass("frame")} w-[150px]`}
+                        >
+                            Frame
+                        </button>
+
+                        <button
+                            onClick={() => setActiveTab("graphic")}
+                            className={`${tabClass("graphic")} w-[150px]`}
+                        >
+                            Graphic / Logo
+                        </button>
+
+                        <button
+                            onClick={() => setActiveTab("clipart")}
+                            className={`${tabClass("clipart")} w-[150px]`}
+                        >
+                            Clipart
+                        </button>
+                    </div>
+                    <div className="mt-4 h-[520px]">
+                        {activeTab === "text" && (
+                            <TextPanel lines={lines}
+                                setLines={setLines}
+                                CANVAS_W={CANVAS_W}
+                                STAMP_W={STAMP_W}
+                                STAMP_H={STAMP_H}
+                                stampImage={graphicImage || clipartImage} />
+                        )}
+
+                        {activeTab === "frame" && <FramePanel frame={frame} setFrame={setFrame} />}
+                        {activeTab === "graphic" && (
+                            <GraphicPanel
+                                lines={lines}
+                                stampImage={graphicImage}
+                                setStampImage={setGraphicImage}
+
+                                onSelect={(img) => {
+                                    setClipartImage(null);
+                                    setGraphicImage(img);
+                                }}
+                                STAMP_W={STAMP_W}
+                                STAMP_H={STAMP_H}
+                                frame={frame}
+                            />
+                        )}
+
+
+
+                        {activeTab === "clipart" && <ClipartPanel
+                            stampImage={clipartImage}
+                            setStampImage={setClipartImage}
+                            clearGraphic={() => setGraphicImage(null)}
+                            STAMP_W={STAMP_W}
+                            STAMP_H={STAMP_H}
+                            frame={frame}
+                        />}
+                    </div>
+
+
+                </div>
+            </div >
+        </>
+    );
+}
+
+
+function TextPanel({
+    lines,
+    setLines,
+    CANVAS_W,
+    STAMP_W,
+    STAMP_H,
+    stampImage,
+}: {
+    lines: Line[];
+    setLines: React.Dispatch<React.SetStateAction<Line[]>>;
+    CANVAS_W: number;
+    STAMP_W: number;
+    STAMP_H: number;
+    stampImage: StampImage | null;
+}) {
+    const HEADER = [
+        "#",
+        "Content",
+        "Font",
+        "Size",
+        "Options",
+        "Alignment:",
+        "Width",
+        "Position",
+    ];
+
+    const updateAllLines = (updater: (line: Line) => Line) => {
+        setLines(prev => prev.map(updater));
+    };
+    return (
+        <>
+            <div className="mt-4 flex justify-between border border-gray-200 rounded-[12px] p-2 items-center">
+                <div className=" flex gap-[20px] items-center">
+
+
+                    {/* Alignment */}
+                    <div className="flex gap-3 items-center">
+                        <h1 className="text-sm font-medium">Alignment:</h1>
+
+                        <div className="flex gap-3 items-center">
+                            <button
+                                onClick={() =>
+                                    updateAllLines(line => ({ ...line, align: "left" }))
+                                }
+                                className="border border-gray-300 rounded-[10px] p-2 hover:bg-blue-900 hover:text-white transition">
+                                <MdFormatAlignLeft size={22} />
+                            </button>
+
+                            <button
+                                onClick={() =>
+                                    updateAllLines(line => ({ ...line, align: "center" }))
+                                }
+                                className="border border-gray-300 rounded-[10px] p-2 hover:bg-blue-900 hover:text-white transition">
+                                <MdFormatAlignCenter size={22} />
+                            </button>
+
+                            <button className="border border-gray-300 rounded-[10px] p-2 hover:bg-blue-900 hover:text-white transition">
+                                <MdFormatAlignRight
+                                    onClick={() =>
+                                        updateAllLines(line => ({ ...line, align: "right" }))
+                                    }
+                                    size={22} />
+                            </button>
+                        </div>
+                    </div>
+
+
+                    {/* position */}
+
+                    <div className="flex items-center gap-3 ">
+                        <span className="text-sm font-medium">Position:</span>
+
+                        <div className="flex gap-2 items-center ">
+
+                            {/* Left */}
+                            <button
+                                onClick={() =>
+                                    updateAllLines(line => ({
+                                        ...line,
+                                        align: "left",
+                                        x: 0,
+                                    }))
+                                }
+                                className="pos-btn border border-gray-400 w-[30px] h-[30px] rounded-[5px] flex justify-center">
+                                <Image src="/assets/Linear/Arrows/left.svg"
+                                    alt="left" width={10} height={10} />
+                            </button>
+
+                            {/* Double Left */}
+                            <button
+                                onClick={() =>
+                                    updateAllLines(line => ({
+                                        ...line,
+                                        align: "center",
+                                        x: 0,
+                                    }))
+                                }
+                                className="pos-btn border border-gray-400 w-[30px] h-[30px] rounded-[5px] flex justify-center">
+                                <div className="flex leading-none">
+
+                                    <Image src="/assets/Linear/Arrows/right.svg"
+                                        alt="left" width={10} height={10} />
+                                    <Image src="/assets/Linear/Arrows/left.svg"
+                                        alt="left" width={10} height={10} />
+                                </div>
+                            </button>
+
+                            {/* Right */}
+                            <button
+                                onClick={() =>
+                                    updateAllLines(line => ({
+                                        ...line,
+                                        align: "right",
+                                        x: 0,
+                                    }))
+                                }
+                                className="pos-btn border border-gray-400 w-[30px] h-[30px] rounded-[5px] flex justify-center">
+                                <Image src="/assets/Linear/Arrows/right.svg"
+                                    alt="left" width={10} height={10} />
+                            </button>
+
+                            {/* Up */}
+                            <button
+                                onClick={() =>
+                                    updateAllLines(line => ({
+                                        ...line,
+                                        verticalAlign: "top",
+                                        y: 0,
+                                    }))
+                                }
+                                className="pos-btn border border-gray-400 w-[30px] h-[30px] rounded-[5px] flex justify-center">
+                                <Image src="/assets/Linear/Arrows/top.svg"
+                                    alt="left" width={15} height={15} />
+                            </button>
+
+                            {/* Up + Down */}
+                            <button
+                                onClick={() =>
+                                    updateAllLines(line => ({
+                                        ...line,
+                                        verticalAlign: "center",
+                                        y: 0,
+                                    }))
+                                }
+                                className="pos-btn border border-gray-400 w-[30px] h-[30px] rounded-[5px] flex flex-col justify-center">
+                                <div className="flex flex-col leading-none  items-center">
+
+                                    <Image src="/assets/Linear/Arrows/bottom.svg"
+                                        alt="left" width={15} height={15} />
+                                    <Image src="/assets/Linear/Arrows/top.svg"
+                                        alt="left" width={15} height={15} />
+                                </div>
+                            </button>
+
+                            {/* Down */}
+                            <button
+                                onClick={() =>
+                                    updateAllLines(line => ({
+                                        ...line,
+                                        verticalAlign: "bottom",
+                                        y: 0,
+                                    }))
+                                }
+                                className="pos-btn border border-gray-400 w-[30px] h-[30px] rounded-[5px] flex justify-center">
+                                <Image src="/assets/Linear/Arrows/bottom.svg"
+                                    alt="left" width={15} height={15} />
+                            </button>
+
+
+
+
+                            {/* INVERT PADDING */}
+
+                        </div>
+
+                    </div>
+
+                    {/* switch */}
+
+                </div>
+                <ToggleSwitch />
+            </div>
+
+
+            <div className="mt-6 border border-gray-300 rounded-t-[12px] rounded-b-[12px] ">
+                {/* HEADER */}
+                <div className="grid grid-cols-[50px_1fr_120px_90px_150px_130px_90px_140px] bg-[#0b3a78] text-white text-sm font-medium rounded-t-[12px]">
+                    {HEADER.map(h => (
+                        <div key={h} className="px-2 py-2">
+                            {h}
+                        </div>
+                    ))}
+                </div>
+
+                {/* ROWS */}
+                {lines.map((line, index) => (
+                    <div
+                        key={index}
+                        className="grid grid-cols-[50px_1fr_120px_90px_150px_130px_90px_140px] 
+                        items-center border-t border-gray-300 text-sm">
+                        {/* # */}
+                        <div className="p-2 flex items-center gap-1">
+                            {/* <input type="checkbox" /> */}
+                            {index + 1}.
+                        </div>
+
+                        {/* CONTENT */}
+                        <div className="p-2">
+                            <input
+                                value={lines[index].text}
+                                onChange={(e) => {
+                                    const copy = [...lines];
+                                    copy[index].text = e.target.value;
+                                    setLines(copy);
+                                }}
+                                className="w-full border border-gray-300 px-2 py-1 rounded-[3px]
+        flex justify-between items-center text-sm bg-white"/>
+
+                        </div>
+
+                        {/* FONT */}
+                        <div className="p-2">
+                            <FontDropdown
+                                value={lines[index].font}
+                                onChange={(font) => {
+                                    const copy = [...lines];
+                                    copy[index].font = font;
+                                    setLines(copy);
+                                }}
+                            />
+
+
+                        </div>
+
+                        {/* SIZE */}
+                        <div className="p-2">
+                            <FontSizeDropdown
+                                value={lines[index].size}
+                                onChange={(size) => {
+                                    const copy = [...lines];
+                                    copy[index].size = size;
+                                    setLines(copy);
+                                }}
+                            />
+
+
+                        </div>
+
+                        {/* OPTIONS */}
+                        <div className="p-2 flex gap-1">
+                            <IconBtn
+                                active={line.bold}
+                                onClick={() => {
+                                    const copy = [...lines];
+                                    copy[index].bold = !copy[index].bold;
+                                    setLines(copy);
+                                }}
+                            >
+                                <FaBold />
+                            </IconBtn>
+
+                            <IconBtn
+                                active={line.italic}
+                                onClick={() => {
+                                    const copy = [...lines];
+                                    copy[index].italic = !copy[index].italic;
+                                    setLines(copy);
+                                }}
+                            >
+                                <FaItalic />
+                            </IconBtn>
+
+                            <IconBtn
+                                active={line.underline}
+                                onClick={() => {
+                                    const copy = [...lines];
+                                    copy[index].underline = !copy[index].underline;
+                                    setLines(copy);
+                                }}
+                            >
+                                <FaUnderline />
+                            </IconBtn>
+
+                            <IconBtn
+                                active={line.inverted}
+                                onClick={() => {
+                                    const copy = [...lines];
+                                    copy[index].inverted = !copy[index].inverted;
+                                    setLines(copy);
+                                }}
+                            >
+                                <FaCopy />
+                            </IconBtn>
+
+                        </div>
+
+                        {/* ORIENTATION */}
+                        <div className="p-2 flex gap-1">
+                            <IconBtn
+                                active={line.align === "left"}
+                                onClick={() => {
+                                    const copy = [...lines];
+                                    copy[index].align = "left";
+                                    setLines(copy);
+                                }}
+                            >
+                                <MdFormatAlignLeft size={22} />
+                            </IconBtn>
+
+                            <IconBtn
+                                active={line.align === "center"}
+                                onClick={() => {
+                                    const copy = [...lines];
+                                    copy[index].align = "center";
+                                    setLines(copy);
+                                }}>
+                                <MdFormatAlignCenter size={22} />
+                            </IconBtn>
+                            <IconBtn
+                                active={line.align === "right"}
+                                onClick={() => {
+                                    const copy = [...lines];
+                                    copy[index].align = "right";
+                                    setLines(copy);
+                                }}><MdFormatAlignRight size={22} />
+                            </IconBtn>
+                        </div>
+
+                        {/* WIDTH */}
+                        <div className="p-2 flex gap-1">
+                            <IconBtn
+                                onClick={() => {
+                                    const copy = [...lines];
+                                    copy[index].letterSpacing -= 0.5;
+                                    setLines(copy);
+                                }}
+                            >
+                                A-
+                            </IconBtn>
+
+                            <IconBtn
+                                onClick={() => {
+                                    const copy = [...lines];
+                                    copy[index].letterSpacing += 0.5;
+                                    setLines(copy);
+                                }}
+                            >
+                                A+
+                            </IconBtn>
+
+                        </div>
+
+                        {/* POSITION */}
+                        <div className="p-2 flex gap-1">
+                            <IconBtn onClick={() => {
+                                setLines(prev => {
+                                    const copy = [...prev];
+                                    copy[index] = moveLine(copy[index], -5, 0, CANVAS_W,
+                                        STAMP_W,
+                                        STAMP_H);
+                                    return copy;
+                                });
+                            }}>
+
+                                <Image src="/assets/Linear/Arrows/left.svg"
+                                    alt="left" width={9} height={9} />
+                            </IconBtn>
+
+
+                            <IconBtn onClick={() => {
+                                setLines(prev => {
+                                    const copy = [...prev];
+                                    copy[index] = moveLine(copy[index], 5, 0, CANVAS_W,
+                                        STAMP_W,
+                                        STAMP_H);
+                                    return copy;
+                                });
+                            }}>
+                                <Image src="/assets/Linear/Arrows/right.svg"
+                                    alt="left"
+                                    width={9} height={9} />
+                            </IconBtn>
+                            <IconBtn onClick={() => {
+                                setLines(prev => {
+                                    const copy = [...prev];
+                                    copy[index] = moveLine(copy[index], 0, -5, CANVAS_W,
+                                        STAMP_W,
+                                        STAMP_H);
+                                    return copy;
+                                });
+                            }}>
+                                <Image src="/assets/Linear/Arrows/top.svg"
+                                    alt="left"
+                                    width={15} height={15} />
+                            </IconBtn>
+                            <IconBtn onClick={() => {
+                                setLines(prev => {
+                                    const copy = [...prev];
+                                    copy[index] = moveLine(copy[index], 0, 5, CANVAS_W,
+                                        STAMP_W,
+                                        STAMP_H);
+                                    return copy;
+                                });
+                            }}>
+
+                                <Image src="/assets/Linear/Arrows/bottom.svg"
+                                    alt="left" width={15} height={15} />
+                            </IconBtn>
+
+
+                            {line.inverted && (
+                                <>
+                                    <IconBtn
+                                        onClick={() => {
+                                            const copy = [...lines];
+                                            copy[index].invertPadding = Math.max(
+                                                MIN_INVERT_PADDING,
+                                                copy[index].invertPadding - 1
+                                            );
+                                            setLines(copy);
+                                        }}
+                                    >
+                                        <h1 className="text-[16px] leading-[24px] font-semibold">−</h1>
+                                    </IconBtn>
+
+                                    <IconBtn
+                                        onClick={() => {
+                                            const copy = [...lines];
+                                            copy[index].invertPadding = Math.min(
+                                                MAX_INVERT_PADDING,
+                                                copy[index].invertPadding + 1
+                                            );
+                                            setLines(copy);
+                                        }}
+                                    >
+                                        <h1 className="text-[16px] leading-[24px] font-semibold">+</h1>
+                                    </IconBtn>
+                                </>
+                            )}
+
+
+                        </div>
+                    </div>
+                ))}
+
+                {/* ADD LINE */}
+                <div
+                    className="flex items-center gap-2 px-3 py-2 ml-2 my-4 text-white  cursor-pointer w-fit rounded-[12px] bg-green-700"
+                    onClick={() =>
+                        setLines(prev => {
+                            const newLine = createEmptyLine();
+
+                            if (stampImage) {
+                                newLine.align = "left";
+                                newLine.x = stampImage.width + 20;
+                            }
+
+                            return [...prev, newLine];
+                        })
+                    }
+
+
+                >
+                    <span className="text-lg">＋</span> Add line
+                </div>
+            </div>
+        </>
+    )
+}
+function FramePanel({
+    frame,
+    setFrame,
+
+}: {
+    frame: FrameConfig;
+    setFrame: React.Dispatch<React.SetStateAction<FrameConfig>>;
+
+}) {
+
+    const RADIUS_STEP = 5;
+    const MIN_RADIUS = 5;
+    const MAX_RADIUS = 50;
+    const padding = 4 + frame.strength * 2;
+
+
+
+
+    return (
+
+        <>
+            <div className="mt-6 flex gap-8">
+                {/* LEFT CONTROLS */}
+                <div className="flex flex-col gap-4">
+
+                    {/* Activated */}
+                    <Row label="Activated:">
+                        <ToggleBtn active={frame.enabled}
+                            onClick={() => setFrame(f => ({ ...f, enabled: true }))}>Yes</ToggleBtn>
+                        <ToggleBtn active={!frame.enabled}
+                            onClick={() => setFrame(f => ({ ...f, enabled: false }))}>No</ToggleBtn>
+                    </Row>
+
+                    {/* Strength */}
+                    <Row label="Strength:">
+                        <IconSquare
+                            disabled={!frame.enabled}
+                            onClick={() =>
+                                setFrame(f => ({
+                                    ...f,
+                                    strength: Math.max(1, f.strength - 1),
+                                }))
+                            }
+                        >
+                            −
+                        </IconSquare>
+
+                        <IconSquare
+                            disabled={!frame.enabled}
+                            onClick={() =>
+                                setFrame(f => ({
+                                    ...f,
+                                    strength: f.strength + 1,
+                                }))
+                            }
+                        >
+                            +
+                        </IconSquare>
+                    </Row>
+
+                    {/* Pages */}
+                    <Row label="Pages:">
+                        <IconSquare
+                            disabled={!frame.enabled}
+                            active={frame.pages === "single"}
+                            onClick={() => setFrame(f => ({ ...f, pages: "single" }))}
+                        >
+                            <div className="w-4 h-4 border border-current" />
+                        </IconSquare>
+
+                        <IconSquare
+                            disabled={!frame.enabled}
+                            active={frame.pages === "double"}
+                            onClick={() => setFrame(f => ({ ...f, pages: "double" }))}
+                        >
+                            <div className="flex flex-col gap-[2px]">
+                                <div className="w-4 h-[2px] bg-current" />
+                                <div className="w-4 h-[2px] bg-current" />
+                            </div>
+                        </IconSquare>
+
+                        <IconSquare
+                            disabled={!frame.enabled}
+                            active={frame.pages === "all"}
+                            onClick={() => setFrame(f => ({ ...f, pages: "all" }))}
+                        >
+                            <div className="flex gap-[2px]">
+                                <div className="w-[2px] h-4 bg-current" />
+                                <div className="w-[2px] h-4 bg-current" />
+                            </div>
+                        </IconSquare>
+                    </Row>
+
+                    {/* Type */}
+                    <Row label="Type:">
+
+                        {/* Single */}
+                        <IconSquare
+                            active={frame.type === "single"}
+                            disabled={!frame.enabled}
+                            onClick={() => setFrame(f => ({ ...f, type: "single" }))}
+                        >
+                            <div className="w-[2px] h-4 bg-current" />
+                        </IconSquare>
+
+                        {/* Double */}
+                        <IconSquare
+                            active={frame.type === "double"}
+                            disabled={!frame.enabled}
+                            onClick={() => setFrame(f => ({ ...f, type: "double" }))}
+                        >
+                            <div className="flex gap-[2px]">
+                                <div className="w-[2px] h-4 bg-current" />
+                                <div className="w-[2px] h-4 bg-current" />
+                            </div>
+                        </IconSquare>
+
+                        {/* Outline Thick */}
+                        <IconSquare
+                            active={frame.type === "outline-thick"}
+                            disabled={!frame.enabled}
+                            onClick={() => setFrame(f => ({ ...f, type: "outline-thick" }))}
+                        >
+                            <div className="flex gap-[2px]">
+                                <div className="w-[2px] h-4 bg-current" />
+                                <div className="w-[4px] h-4 bg-current" />
+                            </div>
+                        </IconSquare>
+
+                        {/* Inline Thick */}
+                        <IconSquare
+                            active={frame.type === "inline-thick"}
+                            disabled={!frame.enabled}
+                            onClick={() => setFrame(f => ({ ...f, type: "inline-thick" }))}
+                        >
+                            <div className="flex gap-[2px]">
+                                <div className="w-[2px] h-4 bg-current" />
+                                <div className="w-[4px] h-4 bg-current" />
+                            </div>
+                        </IconSquare>
+
+                    </Row>
+
+
+                    {/* Style */}
+                    <Row label="Style:">
+                        <IconSquare
+                            active={frame.style === "round"}
+                            disabled={!frame.enabled}
+                            onClick={() => setFrame(f => ({ ...f, style: "round" }))}
+                        >
+                            <div className="w-[2px] h-4 bg-current rounded-full" />
+                        </IconSquare>
+
+                        <IconSquare
+                            active={frame.style === "dash"}
+                            disabled={!frame.enabled}
+                            onClick={() => setFrame(f => ({ ...f, style: "dash" }))}
+                        >
+                            <div className="flex flex-col gap-[2px]">
+                                <div className="w-[2px] h-[4px] bg-current" />
+                                <div className="w-[2px] h-[4px] bg-current" />
+                                <div className="w-[2px] h-[4px] bg-current" />
+                            </div>
+                        </IconSquare>
+
+                        <IconSquare
+                            active={frame.style === "dot"}
+                            disabled={!frame.enabled}
+                            onClick={() => setFrame(f => ({ ...f, style: "dot" }))}
+                        >
+                            <div className="flex flex-col gap-[2px]">
+                                <div className="w-[2px] h-[2px] bg-current rounded-full" />
+                                <div className="w-[2px] h-[2px] bg-current rounded-full" />
+                                <div className="w-[2px] h-[2px] bg-current rounded-full" />
+                                <div className="w-[2px] h-[2px] bg-current rounded-full" />
+                                <div className="w-[2px] h-[2px] bg-current rounded-full" />
+                            </div>
+                        </IconSquare>
+
+                        <IconSquare
+                            active={frame.style === "mix"}
+                            disabled={!frame.enabled}
+                            onClick={() => setFrame(f => ({ ...f, style: "mix" }))}
+                        >
+                            <div className="flex flex-col gap-[2px]">
+                                <div className="w-[2px] h-[4px] bg-current" />
+                                <div className="w-[2px] h-[2px] bg-current rounded-full" />
+                                <div className="w-[2px] h-[4px] bg-current" />
+                                <div className="w-[2px] h-[2px] bg-current rounded-full" />
+                            </div>
+                        </IconSquare>
+                    </Row>
+
+
+                    {/* Shape */}
+                    <Row label="Shape:">
+
+                        <IconSquare
+                            active={frame.shape === "square"}
+                            disabled={!frame.enabled}
+                            onClick={() => setFrame(f => ({ ...f, shape: "square" }))}
+                        >
+                            <div className="w-4 h-4 border border-current" />
+                        </IconSquare>
+
+                        <IconSquare
+                            active={frame.shape === "round"}
+                            disabled={!frame.enabled}
+                            onClick={() => setFrame(f => ({ ...f, shape: "round" }))}
+                        >
+                            <div className="w-4 h-4 border border-current rounded-full" />
+                        </IconSquare>
+
+                        <IconSquare
+                            disabled={frame.shape !== "round"}
+                            onClick={() =>
+                                setFrame(f => ({
+                                    ...f,
+                                    radius: Math.max(MIN_RADIUS, f.radius - RADIUS_STEP),
+                                }))
+                            }
+                        >
+                            −
+                        </IconSquare>
+
+                        <IconSquare
+                            disabled={frame.shape !== "round"}
+                            onClick={() =>
+                                setFrame(f => ({
+                                    ...f,
+                                    radius: Math.min(MAX_RADIUS, f.radius + RADIUS_STEP),
+                                }))
+                            }
+                        >
+                            +
+                        </IconSquare>
+
+                        {/* <div className="relative w-4 h-4">
+                            <div className="absolute top-1/2 left-0 w-4 h-[2px] bg-current -translate-y-1/2" />
+                            <div className="absolute left-1/2 top-0 h-4 w-[2px] bg-current -translate-x-1/2" />
+                        </div> */}
+                        {/* </IconSquare> */}
+                    </Row>
+
+
+                </div>
+                <div className="bg-blue-50 border border-blue-200 rounded-[10px] p-4 w-[300px] h-[120px]   text-sm text-blue-800 flex gap-3 mt-3">
+                    <div className="w-[20px] h-[20px] p-3 rounded-full bg-blue-700 text-white flex items-center justify-center font-bold">
+                        i
+                    </div>
+                    <p>
+                        Once you activate the frame, you can customize it as you wish.
+                        You can determine the thickness, line shape, and style of the frame.
+                    </p>
+
+                </div>
+
+                {/* INFO BOX */}
+
+            </div >
+
+        </>
+    );
+}
+function StampFrame({
+    frame,
+    STAMP_W,
+    STAMP_H,
+}: {
+    frame: FrameConfig;
+    STAMP_W: number;
+    STAMP_H: number;
+}) {
+    const padding = 6
+    const GAP = frame.strength + 4;
+
+    const rectW = STAMP_W - padding * 2;
+    const rectH = STAMP_H - padding * 2;
+
+    const x1 = padding;
+    const y1 = padding;
+    const x2 = STAMP_W - padding;
+    const y2 = STAMP_H - padding;
+
+    /* ================= STYLE ================= */
+
+    let dashArray: string | undefined;
+    if (frame.style === "dash") dashArray = "6 4";
+    if (frame.style === "dot") dashArray = "2 3";
+    if (frame.style === "mix") dashArray = "6 3 2 3";
+
+    const SVG_MAX_RADIUS = Math.min(rectW, rectH) / 2;
+    const rx =
+        frame.shape === "round"
+            ? Math.min(frame.radius, SVG_MAX_RADIUS)
+            : 0;
+
+    const commonStroke = {
+        stroke: "black",
+        strokeDasharray: dashArray,
+        fill: "none",
+        strokeLinecap: "round" as const,
+    };
+
+    /* ================= STROKE WIDTH BY TYPE ================= */
+
+
+
+    const getStrokePair = () => {
+        const base = frame.strength; // strength controls thickness
+
+        switch (frame.type) {
+            case "single":
+                return { outer: base, inner: 0 };
+
+            case "double":
+                return { outer: base, inner: base };
+
+            case "outline-thick":
+                return { outer: base + 2, inner: base };
+
+            case "inline-thick":
+                return { outer: base, inner: base + 2 };
+        }
+    };
+
+
+    const { outer, inner } = getStrokePair();
+
+    return (
+        <>
+            {/* ================= FULL FRAME ================= */}
+            {frame.pages === "single" && (
+                <>
+                    {/* OUTER */}
+                    <rect
+                        x={padding}
+                        y={padding}
+                        width={rectW}
+                        height={rectH}
+                        rx={rx}
+                        ry={rx}
+                        strokeWidth={outer}
+                        {...commonStroke}
+                    />
+
+                    {/* INNER */}
+                    {inner > 0 && (
+                        <rect
+                            x={padding + GAP}
+                            y={padding + GAP}
+                            width={rectW - GAP * 2}
+                            height={rectH - GAP * 2}
+                            rx={rx}
+                            ry={rx}
+                            strokeWidth={inner}
+                            {...commonStroke}
+                        />
+                    )}
+                </>
+            )}
+
+            {/* ================= TOP + BOTTOM ================= */}
+            {frame.pages === "double" && (
+                <>
+                    {/* TOP */}
+                    <line
+                        x1={x1}
+                        y1={y1}
+                        x2={x2}
+                        y2={y1}
+                        strokeWidth={outer}
+                        {...commonStroke}
+                    />
+                    {inner > 0 && (
+                        <line
+                            x1={x1}
+                            y1={y1 + GAP}
+                            x2={x2}
+                            y2={y1 + GAP}
+                            strokeWidth={inner}
+                            {...commonStroke}
+                        />
+                    )}
+
+                    {/* BOTTOM */}
+                    <line
+                        x1={x1}
+                        y1={y2}
+                        x2={x2}
+                        y2={y2}
+                        strokeWidth={outer}
+                        {...commonStroke}
+                    />
+                    {inner > 0 && (
+                        <line
+                            x1={x1}
+                            y1={y2 - GAP}
+                            x2={x2}
+                            y2={y2 - GAP}
+                            strokeWidth={inner}
+                            {...commonStroke}
+                        />
+                    )}
+                </>
+            )}
+
+            {/* ================= LEFT + RIGHT ================= */}
+            {frame.pages === "all" && (
+                <>
+                    {/* LEFT */}
+                    <line
+                        x1={x1}
+                        y1={y1}
+                        x2={x1}
+                        y2={y2}
+                        strokeWidth={outer}
+                        {...commonStroke}
+                    />
+                    {inner > 0 && (
+                        <line
+                            x1={x1 + GAP}
+                            y1={y1}
+                            x2={x1 + GAP}
+                            y2={y2}
+                            strokeWidth={inner}
+                            {...commonStroke}
+                        />
+                    )}
+
+                    {/* RIGHT */}
+                    <line
+                        x1={x2}
+                        y1={y1}
+                        x2={x2}
+                        y2={y2}
+                        strokeWidth={outer}
+                        {...commonStroke}
+                    />
+                    {inner > 0 && (
+                        <line
+                            x1={x2 - GAP}
+                            y1={y1}
+                            x2={x2 - GAP}
+                            y2={y2}
+                            strokeWidth={inner}
+                            {...commonStroke}
+                        />
+                    )}
+                </>
+            )}
+        </>
+    );
+}
+
+
+function GraphicPanel({
+    stampImage,
+    setStampImage,
+    onSelect,
+    STAMP_W,
+    STAMP_H,
+    frame,
+    lines,
+}: {
+    stampImage: StampImage | null;
+    setStampImage: React.Dispatch<React.SetStateAction<StampImage | null>>;
+    onSelect: (img: StampImage) => void;
+    STAMP_W: number;
+    STAMP_H: number;
+    frame: FrameConfig;
+    lines: Line[];
+
+}) {
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const [previews, setPreviews] = useState<string[]>([]);
+    const [open, setOpen] = useState(false);
+
+    const strengths = [60, 100, 140, 180, 220];
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+
+        reader.onload = (event) => {
+            const img = new window.Image();
+            img.onload = () => {
+                generateVariations(img);
+            };
+            img.src = event.target?.result as string;
+        };
+
+        reader.readAsDataURL(file);
+    };
+
+    const generateVariations = (img: HTMLImageElement) => {
+        const results: string[] = [];
+
+        strengths.forEach((threshold) => {
+            const canvas = document.createElement("canvas");
+            const ctx = canvas.getContext("2d");
+            if (!ctx) return;
+
+            canvas.width = img.width;
+            canvas.height = img.height;
+
+            ctx.drawImage(img, 0, 0);
+
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+
+            for (let i = 0; i < data.length; i += 4) {
+                const gray =
+                    0.299 * data[i] +
+                    0.587 * data[i + 1] +
+                    0.114 * data[i + 2];
+
+                const value = gray > threshold ? 255 : 0;
+
+                data[i] = value;
+                data[i + 1] = value;
+                data[i + 2] = value;
+            }
+
+            ctx.putImageData(imageData, 0, 0);
+            results.push(canvas.toDataURL());
+        });
+
+        setPreviews(results);
+        setOpen(true);
+    };
+
+    const alignIcons = [
+        "/assets/top-left.svg",
+        "/assets/top-center.svg",
+        "/assets/top-right.svg",
+        "/assets/left.svg",
+        "/assets/center.svg",
+        "/assets/right.svg",
+        "/assets/bottom-left.svg",
+        "/assets/bottom-center.svg",
+        "/assets/bottom-right.svg",
+    ];
+
+
+    return (
+        <>
+            <div className="mt-6 flex justify-between gap-[50px]">
+                {/* LEFT - Upload Area */}
+                <div className="w-full h-[100px] py-[20px] border-2 border-dashed border-green-500 text-center
+                 rounded-xl cursor-pointer justify-center items-center"
+                    onClick={() => fileInputRef.current?.click()}>
+                    <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        hidden
+                        onChange={handleFileChange}
+                    />
+
+                    <button
+
+                        className="text-green-600 text-lg font-medium cursor-pointer"
+                    >
+                        Select file
+                    </button>
+
+                    <p className="text-sm text-gray-500 mt-2">
+                        Or drag a file over this area
+                    </p>
+                </div>
+
+                {/* RIGHT - Controls */}
+                {stampImage && (
+                    <div className="border border-blue-900 p-4 rounded-lg w-[400px]">
+
+                        {/* Preview */}
+                        <div className="mb-4 flex items-center justify-center h-[120px]">
+                            <img
+                                src={stampImage.src}
+                                className="max-h-[100px] object-contain" />
+                        </div>
+
+                        {/* Alignment Grid */}
+                        <div className="flex justify-between">
+                            <div className="grid grid-cols-3 gap-1 w-[140px]">
+                                {alignIcons.map((icon, index) => {
+                                    const i = Math.floor(index / 3); // row
+                                    const j = index % 3;             // column
+
+                                    return (
+                                        <button
+                                            key={index}
+                                            className="border"
+                                            onClick={() =>
+                                                setStampImage(img => {
+                                                    if (!img) return img;
+
+                                                    const padding = frame?.enabled
+                                                        ? 4 + frame.strength * 2
+                                                        : 0;
+
+                                                    const safeLeft = padding;
+                                                    const safeTop = padding;
+                                                    const safeRight = STAMP_W - padding;
+                                                    const safeBottom = STAMP_H - padding;
+
+                                                    const availableW = safeRight - safeLeft;
+                                                    const availableH = safeBottom - safeTop;
+
+                                                    const newX =
+                                                        safeLeft + (availableW - img.width) * (j / 2);
+
+                                                    const newY =
+                                                        safeTop + (availableH - img.height) * (i / 2);
+
+                                                    return {
+                                                        ...img,
+                                                        x: clamp(newX, safeLeft, safeRight - img.width),
+                                                        y: clamp(newY, safeTop, safeBottom - img.height),
+                                                    };
+                                                })
+                                            }
+                                        >
+                                            <Image
+                                                src={icon}
+                                                alt="align"
+                                                width={42}
+                                                height={42}
+                                            />
+                                        </button>
+                                    );
+                                })}
+                            </div>
+
+                            <div>
+
+                                {/* Move Controls */}
+                                <div className="flex justify-center gap-2 mb-2">
+
+                                    <IconBtn
+                                        onClick={() =>
+                                            setStampImage(img =>
+                                                img && { ...img, y: img.y - 5 }
+                                            )
+                                        }>
+                                        <Image src="/assets/Linear/Arrows/top.svg"
+                                            alt="top" width={15} height={15} />
+
+                                    </IconBtn>
+
+                                </div>
+
+                                <div className="flex justify-center gap-2 ">
+
+                                    <IconBtn
+                                        onClick={() =>
+                                            setStampImage(img =>
+                                                img && { ...img, x: img.x - 5 }
+                                            )
+                                        }>
+                                        <Image src="/assets/Linear/Arrows/left.svg"
+                                            alt="left" width={9} height={9} />
+
+                                    </IconBtn>
+
+
+                                    <IconBtn
+                                        onClick={() =>
+                                            setStampImage(img =>
+                                                img && { ...img, x: img.x + 5 }
+                                            )
+                                        }>
+                                        <Image src="/assets/Linear/Arrows/right.svg"
+                                            alt="right" width={9} height={9} />
+
+                                    </IconBtn>
+
+                                </div>
+
+                                <div className="flex justify-center mt-2">
+                                    <IconBtn
+                                        onClick={() =>
+                                            setStampImage(img =>
+                                                img && { ...img, y: img.y + 5 }
+                                            )
+                                        }>
+                                        <Image src="/assets/Linear/Arrows/bottom.svg"
+                                            alt="bottom" width={15} height={15} />
+
+                                    </IconBtn>
+
+                                </div>
+                            </div>
+                        </div>
+                        {/* Size Control */}
+                        <div className="flex items-center mt-4 gap-3 mb-4 text-white">
+
+                            {/* MINUS */}
+                            <button
+                                onClick={() =>
+                                    setStampImage(img =>
+                                        img && {
+                                            ...img,
+                                            width: Math.max(30, img.width - 10),
+                                            height: Math.max(30, img.height - 10),
+                                        }
+                                    )
+                                }
+                            >
+                                <div className="w-[30px] h-[30px] bg-blue-900 flex items-center justify-center rounded-[4px] text-[22px]">
+                                    –
+                                </div>
+                            </button>
+
+                            {/* SLIDER */}
+                            <input
+                                type="range"
+                                min={30}
+                                max={200}
+                                value={stampImage?.width || 80}
+                                onChange={(e) =>
+                                    setStampImage(img =>
+                                        img && {
+                                            ...img,
+                                            width: Number(e.target.value),
+                                            height: Number(e.target.value),
+                                        }
+                                    )
+                                }
+                                className="flex-1 h-[6px] bg-gray-300 rounded-full appearance-none cursor-pointer
+        [&::-webkit-slider-thumb]:appearance-none
+        [&::-webkit-slider-thumb]:w-5
+        [&::-webkit-slider-thumb]:h-5
+        [&::-webkit-slider-thumb]:bg-blue-900
+        [&::-webkit-slider-thumb]:rounded-full
+        [&::-webkit-slider-thumb]:cursor-pointer"
+                            />
+
+                            {/* PLUS */}
+                            <button
+                                onClick={() =>
+                                    setStampImage(img =>
+                                        img && {
+                                            ...img,
+                                            width: Math.min(200, img.width + 10),
+                                            height: Math.min(200, img.height + 10),
+                                        }
+                                    )
+                                }
+                            >
+                                <div className="w-[30px] h-[30px] bg-blue-900 flex items-center justify-center rounded-[4px] text-[22px]">
+                                    +
+                                </div>
+                            </button>
+                        </div>
+
+
+                        {/* Remove */}
+                        <button
+                            onClick={() => setStampImage(null)}
+                            className="bg-blue-900 text-white w-full py-2 rounded"
+                        >
+                            Remove image
+                        </button>
+                    </div>
+                )}
+            </div>
+
+            {open && (
+                <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+                    <div className="bg-white p-6 rounded-xl w-[600px]">
+                        <h2 className="text-lg font-semibold mb-4">
+                            Select Stamp Version
+                        </h2>
+
+                        <div className="grid grid-cols-5 gap-4">
+                            {previews.map((src, index) => (
+                                <button
+                                    key={index}
+                                    onClick={() => {
+                                        onSelect((prevImg => {
+                                            const defaultSize = 80;
+
+                                            // If text exists → place image LEFT
+                                            const hasText = lines.some(l => l.text.trim() !== "");
+
+                                            if (hasText) {
+                                                return {
+                                                    src,
+                                                    width: defaultSize,
+                                                    height: defaultSize,
+                                                    x: 10,
+                                                    y: (STAMP_H - defaultSize) / 2,
+                                                };
+                                            }
+
+                                            // If no text → center
+                                            return {
+                                                src,
+                                                width: defaultSize,
+                                                height: defaultSize,
+                                                x: (STAMP_W - defaultSize) / 2,
+                                                y: (STAMP_H - defaultSize) / 2,
+                                            };
+                                        })());
+
+                                        setOpen(false);
+                                    }}
+                                    className="border p-2 hover:border-blue-500"
+                                >
+                                    <img
+                                        src={src}
+                                        className="w-full h-[80px] object-contain"
+                                    />
+                                    <div className="text-xs mt-2 text-center">
+                                        {20 + index * 20}%
+                                    </div>
+                                </button>
+                            ))}
+                        </div>
+
+                        <button
+                            onClick={() => setOpen(false)}
+                            className="mt-6 bg-gray-200 px-4 py-2 rounded"
+                        >
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            )}
+        </>
+
+
+    );
+
+}
+
+function ImageControlPanel({
+    stampImage,
+    setStampImage,
+    STAMP_W,
+    STAMP_H,
+    frame,
+}: {
+    stampImage: StampImage | null;
+    setStampImage: React.Dispatch<React.SetStateAction<StampImage | null>>;
+    STAMP_W: number;
+    STAMP_H: number;
+    frame?: FrameConfig;
+}) {
+    if (!stampImage) return null;
+
+    const alignIcons = [
+        "/assets/top-left.svg",
+        "/assets/top-center.svg",
+        "/assets/top-right.svg",
+        "/assets/left.svg",
+        "/assets/center.svg",
+        "/assets/right.svg",
+        "/assets/bottom-left.svg",
+        "/assets/bottom-center.svg",
+        "/assets/bottom-right.svg",
+    ];
+
+    return (
+        <div className="border border-blue-900 p-4 rounded-lg w-[400px]">
+            {/* Preview */}
+            <div className="mb-4 flex items-center justify-center h-[120px]">
+                <img
+                    src={stampImage.src}
+                    className="max-h-[100px] object-contain"
+                />
+            </div>
+
+            {/* Alignment Grid */}
+            <div className="flex justify-between">
+                <div className="grid grid-cols-3 gap-1 w-[140px]">
+                    {alignIcons.map((icon, index) => {
+                        const i = Math.floor(index / 3);
+                        const j = index % 3;
+
+                        return (
+                            <button
+                                key={index}
+                                className="border"
+                                onClick={() =>
+                                    setStampImage(img => {
+                                        if (!img) return img;
+
+                                        const padding = frame?.enabled
+                                            ? 4 + frame.strength * 2
+                                            : 0;
+
+                                        const safeLeft = padding;
+                                        const safeTop = padding;
+                                        const safeRight = STAMP_W - padding;
+                                        const safeBottom = STAMP_H - padding;
+
+                                        const availableW = safeRight - safeLeft;
+                                        const availableH = safeBottom - safeTop;
+
+                                        const newX =
+                                            safeLeft + (availableW - img.width) * (j / 2);
+
+                                        const newY =
+                                            safeTop + (availableH - img.height) * (i / 2);
+
+                                        return {
+                                            ...img,
+                                            x: clamp(newX, safeLeft, safeRight - img.width),
+                                            y: clamp(newY, safeTop, safeBottom - img.height),
+                                        };
+                                    })
+                                }
+                            >
+                                <Image src={icon} alt="align" width={41} height={41} />
+                            </button>
+                        );
+                    })}
+                </div>
+
+                {/* Move Buttons */}
+                <div>
+                    <div className="flex justify-center gap-2 mb-2">
+                        <IconBtn onClick={() =>
+                            setStampImage(img => img && { ...img, y: img.y - 5 })
+                        }>
+                            <Image src="/assets/Linear/Arrows/top.svg"
+                                alt="top"
+                                width={15}
+                                height={15}
+                            />
+                        </IconBtn>
+                    </div>
+
+                    <div className="flex justify-center gap-2">
+                        <IconBtn onClick={() =>
+                            setStampImage(img => img && { ...img, x: img.x - 5 })
+                        }>
+                            <Image src="/assets/Linear/Arrows/left.svg"
+                                alt="left"
+                                width={9}
+                                height={9}
+                            />
+                        </IconBtn>
+
+                        <IconBtn onClick={() =>
+                            setStampImage(img => img && { ...img, x: img.x + 5 })
+                        }>
+                            <Image src="/assets/Linear/Arrows/right.svg"
+                                alt="right"
+                                width={9}
+                                height={9}
+                            />
+                        </IconBtn>
+                    </div>
+
+                    <div className="flex justify-center mt-2">
+                        <IconBtn onClick={() =>
+                            setStampImage(img => img && { ...img, y: img.y + 5 })
+                        }>
+                            <Image src="/assets/Linear/Arrows/bottom.svg"
+                                alt="bottom"
+                                width={15}
+                                height={15}
+                            />
+                        </IconBtn>
+                    </div>
+                </div>
+            </div>
+
+            {/* Size Controls */}
+            {/* Size Slider */}
+            <SizeSlider
+                stampImage={stampImage}
+                setStampImage={setStampImage}
+            />
+
+
+            {/* Remove */}
+            <button
+                onClick={() => setStampImage(null)}
+                className="bg-blue-900 text-white w-full py-2 rounded"
+            >
+                Remove image
+            </button>
+        </div>
+    );
+}
+
+
+
+function ClipartPanel({
+    stampImage,
+    setStampImage,
+    clearGraphic,
+    STAMP_W,
+    STAMP_H,
+    frame,
+}: {
+    stampImage: StampImage | null;
+    setStampImage: React.Dispatch<React.SetStateAction<StampImage | null>>;
+    clearGraphic: () => void;
+    STAMP_W: number;
+    STAMP_H: number;
+    frame: FrameConfig;
+}) {
+
+
+    const categories = Object.keys(CLIPART_DATA) as ClipartCategory[];
+
+    const [selectedCategory, setSelectedCategory] =
+        useState<ClipartCategory>(categories[0]);
+
+
+    const handleSelect = async (src: string) => {
+        const defaultSize = 80;
+
+        clearGraphic();
+
+        // Convert to base64
+        const response = await fetch(src);
+        const blob = await response.blob();
+
+        const reader = new FileReader();
+
+        reader.onloadend = () => {
+            setStampImage({
+                src: reader.result as string, 
+                width: defaultSize,
+                height: defaultSize,
+                x: (STAMP_W - defaultSize) / 2,
+                y: (STAMP_H - defaultSize) / 2,
+            });
+        };
+
+        reader.readAsDataURL(blob);
+    };
+
+
+
+    return (
+        <div className="mt-6   w-full">
+
+            {/* LEFT - Category */}
+            <div className="w-[250px]">
+                <label className="text-sm font-medium mb-2 block">
+                    Select Category
+                </label>
+
+                <select
+                    value={selectedCategory}
+                    onChange={(e) =>
+                        setSelectedCategory(e.target.value as ClipartCategory)
+                    }
+                    className="w-full border border-gray-300 px-2 py-2 rounded outline-none"
+                >
+                    {categories.map((cat) => (
+                        <option key={cat} value={cat}>
+                            {cat}
+                        </option>
+                    ))}
+                </select>
+            </div>
+
+            {/* RIGHT - GRID */}
+            <div className="flex justify-between">
+                <div className=" border border-black w-[70%] mt-8 p-3">
+
+                    <div className="grid grid-cols-5 gap-4">
+                        {CLIPART_DATA[selectedCategory].map((src, index) => (
+                            <div
+                                key={index}
+                                onClick={() => handleSelect(src)}
+                                className="border border-black  hover:bg-gray-100 transition p-1"
+                            >
+                                <div className="border border-gray-400 flex justify-center py-3">
+
+                                    <Image
+                                        src={src}
+                                        alt="clipart"
+                                        width={70}
+                                        height={70}
+                                        className="object-contain w-fit h-[80px]"
+                                    />
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+                <ImageControlPanel
+                    stampImage={stampImage}
+                    setStampImage={setStampImage}
+                    STAMP_W={STAMP_W}
+                    STAMP_H={STAMP_H}
+                    frame={frame}
+                />
+            </div>
+
+
+
+        </div>
+    );
+
+}
+
+
+function ToggleSwitch() {
+    const [enabled, setEnabled] = useState(false);
+
+    return (
+        <div className="flex items-center gap-3">
+
+            <h1 className="text-sm font-medium ">Automatic font adjustment:</h1>
+            <button
+                onClick={() => setEnabled(!enabled)}
+                className={`relative w-12 h-6 rounded-full transition-colors duration-200
+          ${enabled ? "bg-green-700" : "bg-gray-300"}
+        `}
+            >
+                <span
+                    className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform duration-200
+            ${enabled ? "translate-x-6" : "translate-x-0"}
+          `}
+                />
+            </button>
+            <span className="text-sm font-medium w-[30px] ">
+                {enabled ? "Yes" : "No"}
+            </span>
+        </div>
+    );
+}
+
+function IconBtn({
+    children,
+    active = false,
+    disabled = false,
+    onClick,
+}: {
+    children: React.ReactNode;
+    active?: boolean;
+    disabled?: boolean;
+    onClick?: () => void;
+}) {
+    return (
+        <button
+            onClick={onClick}
+            className={`w-8 h-8 border rounded-[3px]
+              flex items-center justify-center text-xs transition
+              ${active
+                    ? "bg-blue-900 text-white border-blue-900"
+                    : "border-gray-300 hover:bg-gray-100"
+                }`}
+        >
+            {children}
+        </button>
+    );
+}
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+    return (
+        <div className="flex items-center gap-4">
+            <span className="w-[80px] text-sm font-medium">{label}</span>
+            <div className="flex gap-2">{children}</div>
+        </div>
+    );
+}
+function IconSquare({
+    children,
+    active = false,
+    disabled = false,
+    onClick,
+}: {
+    children: React.ReactNode;
+    active?: boolean;
+    disabled?: boolean;
+    onClick?: () => void;
+}) {
+    return (
+        <button
+            disabled={disabled}
+            onClick={!disabled ? onClick : undefined}
+            className={`w-8 h-8 border rounded-[6px] flex items-center justify-center text-sm transition
+        ${disabled
+                    ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed"
+                    : active
+                        ? "bg-green-600 text-white border-green-600"
+                        : "bg-white border-gray-300 hover:bg-gray-100"
+                }
+      `}
+        >
+            {children}
+        </button>
+    );
+}
+
+
+function ToggleBtn({
+    children,
+    active,
+    onClick,
+}: {
+    children: React.ReactNode;
+    active: boolean;
+    onClick: () => void;
+}) {
+    return (
+        <button
+            onClick={onClick}
+            className={`px-2 py-1 rounded-[5px] text-sm border
+        ${active
+                    ? "bg-green-600 text-white border-green-600"
+                    : "bg-white border-gray-300"}
+      `}
+        >
+            {children}
+        </button>
+    );
+}
+
+
+function FontDropdown({
+    value,
+    onChange,
+}: {
+    value: FontOption;
+    onChange: (font: FontOption) => void;
+}) {
+    const [open, setOpen] = useState(false);
+    const ref = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const handler = (e: MouseEvent) => {
+            if (ref.current && !ref.current.contains(e.target as Node)) {
+                setOpen(false);
+            }
+        };
+        document.addEventListener("mousedown", handler);
+        return () => document.removeEventListener("mousedown", handler);
+    }, []);
+
+    return (
+        <div className="relative" ref={ref}>
+            {/* Trigger */}
+            <button
+                onClick={() => setOpen(v => !v)}
+                className="w-full border border-gray-300 px-2 py-1 rounded-[3px]
+        flex justify-between items-center text-sm bg-white"
+            >
+                <span className="truncate">{value.name}</span>
+                <FaCaretDown size={12} />
+            </button>
+
+            {/* Dropdown */}
+            {open && (
+                <div
+                    className="absolute z-[100] top-full mt-2 w-[520px]
+          bg-white border border-gray-400 shadow-xl
+          max-h-[300px] overflow-y-auto"
+                >
+                    <div className="grid grid-cols-2">
+                        {FONTS.map(font => (
+                            <button
+                                key={font.name}
+                                onClick={() => {
+                                    onChange(font);
+                                    setOpen(false);
+                                }}
+                                className="border p-3 text-left hover:bg-gray-100"
+                            >
+                                <div className="text-xs text-gray-600 mb-1">
+                                    {font.name}
+                                </div>
+                                <div className={`text-2xl ${font.css}`}>
+                                    Ihr Text
+                                </div>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+
+function FontSizeDropdown({
+    value,
+    onChange,
+}: {
+    value: string;
+    onChange: (size: string) => void;
+}) {
+    const [open, setOpen] = useState(false);
+    const ref = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const handler = (e: MouseEvent) => {
+            if (ref.current && !ref.current.contains(e.target as Node)) {
+                setOpen(false);
+            }
+        };
+        document.addEventListener("mousedown", handler);
+        return () => document.removeEventListener("mousedown", handler);
+    }, []);
+
+    return (
+        <div className="relative" ref={ref}>
+            {/* Trigger */}
+            <button
+                onClick={() => setOpen(v => !v)}
+                className="w-full border border-gray-300 px-2 py-1 rounded-[3px]
+        flex justify-between items-center text-sm bg-white"
+            >
+                <span className="truncate">{value}</span>
+                <FaCaretDown size={12} />
+            </button>
+
+            {/* Dropdown */}
+            {open && (
+                <div
+                    className="absolute z-[100] top-full mt-2 w-[120px]
+          bg-white border border-gray-400 shadow-xl
+          max-h-[260px] overflow-y-auto"
+                >
+                    {FONT_SIZES.map(size => (
+                        <button
+                            key={size}
+                            onClick={() => {
+                                onChange(size);
+                                setOpen(false);
+                            }}
+                            className={`w-full px-3 py-1.5 text-left text-sm
+              hover:bg-blue-50
+              ${value === size ? "bg-blue-100 font-medium" : ""}`}
+                        >
+                            {size}
+                        </button>
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+}
+
+
+function getAutoFontSize(text: string, maxWidth: number) {
+    if (typeof window === "undefined") {
+        return 24;
+    }
+
+    let size = 80;
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+
+    if (!ctx) return 24;
+
+    while (size > 8) {
+        ctx.font = `${size}px Arial`;
+        if (ctx.measureText(text).width <= maxWidth) {
+            return size;
+        }
+        size--;
+    }
+    return 8;
+}
+
+function measureTextMetrics(
+    text: string,
+    fontSize: number,
+    fontFamily = "Arial"
+) {
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+
+    if (!ctx) {
+        const ascent = fontSize * 0.8;
+        const descent = fontSize * 0.2;
+        return { ascent, descent, height: ascent + descent };
+    }
+
+    ctx.font = `${fontSize}px ${fontFamily}`;
+    const m = ctx.measureText(text);
+
+    const ascent = m.actualBoundingBoxAscent ?? fontSize * 0.8;
+    const descent = m.actualBoundingBoxDescent ?? fontSize * 0.2;
+
+    return {
+        ascent,
+        descent,
+        height: ascent + descent,
+    };
+}
+
+
+
+
+function measureTextWidth(
+    text: string,
+    fontSize: number,
+    fontFamily = "Arial"
+) {
+    if (typeof window === "undefined") return 0;
+
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+
+    if (!ctx) return 0;
+
+    ctx.font = `${fontSize}px ${fontFamily}`;
+    return ctx.measureText(text).width;
+}
+
+
+function moveLine(
+    line: Line,
+    dx: number,
+    dy: number,
+    CANVAS_W: number,
+    STAMP_W: number,
+    STAMP_H: number
+) {
+    // const TEXT_SAFE_PADDING = 10;
+
+    const fontSizePx =
+        line.size === "Auto"
+            ? getAutoFontSize(line.text, CANVAS_W)
+            : parseFloat(line.size);
+
+    const textWidth = measureTextWidth(
+        line.text,
+        fontSizePx,
+        line.font.family
+    );
+
+    const metrics = measureTextMetrics(
+        line.text,
+        fontSizePx,
+        line.font.family
+    );
+
+    const textHeight = metrics.ascent + metrics.descent;
+
+    const safeLeft = 0;
+    const safeRight = STAMP_W;
+    const safeTop = 0;
+    const safeBottom = STAMP_H;
+
+
+    let minX = 0;
+    let maxX = 0;
+
+    /* ---------- X LIMITS BASED ON ALIGN ---------- */
+
+    if (line.align === "left") {
+        minX = safeLeft;
+        maxX = safeRight - textWidth;
+    }
+
+    if (line.align === "center") {
+        minX = safeLeft + textWidth / 2 - STAMP_W / 2;
+        maxX = safeRight - textWidth / 2 - STAMP_W / 2;
+    }
+
+    if (line.align === "right") {
+        minX = safeLeft + textWidth - STAMP_W;
+        maxX = safeRight - STAMP_W;
+    }
+
+    /* ---------- Y LIMITS ---------- */
+
+    let minY = 0;
+    let maxY = 0;
+
+    if (line.verticalAlign === "top") {
+        minY = 0;
+        maxY = STAMP_H - textHeight;
+    }
+
+    if (line.verticalAlign === "center") {
+        minY = - (STAMP_H / 2 - textHeight / 2);
+        maxY = STAMP_H / 2 - textHeight / 2;
+    }
+
+    if (line.verticalAlign === "bottom") {
+        minY = - (STAMP_H - textHeight);
+        maxY = 0;
+    }
+
+
+
+    return {
+        ...line,
+        x: clamp(line.x + dx, minX, maxX),
+        y: clamp(line.y + dy, minY, maxY),
+    };
+}
+
+function SizeSlider({
+    stampImage,
+    setStampImage,
+}: {
+    stampImage: StampImage;
+    setStampImage: React.Dispatch<React.SetStateAction<StampImage | null>>;
+}) {
+    const MIN = 30;
+    const MAX = 200;
+
+    const handleChange = (value: number) => {
+        setStampImage(img =>
+            img && {
+                ...img,
+                width: value,
+                height: value,
+            }
+        );
+    };
+
+    return (
+        <div className="flex items-center mt-4 gap-3 mb-4 text-white">
+
+            {/* MINUS */}
+            <button
+                onClick={() =>
+                    handleChange(Math.max(MIN, stampImage.width - 10))
+                }
+            >
+                <div className="w-[30px] h-[30px] bg-blue-900 flex items-center justify-center rounded-[4px] text-[22px]">
+                    –
+                </div>
+            </button>
+
+            {/* SLIDER */}
+            <input
+                type="range"
+                min={MIN}
+                max={MAX}
+                value={stampImage.width}
+                onChange={(e) => handleChange(Number(e.target.value))}
+                className="flex-1 h-[6px] bg-gray-300 rounded-full appearance-none cursor-pointer
+                [&::-webkit-slider-thumb]:appearance-none
+                [&::-webkit-slider-thumb]:w-5
+                [&::-webkit-slider-thumb]:h-5
+                [&::-webkit-slider-thumb]:bg-blue-900
+                [&::-webkit-slider-thumb]:rounded-full
+                [&::-webkit-slider-thumb]:cursor-pointer"
+            />
+
+            {/* PLUS */}
+            <button
+                onClick={() =>
+                    handleChange(Math.min(MAX, stampImage.width + 10))
+                }
+            >
+                <div className="w-[30px] h-[30px] bg-blue-900 flex items-center justify-center rounded-[4px] text-[22px]">
+                    +
+                </div>
+            </button>
+        </div>
+    );
+}

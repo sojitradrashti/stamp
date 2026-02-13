@@ -1,0 +1,133 @@
+.modalBox {
+  position: relative;
+  padding: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.modalBack {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.04);
+  z-index: -1;
+}
+
+.generator {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+
+.left {
+  flex: 3;
+  min-width: 700px;
+}
+
+.right {
+  flex: 1;
+  min-width: 300px;
+  background: #f8f9fa;
+  padding: 1.5rem;
+  border-radius: 8px;
+}
+
+.title {
+  background: #003680;
+  color: white;
+  padding: 1rem;
+  font-size: 1.4rem;
+  margin-bottom: 1rem;
+}
+
+.price {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #d32f2f;
+}
+
+.buttons {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.addToCart {
+  background: #003680;
+  color: white;
+  padding: 0.8rem 1.5rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.tabHeaders {
+  display: flex;
+  border-bottom: 2px solid #ddd;
+  margin: 1.5rem 0;
+}
+
+.tabHeaders button {
+  flex: 1;
+  padding: 1rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.tabHeaders button.active {
+  border-bottom: 3px solid #003680;
+  font-weight: bold;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.number {
+  min-width: 2rem;
+  font-weight: bold;
+}
+
+input[type="text"] {
+  flex: 1;
+  padding: 0.7rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.fontControls {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.textControls {
+  display: flex;
+  gap: 2rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.uploadArea {
+  border: 2px dashed #aaa;
+  padding: 3rem;
+  text-align: center;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.clipartGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.clipartItem {
+  aspect-ratio: 1;
+  background: #eee;
+  border-radius: 6px;
+}

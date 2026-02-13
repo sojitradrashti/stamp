@@ -1,0 +1,14 @@
+node_modules/
+
+# macOS
+.DS_Store
+
+# Build outputs
+dist/
+build/
+
+# Environment files
+.env
+
+# VS Code
+.vscode/
