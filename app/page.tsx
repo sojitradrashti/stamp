@@ -305,8 +305,10 @@ export default function Page() {
     }, []);
 
     const MIN_ZOOM = 25;
-    const MAX_ZOOM = 375;
     const STEP = 25;
+
+    const [maxZoom, setMaxZoom] = useState(375);
+
 
     // Base sizes
     const MM_TO_PX = 96 / 25.4;
@@ -322,7 +324,7 @@ export default function Page() {
     const CANVAS_MARGIN = 8; // m-2
     const BORDER = 2; // 1px each side
 
-    const [zoom, setZoom] = useState(375);
+    const [zoom, setZoom] = useState<number>(375);
     const scale = zoom / 100;
 
     const BASE_W = 50 * MM_TO_PX;
@@ -349,7 +351,8 @@ export default function Page() {
         RULER + CANVAS_H + CANVAS_MARGIN + BORDER;
 
     const tabClass = (tab: string) =>
-        `rounded-[10px] py-[10px] border border-blue-900 transition
+        `lg:rounded-[10px] md:rounded-[8px] rounded-[6px] lg:py-[10px] md:py-[8px] py-[4px]
+     border border-blue-900 transition md:text-[16px] text-[14px]
    ${activeTab === tab
             ? "bg-blue-900 text-white"
             : "bg-white text-blue-900 "
@@ -565,6 +568,25 @@ export default function Page() {
     };
 
 
+    useEffect(() => {
+        const updateZoomSettings = () => {
+            if (window.innerWidth < 768) {
+                // Mobile
+                setMaxZoom(150);
+                setZoom(150);
+            } else {
+                // Tablet/Desktop
+                setMaxZoom(375);
+                setZoom(375);
+            }
+        };
+
+        updateZoomSettings();
+
+        window.addEventListener("resize", updateZoomSettings);
+
+        return () => window.removeEventListener("resize", updateZoomSettings);
+    }, []);
 
 
 
@@ -574,17 +596,18 @@ export default function Page() {
 
     return (
         <>
-            <div className="">
-                <div className="    mx-auto  lg:max-w-5xl xl:max-w-6xl md:max-w-3xl sm:px-0 px-0 lg:px-8 xl:px-0
-            py-[40px]">
+            <div className="overflow-hidden">
+                <div className="mx-auto  lg:max-w-5xl xl:max-w-6xl md:max-w-3xl sm:px-3 px-3 md:px-4 lg:px-8 xl:px-8
+            py-[40px] ">
 
-                    <h1 className="text-[40px] font-medium text-blue-900 mb-4">Wooden Stamps - Create Your Own Stamp
+                    <h1 className="lg:text-[40px] md:text-[30px] text-[18px]
+                    font-medium text-blue-900 md:mb-4 mb-6">Wooden Stamps - Create Your Own Stamp
                     </h1>
 
 
 
-                    <div className="flex justify-between">
-                        <div className="relative w-fit">
+                    <div className="flex lg:flex-row  flex-col gap-4 lg:gap-0 justify-between">
+                        <div className="relative w-fit md:px-6 lg:px-4 px-3">
 
                             {/* TOP RULER */}
                             <div className=" relative ml-3"
@@ -848,10 +871,11 @@ export default function Page() {
                             </div>
                         </div>
 
-                        <div className="">
+                        <div className=" mt-3 md:mt-0">
                             <button
                                 onClick={handlePrintPDF}
-                                className="bg-blue-900 text-white px-4 py-2 rounded-lg ml-4"
+                                className="bg-blue-900 text-white px-4 lg:py-2 md:py-2 py-1
+                                 lg:text-[16px] md:text-[14px] text-[12px] rounded-lg md:ml-4"
                             >
                                 Print Stamp (PDF)
                             </button>
@@ -862,86 +886,89 @@ export default function Page() {
 
                     {/* </div> */}
 
-                    <div className="flex gap-4 items-center pl-10 mt-5">
+                    <div className="flex md:gap-4 gap-2 items-center lg:pl-10 mt-5   ">
                         <button
                             onClick={() =>
                                 setZoom(z => Math.max(z - STEP, MIN_ZOOM))
                             }
-                            className="border border-gray-800 rounded-[5px] w-[50px] h-[50px] flex justify-center"
+                            className="border border-gray-800 rounded-[5px] lg:w-[50px] lg:h-[50px] md:w-[40px] md:h-[40px] w-[30px] h-[30px] flex justify-center"
                         >
                             <Image
                                 src="/assets/Linear/Essentional, UI/Minus Circle.svg"
                                 alt="zoom out"
                                 width={24}
                                 height={24}
-                            />
+                                className="lg:w-[24px] md:w-[22px] w-[18px]" />
                         </button>
 
                         <button
                             onClick={() => setZoom(100)}
-                            className="border border-gray-800 rounded-[5px] w-[50px] h-[50px]"
+                            className="border border-gray-800 rounded-[5px] lg:w-[50px] lg:h-[50px] md:w-[40px] md:h-[40px] w-[30px] h-[30px]
+                             lg:text-[16px] md:text-[14px] text-[12px]"
                         >
                             1:1
                         </button>
 
-                        <h1 className="min-w-[60px] text-center font-medium">
+                        <h1 className="md:min-w-[60px] text-center md:text-[16px] text-[14px] font-medium">
                             {zoom}%
                         </h1>
 
                         <button
-                            onClick={() => setZoom(MAX_ZOOM)}
-                            className="border border-gray-800 rounded-[5px] w-[50px] h-[50px]"
+                            onClick={() => setZoom(maxZoom)}
+                            className="border border-gray-800 rounded-[5px] lg:w-[50px] lg:h-[50px] md:w-[40px] md:h-[40px] w-[30px] h-[30px]
+                             lg:text-[16px] md:text-[14px] text-[12px]"
                         >
                             MAX
                         </button>
                         <button
                             onClick={() =>
-                                setZoom(z => Math.min(z + STEP, MAX_ZOOM))
+                                setZoom(z => Math.min(z + STEP, maxZoom))
                             }
-                            className="border border-gray-800 rounded-[5px] w-[50px] h-[50px] flex justify-center"
+                            className="border border-gray-800 rounded-[5px] lg:w-[50px] lg:h-[50px] md:w-[40px] md:h-[40px] w-[30px] h-[30px]
+                             flex justify-center"
                         >
                             <Image
                                 src="/assets/Linear/Essentional, UI/Add Circle.svg"
                                 alt="zoom in"
                                 width={24}
                                 height={24}
-                            />
+                                className="lg:w-[24px] md:w-[22px] w-[18px]" />
                         </button>
 
 
 
                     </div>
 
-                    <div className="flex gap-3 mt-6">
+                    <div className="flex gap-3 mt-6  ">
                         <button
                             onClick={() => setActiveTab("text")}
-                            className={`${tabClass("text")} w-[100px]`}
+                            className={`${tabClass("text")} lg:w-[100px] md:w-[80px] w-[60px] `}
                         >
                             Text
                         </button>
 
                         <button
                             onClick={() => setActiveTab("frame")}
-                            className={`${tabClass("frame")} w-[150px]`}
+                            className={`${tabClass("frame")} lg:w-[150px] md:w-[120px] w-[60px]`}
                         >
                             Frame
                         </button>
 
                         <button
                             onClick={() => setActiveTab("graphic")}
-                            className={`${tabClass("graphic")} w-[150px]`}
+                            className={`${tabClass("graphic")} lg:w-[150px] md:w-[120px] w-[100px]`}
                         >
                             Graphic / Logo
                         </button>
 
                         <button
                             onClick={() => setActiveTab("clipart")}
-                            className={`${tabClass("clipart")} w-[150px]`}
+                            className={`${tabClass("clipart")} lg:w-[150px] md:w-[120px] w-[60px]`}
                         >
                             Clipart
                         </button>
                     </div>
-                    <div className="mt-4 h-[520px]">
+                    <div className="mt-4 md:h-[520px] ">
                         {activeTab === "text" && (
                             <TextPanel lines={lines}
                                 setLines={setLines}
@@ -1019,37 +1046,38 @@ function TextPanel({
     };
     return (
         <>
-            <div className="mt-4 flex justify-between border border-gray-200 rounded-[12px] p-2 items-center">
-                <div className=" flex gap-[20px] items-center">
+            <div className="mt-4 flex md:flex-row flex-col gap-3 md:gap-0 
+            lg:justify-between border border-gray-200 rounded-[12px] md:p-2 p-4 md:items-center">
+                <div className=" flex md:flex-row flex-col  md:gap-[20px] gap-3 md:items-center">
 
 
                     {/* Alignment */}
                     <div className="flex gap-3 items-center">
-                        <h1 className="text-sm font-medium">Alignment:</h1>
+                        <h1 className="lg:text-[16px] md:text-[14px] text-[14px] font-medium">Alignment:</h1>
 
                         <div className="flex gap-3 items-center">
                             <button
                                 onClick={() =>
                                     updateAllLines(line => ({ ...line, align: "left" }))
                                 }
-                                className="border border-gray-300 rounded-[10px] p-2 hover:bg-blue-900 hover:text-white transition">
-                                <MdFormatAlignLeft size={22} />
+                                className="border border-gray-300 rounded-[10px] lg:p-2 p-1 hover:bg-blue-900 hover:text-white transition">
+                                <MdFormatAlignLeft size={22} className="lg:w-[22px] w-[20px]" />
                             </button>
 
                             <button
                                 onClick={() =>
                                     updateAllLines(line => ({ ...line, align: "center" }))
                                 }
-                                className="border border-gray-300 rounded-[10px] p-2 hover:bg-blue-900 hover:text-white transition">
-                                <MdFormatAlignCenter size={22} />
+                                className="border border-gray-300 rounded-[10px] lg:p-2 p-1 hover:bg-blue-900 hover:text-white transition">
+                                <MdFormatAlignCenter size={22} className="lg:w-[22px] w-[20px]" />
                             </button>
 
-                            <button className="border border-gray-300 rounded-[10px] p-2 hover:bg-blue-900 hover:text-white transition">
+                            <button className="border border-gray-300 rounded-[10px] lg:p-2 p-1 hover:bg-blue-900 hover:text-white transition">
                                 <MdFormatAlignRight
                                     onClick={() =>
                                         updateAllLines(line => ({ ...line, align: "right" }))
                                     }
-                                    size={22} />
+                                    size={22} className="lg:w-[22px] w-[20px]" />
                             </button>
                         </div>
                     </div>
@@ -1058,7 +1086,7 @@ function TextPanel({
                     {/* position */}
 
                     <div className="flex items-center gap-3 ">
-                        <span className="text-sm font-medium">Position:</span>
+                        <span className="lg:text-[16px] text-[14px] font-medium">Position:</span>
 
                         <div className="flex gap-2 items-center ">
 
@@ -1071,9 +1099,9 @@ function TextPanel({
                                         x: 0,
                                     }))
                                 }
-                                className="pos-btn border border-gray-400 w-[30px] h-[30px] rounded-[5px] flex justify-center">
+                                className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px] rounded-[5px] flex justify-center">
                                 <Image src="/assets/Linear/Arrows/left.svg"
-                                    alt="left" width={10} height={10} />
+                                    alt="left" width={10} height={10} className="lg:w-[10px] md:w-[8px]" />
                             </button>
 
                             {/* Double Left */}
@@ -1085,13 +1113,14 @@ function TextPanel({
                                         x: 0,
                                     }))
                                 }
-                                className="pos-btn border border-gray-400 w-[30px] h-[30px] rounded-[5px] flex justify-center">
+                                className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
+                                 rounded-[5px] flex justify-center">
                                 <div className="flex leading-none">
 
                                     <Image src="/assets/Linear/Arrows/right.svg"
-                                        alt="left" width={10} height={10} />
+                                        alt="left" width={10} height={10} className="lg:w-[10px] md:w-[8px]" />
                                     <Image src="/assets/Linear/Arrows/left.svg"
-                                        alt="left" width={10} height={10} />
+                                        alt="left" width={10} height={10} className="lg:w-[10px] md:w-[8px]" />
                                 </div>
                             </button>
 
@@ -1104,9 +1133,10 @@ function TextPanel({
                                         x: 0,
                                     }))
                                 }
-                                className="pos-btn border border-gray-400 w-[30px] h-[30px] rounded-[5px] flex justify-center">
+                                className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
+                                 rounded-[5px] flex justify-center">
                                 <Image src="/assets/Linear/Arrows/right.svg"
-                                    alt="left" width={10} height={10} />
+                                    alt="left" width={10} height={10} className="lg:w-[10px] md:w-[8px]" />
                             </button>
 
                             {/* Up */}
@@ -1118,9 +1148,10 @@ function TextPanel({
                                         y: 0,
                                     }))
                                 }
-                                className="pos-btn border border-gray-400 w-[30px] h-[30px] rounded-[5px] flex justify-center">
+                                className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
+                                 rounded-[5px] flex justify-center">
                                 <Image src="/assets/Linear/Arrows/top.svg"
-                                    alt="left" width={15} height={15} />
+                                    alt="left" width={15} height={15} className="lg:w-[15px] md:w-[12px]" />
                             </button>
 
                             {/* Up + Down */}
@@ -1132,13 +1163,14 @@ function TextPanel({
                                         y: 0,
                                     }))
                                 }
-                                className="pos-btn border border-gray-400 w-[30px] h-[30px] rounded-[5px] flex flex-col justify-center">
+                                className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
+                                 rounded-[5px] flex flex-col justify-center">
                                 <div className="flex flex-col leading-none  items-center">
 
                                     <Image src="/assets/Linear/Arrows/bottom.svg"
-                                        alt="left" width={15} height={15} />
+                                        alt="left" width={15} height={15} className="lg:w-[15px] md:w-[12px]" />
                                     <Image src="/assets/Linear/Arrows/top.svg"
-                                        alt="left" width={15} height={15} />
+                                        alt="left" width={15} height={15} className="lg:w-[15px] md:w-[12px]" />
                                 </div>
                             </button>
 
@@ -1151,9 +1183,9 @@ function TextPanel({
                                         y: 0,
                                     }))
                                 }
-                                className="pos-btn border border-gray-400 w-[30px] h-[30px] rounded-[5px] flex justify-center">
+                                className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px] rounded-[5px] flex justify-center">
                                 <Image src="/assets/Linear/Arrows/bottom.svg"
-                                    alt="left" width={15} height={15} />
+                                    alt="left" width={15} height={15} className="lg:w-[15px] md:w-[12px]" />
                             </button>
 
 
@@ -1172,9 +1204,10 @@ function TextPanel({
             </div>
 
 
-            <div className="mt-6 border border-gray-300 rounded-t-[12px] rounded-b-[12px] ">
+            <div className="mt-6 border border-gray-300 md:rounded-t-[12px] md:rounded-b-[12px] rounded-[12px]">
                 {/* HEADER */}
-                <div className="grid grid-cols-[50px_1fr_120px_90px_150px_130px_90px_140px] bg-[#0b3a78] text-white text-sm font-medium rounded-t-[12px]">
+                <div className="grid lg:grid-cols-[50px_1fr_120px_90px_150px_130px_90px_140px] grid-cols-[20px_1fr_100px_80px_100px_100px_70px_100px]
+                 bg-[#0b3a78] text-white text-sm font-medium rounded-t-[12px] md:grid hidden">
                     {HEADER.map(h => (
                         <div key={h} className="px-2 py-2">
                             {h}
@@ -1184,258 +1217,272 @@ function TextPanel({
 
                 {/* ROWS */}
                 {lines.map((line, index) => (
+
                     <div
                         key={index}
-                        className="grid grid-cols-[50px_1fr_120px_90px_150px_130px_90px_140px] 
-                        items-center border-t border-gray-300 text-sm">
-                        {/* # */}
-                        <div className="p-2 flex items-center gap-1">
-                            {/* <input type="checkbox" /> */}
-                            {index + 1}.
-                        </div>
+                        className="">
+                            <h1 className={`p-2 flex md:hidden items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold
+                                ${index !== 0 ? "border-t border-gray-300 mt-2" : ""}`}>{index + 1}.</h1>
+                        <div className={`
+grid
+lg:grid-cols-[50px_1fr_120px_90px_150px_130px_90px_140px]
+md:grid-cols-[20px_1fr_100px_80px_100px_100px_70px_100px]
+grid-cols-3 sm:grid-cols-4
+items-center
+text-sm
+${index !== 0 ? "md:border-t border-gray-300 mt-2" : ""}
+`}>
+                            {/* # */}
+                            <div className="p-2 flex items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold md:flex hidden">
+                                {/* <input type="checkbox" /> */}
+                                {index + 1}.
+                            </div>
 
-                        {/* CONTENT */}
-                        <div className="p-2">
-                            <input
-                                value={lines[index].text}
-                                onChange={(e) => {
-                                    const copy = [...lines];
-                                    copy[index].text = e.target.value;
-                                    setLines(copy);
-                                }}
-                                className="w-full border border-gray-300 px-2 py-1 rounded-[3px]
+                            {/* CONTENT */}
+                            <div className="p-2">
+
+                                <input
+                                    value={lines[index].text}
+                                    onChange={(e) => {
+                                        const copy = [...lines];
+                                        copy[index].text = e.target.value;
+                                        setLines(copy);
+                                    }}
+                                    className="w-full border border-gray-300 px-2 py-1 rounded-[3px]
         flex justify-between items-center text-sm bg-white"/>
 
-                        </div>
+                            </div>
 
-                        {/* FONT */}
-                        <div className="p-2">
-                            <FontDropdown
-                                value={lines[index].font}
-                                onChange={(font) => {
-                                    const copy = [...lines];
-                                    copy[index].font = font;
-                                    setLines(copy);
-                                }}
-                            />
-
-
-                        </div>
-
-                        {/* SIZE */}
-                        <div className="p-2">
-                            <FontSizeDropdown
-                                value={lines[index].size}
-                                onChange={(size) => {
-                                    const copy = [...lines];
-                                    copy[index].size = size;
-                                    setLines(copy);
-                                }}
-                            />
+                            {/* FONT */}
+                            <div className="p-2">
+                                <FontDropdown
+                                    value={lines[index].font}
+                                    onChange={(font) => {
+                                        const copy = [...lines];
+                                        copy[index].font = font;
+                                        setLines(copy);
+                                    }}
+                                />
 
 
-                        </div>
+                            </div>
 
-                        {/* OPTIONS */}
-                        <div className="p-2 flex gap-1">
-                            <IconBtn
-                                active={line.bold}
-                                onClick={() => {
-                                    const copy = [...lines];
-                                    copy[index].bold = !copy[index].bold;
-                                    setLines(copy);
-                                }}
-                            >
-                                <FaBold />
-                            </IconBtn>
+                            {/* SIZE */}
+                            <div className="p-2">
+                                <FontSizeDropdown
+                                    value={lines[index].size}
+                                    onChange={(size) => {
+                                        const copy = [...lines];
+                                        copy[index].size = size;
+                                        setLines(copy);
+                                    }}
+                                />
 
-                            <IconBtn
-                                active={line.italic}
-                                onClick={() => {
-                                    const copy = [...lines];
-                                    copy[index].italic = !copy[index].italic;
-                                    setLines(copy);
-                                }}
-                            >
-                                <FaItalic />
-                            </IconBtn>
 
-                            <IconBtn
-                                active={line.underline}
-                                onClick={() => {
-                                    const copy = [...lines];
-                                    copy[index].underline = !copy[index].underline;
-                                    setLines(copy);
-                                }}
-                            >
-                                <FaUnderline />
-                            </IconBtn>
+                            </div>
 
-                            <IconBtn
-                                active={line.inverted}
-                                onClick={() => {
-                                    const copy = [...lines];
-                                    copy[index].inverted = !copy[index].inverted;
-                                    setLines(copy);
-                                }}
-                            >
-                                <FaCopy />
-                            </IconBtn>
+                            {/* OPTIONS */}
+                            <div className="p-2 flex gap-1">
+                                <IconBtn
+                                    active={line.bold}
+                                    onClick={() => {
+                                        const copy = [...lines];
+                                        copy[index].bold = !copy[index].bold;
+                                        setLines(copy);
+                                    }}
+                                >
+                                    <FaBold />
+                                </IconBtn>
 
-                        </div>
+                                <IconBtn
+                                    active={line.italic}
+                                    onClick={() => {
+                                        const copy = [...lines];
+                                        copy[index].italic = !copy[index].italic;
+                                        setLines(copy);
+                                    }}
+                                >
+                                    <FaItalic />
+                                </IconBtn>
 
-                        {/* ORIENTATION */}
-                        <div className="p-2 flex gap-1">
-                            <IconBtn
-                                active={line.align === "left"}
-                                onClick={() => {
-                                    const copy = [...lines];
-                                    copy[index].align = "left";
-                                    setLines(copy);
-                                }}
-                            >
-                                <MdFormatAlignLeft size={22} />
-                            </IconBtn>
+                                <IconBtn
+                                    active={line.underline}
+                                    onClick={() => {
+                                        const copy = [...lines];
+                                        copy[index].underline = !copy[index].underline;
+                                        setLines(copy);
+                                    }}
+                                >
+                                    <FaUnderline />
+                                </IconBtn>
 
-                            <IconBtn
-                                active={line.align === "center"}
-                                onClick={() => {
-                                    const copy = [...lines];
-                                    copy[index].align = "center";
-                                    setLines(copy);
+                                <IconBtn
+                                    active={line.inverted}
+                                    onClick={() => {
+                                        const copy = [...lines];
+                                        copy[index].inverted = !copy[index].inverted;
+                                        setLines(copy);
+                                    }}
+                                >
+                                    <FaCopy />
+                                </IconBtn>
+
+                            </div>
+
+                            {/* ORIENTATION */}
+                            <div className="p-2 flex gap-1">
+                                <IconBtn
+                                    active={line.align === "left"}
+                                    onClick={() => {
+                                        const copy = [...lines];
+                                        copy[index].align = "left";
+                                        setLines(copy);
+                                    }}
+                                >
+                                    <MdFormatAlignLeft size={22} />
+                                </IconBtn>
+
+                                <IconBtn
+                                    active={line.align === "center"}
+                                    onClick={() => {
+                                        const copy = [...lines];
+                                        copy[index].align = "center";
+                                        setLines(copy);
+                                    }}>
+                                    <MdFormatAlignCenter size={22} />
+                                </IconBtn>
+                                <IconBtn
+                                    active={line.align === "right"}
+                                    onClick={() => {
+                                        const copy = [...lines];
+                                        copy[index].align = "right";
+                                        setLines(copy);
+                                    }}><MdFormatAlignRight size={22} />
+                                </IconBtn>
+                            </div>
+
+                            {/* WIDTH */}
+                            <div className="p-2 flex gap-1">
+                                <IconBtn
+                                    onClick={() => {
+                                        const copy = [...lines];
+                                        copy[index].letterSpacing -= 0.5;
+                                        setLines(copy);
+                                    }}
+                                >
+                                    A-
+                                </IconBtn>
+
+                                <IconBtn
+                                    onClick={() => {
+                                        const copy = [...lines];
+                                        copy[index].letterSpacing += 0.5;
+                                        setLines(copy);
+                                    }}
+                                >
+                                    A+
+                                </IconBtn>
+
+                            </div>
+
+                            {/* POSITION */}
+                            <div className="p-2 flex gap-1">
+                                <IconBtn onClick={() => {
+                                    setLines(prev => {
+                                        const copy = [...prev];
+                                        copy[index] = moveLine(copy[index], -5, 0, CANVAS_W,
+                                            STAMP_W,
+                                            STAMP_H);
+                                        return copy;
+                                    });
                                 }}>
-                                <MdFormatAlignCenter size={22} />
-                            </IconBtn>
-                            <IconBtn
-                                active={line.align === "right"}
-                                onClick={() => {
-                                    const copy = [...lines];
-                                    copy[index].align = "right";
-                                    setLines(copy);
-                                }}><MdFormatAlignRight size={22} />
-                            </IconBtn>
-                        </div>
 
-                        {/* WIDTH */}
-                        <div className="p-2 flex gap-1">
-                            <IconBtn
-                                onClick={() => {
-                                    const copy = [...lines];
-                                    copy[index].letterSpacing -= 0.5;
-                                    setLines(copy);
-                                }}
-                            >
-                                A-
-                            </IconBtn>
-
-                            <IconBtn
-                                onClick={() => {
-                                    const copy = [...lines];
-                                    copy[index].letterSpacing += 0.5;
-                                    setLines(copy);
-                                }}
-                            >
-                                A+
-                            </IconBtn>
-
-                        </div>
-
-                        {/* POSITION */}
-                        <div className="p-2 flex gap-1">
-                            <IconBtn onClick={() => {
-                                setLines(prev => {
-                                    const copy = [...prev];
-                                    copy[index] = moveLine(copy[index], -5, 0, CANVAS_W,
-                                        STAMP_W,
-                                        STAMP_H);
-                                    return copy;
-                                });
-                            }}>
-
-                                <Image src="/assets/Linear/Arrows/left.svg"
-                                    alt="left" width={9} height={9} />
-                            </IconBtn>
+                                    <Image src="/assets/Linear/Arrows/left.svg"
+                                        alt="left" width={9} height={9} />
+                                </IconBtn>
 
 
-                            <IconBtn onClick={() => {
-                                setLines(prev => {
-                                    const copy = [...prev];
-                                    copy[index] = moveLine(copy[index], 5, 0, CANVAS_W,
-                                        STAMP_W,
-                                        STAMP_H);
-                                    return copy;
-                                });
-                            }}>
-                                <Image src="/assets/Linear/Arrows/right.svg"
-                                    alt="left"
-                                    width={9} height={9} />
-                            </IconBtn>
-                            <IconBtn onClick={() => {
-                                setLines(prev => {
-                                    const copy = [...prev];
-                                    copy[index] = moveLine(copy[index], 0, -5, CANVAS_W,
-                                        STAMP_W,
-                                        STAMP_H);
-                                    return copy;
-                                });
-                            }}>
-                                <Image src="/assets/Linear/Arrows/top.svg"
-                                    alt="left"
-                                    width={15} height={15} />
-                            </IconBtn>
-                            <IconBtn onClick={() => {
-                                setLines(prev => {
-                                    const copy = [...prev];
-                                    copy[index] = moveLine(copy[index], 0, 5, CANVAS_W,
-                                        STAMP_W,
-                                        STAMP_H);
-                                    return copy;
-                                });
-                            }}>
+                                <IconBtn onClick={() => {
+                                    setLines(prev => {
+                                        const copy = [...prev];
+                                        copy[index] = moveLine(copy[index], 5, 0, CANVAS_W,
+                                            STAMP_W,
+                                            STAMP_H);
+                                        return copy;
+                                    });
+                                }}>
+                                    <Image src="/assets/Linear/Arrows/right.svg"
+                                        alt="left"
+                                        width={9} height={9} />
+                                </IconBtn>
+                                <IconBtn onClick={() => {
+                                    setLines(prev => {
+                                        const copy = [...prev];
+                                        copy[index] = moveLine(copy[index], 0, -5, CANVAS_W,
+                                            STAMP_W,
+                                            STAMP_H);
+                                        return copy;
+                                    });
+                                }}>
+                                    <Image src="/assets/Linear/Arrows/top.svg"
+                                        alt="left"
+                                        width={15} height={15} />
+                                </IconBtn>
+                                <IconBtn onClick={() => {
+                                    setLines(prev => {
+                                        const copy = [...prev];
+                                        copy[index] = moveLine(copy[index], 0, 5, CANVAS_W,
+                                            STAMP_W,
+                                            STAMP_H);
+                                        return copy;
+                                    });
+                                }}>
 
-                                <Image src="/assets/Linear/Arrows/bottom.svg"
-                                    alt="left" width={15} height={15} />
-                            </IconBtn>
-
-
-                            {line.inverted && (
-                                <>
-                                    <IconBtn
-                                        onClick={() => {
-                                            const copy = [...lines];
-                                            copy[index].invertPadding = Math.max(
-                                                MIN_INVERT_PADDING,
-                                                copy[index].invertPadding - 1
-                                            );
-                                            setLines(copy);
-                                        }}
-                                    >
-                                        <h1 className="text-[16px] leading-[24px] font-semibold">−</h1>
-                                    </IconBtn>
-
-                                    <IconBtn
-                                        onClick={() => {
-                                            const copy = [...lines];
-                                            copy[index].invertPadding = Math.min(
-                                                MAX_INVERT_PADDING,
-                                                copy[index].invertPadding + 1
-                                            );
-                                            setLines(copy);
-                                        }}
-                                    >
-                                        <h1 className="text-[16px] leading-[24px] font-semibold">+</h1>
-                                    </IconBtn>
-                                </>
-                            )}
+                                    <Image src="/assets/Linear/Arrows/bottom.svg"
+                                        alt="left" width={15} height={15} />
+                                </IconBtn>
 
 
+                                {line.inverted && (
+                                    <>
+                                        <IconBtn
+                                            onClick={() => {
+                                                const copy = [...lines];
+                                                copy[index].invertPadding = Math.max(
+                                                    MIN_INVERT_PADDING,
+                                                    copy[index].invertPadding - 1
+                                                );
+                                                setLines(copy);
+                                            }}
+                                        >
+                                            <h1 className="text-[16px] leading-[24px] font-semibold">−</h1>
+                                        </IconBtn>
+
+                                        <IconBtn
+                                            onClick={() => {
+                                                const copy = [...lines];
+                                                copy[index].invertPadding = Math.min(
+                                                    MAX_INVERT_PADDING,
+                                                    copy[index].invertPadding + 1
+                                                );
+                                                setLines(copy);
+                                            }}
+                                        >
+                                            <h1 className="text-[16px] leading-[24px] font-semibold">+</h1>
+                                        </IconBtn>
+                                    </>
+                                )}
+
+
+                            </div>
                         </div>
                     </div>
                 ))}
 
                 {/* ADD LINE */}
                 <div
-                    className="flex items-center gap-2 px-3 py-2 ml-2 my-4 text-white  cursor-pointer w-fit rounded-[12px] bg-green-700"
+                    className="flex items-center gap-2 lg:px-3 lg:py-2 md:px-2 md:py-1 px-2 py-1 lg:text-[16px] md:text-[14px] text-[12px]
+                    ml-2 my-4 text-white  cursor-pointer w-fit lg:rounded-[12px] md:rounded-[8px] rounded-[6px] bg-green-700"
                     onClick={() =>
                         setLines(prev => {
                             const newLine = createEmptyLine();
@@ -1451,9 +1498,10 @@ function TextPanel({
 
 
                 >
-                    <span className="text-lg">＋</span> Add line
+                    <span className="lg:text-[17px] md:text-[15px] text-[14px]">＋</span> Add line
                 </div>
             </div>
+
         </>
     )
 }
@@ -1478,7 +1526,7 @@ function FramePanel({
     return (
 
         <>
-            <div className="mt-6 flex gap-8">
+            <div className="mt-6 flex md:flex-row flex-col gap-8">
                 {/* LEFT CONTROLS */}
                 <div className="flex flex-col gap-4">
 
@@ -2008,7 +2056,7 @@ function GraphicPanel({
 
     return (
         <>
-            <div className="mt-6 flex justify-between gap-[50px]">
+            <div className="mt-6 flex md:flex-row flex-col justify-between gap-[50px]">
                 {/* LEFT - Upload Area */}
                 <div className="w-full h-[100px] py-[20px] border-2 border-dashed border-green-500 text-center
                  rounded-xl cursor-pointer justify-center items-center"
@@ -2035,7 +2083,7 @@ function GraphicPanel({
 
                 {/* RIGHT - Controls */}
                 {stampImage && (
-                    <div className="border border-blue-900 p-4 rounded-lg w-[400px]">
+                    <div className="border border-blue-900 p-4 rounded-lg md:w-[400px]">
 
                         {/* Preview */}
                         <div className="mb-4 flex items-center justify-center h-[120px]">
@@ -2327,7 +2375,7 @@ function ImageControlPanel({
     ];
 
     return (
-        <div className="border border-blue-900 p-4 rounded-lg w-[400px]">
+        <div className="border border-blue-900 p-4 rounded-[20px] md:w-[400px] ">
             {/* Preview */}
             <div className="mb-4 flex items-center justify-center h-[120px]">
                 <img
@@ -2490,7 +2538,7 @@ function ClipartPanel({
 
         reader.onloadend = () => {
             setStampImage({
-                src: reader.result as string, 
+                src: reader.result as string,
                 width: defaultSize,
                 height: defaultSize,
                 x: (STAMP_W - defaultSize) / 2,
@@ -2528,8 +2576,8 @@ function ClipartPanel({
             </div>
 
             {/* RIGHT - GRID */}
-            <div className="flex justify-between">
-                <div className=" border border-black w-[70%] mt-8 p-3">
+            <div className="flex md:flex-row flex-col justify-between mt-8 gap-8">
+                <div className=" border border-black rounded-[20px] md:w-[70%]  p-3">
 
                     <div className="grid grid-cols-5 gap-4">
                         {CLIPART_DATA[selectedCategory].map((src, index) => (
@@ -2545,7 +2593,7 @@ function ClipartPanel({
                                         alt="clipart"
                                         width={70}
                                         height={70}
-                                        className="object-contain w-fit h-[80px]"
+                                        className="object-contain w-fit lg:h-[80px] md:h-[70px]"
                                     />
                                 </div>
                             </div>
@@ -2575,20 +2623,20 @@ function ToggleSwitch() {
     return (
         <div className="flex items-center gap-3">
 
-            <h1 className="text-sm font-medium ">Automatic font adjustment:</h1>
+            <h1 className="lg:text-[16px] text-[14px] font-medium ">Automatic font adjustment:</h1>
             <button
                 onClick={() => setEnabled(!enabled)}
-                className={`relative w-12 h-6 rounded-full transition-colors duration-200
+                className={`relative lg:w-12 lg:h-6 w-10 h-5 rounded-full transition-colors duration-200
           ${enabled ? "bg-green-700" : "bg-gray-300"}
         `}
             >
                 <span
-                    className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform duration-200
+                    className={`absolute top-0.5 left-0.5 lg:w-5 lg:h-5 w-4 h-4 bg-white rounded-full transition-transform duration-200
             ${enabled ? "translate-x-6" : "translate-x-0"}
           `}
                 />
             </button>
-            <span className="text-sm font-medium w-[30px] ">
+            <span className="lg:text-[16px] text-[14px] font-medium w-[30px] ">
                 {enabled ? "Yes" : "No"}
             </span>
         </div>
@@ -2718,11 +2766,11 @@ function FontDropdown({
             {/* Dropdown */}
             {open && (
                 <div
-                    className="absolute z-[100] top-full mt-2 w-[520px]
+                    className="absolute z-[100] top-full mt-2 md:w-[520px] w-[200px]
           bg-white border border-gray-400 shadow-xl
           max-h-[300px] overflow-y-auto"
                 >
-                    <div className="grid grid-cols-2">
+                    <div className="grid md:grid-cols-2 grid-cols-2">
                         {FONTS.map(font => (
                             <button
                                 key={font.name}
@@ -2730,12 +2778,12 @@ function FontDropdown({
                                     onChange(font);
                                     setOpen(false);
                                 }}
-                                className="border p-3 text-left hover:bg-gray-100"
+                                className="border md:p-3 p-2 text-left hover:bg-gray-100"
                             >
-                                <div className="text-xs text-gray-600 mb-1">
+                                <div className="md:text-xs text-[12px] text-gray-600 mb-1">
                                     {font.name}
                                 </div>
-                                <div className={`text-2xl ${font.css}`}>
+                                <div className={`md:text-2xl text-[20px] ${font.css}`}>
                                     Ihr Text
                                 </div>
                             </button>
