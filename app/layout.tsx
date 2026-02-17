@@ -1,3 +1,4 @@
+import Link from "next/link";
 import "./globals.css";
 
 export const metadata = {
@@ -22,7 +23,26 @@ export default function RootLayout({
           content="_v-FhxlFi5MDBST-5QMgN1fXiRhvVL-rM9dV1_IIXIY"
         />
       </head>
-      <body style={{ minHeight: "auto" }}>{children}</body>
+      <body style={{ minHeight: "auto" }}>
+        <div className='flex justify-start gap-5 pt-6 mx-auto  lg:max-w-5xl xl:max-w-6xl md:max-w-3xl sm:px-3 px-3 md:px-4 lg:px-8 xl:px-8'>
+          <Link href="/squareStamp">
+            <button className='bg-blue-900 text-white rounded-[5px] py-2 px-2 cursor-pointer'>
+              Square Stamp
+            </button>
+          </Link>
+          <Link href="/roundedStamp">
+
+            <button className='bg-blue-900 text-white rounded-[5px] py-2 px-2 cursor-pointer'>
+              Round Stamp
+            </button>
+          </Link>
+          <Link href="/ovalStamp">
+            <button className='bg-blue-900 text-white rounded-[5px] py-2 px-2 cursor-pointer'>
+              Oval Stamp
+            </button>
+          </Link>
+        </div>
+        {children}</body>
     </html>
   );
 }
