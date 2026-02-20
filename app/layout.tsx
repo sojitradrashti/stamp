@@ -24,7 +24,7 @@ export default function RootLayout({
         />
       </head>
       <body style={{ minHeight: "auto" }}>
-        <div className='flex justify-start gap-5 pt-6 mx-auto  lg:max-w-5xl xl:max-w-6xl md:max-w-3xl sm:px-3 px-3 md:px-4 lg:px-8 xl:px-8'>
+        {/* <div className='flex justify-start gap-5 pt-6 mx-auto  lg:max-w-5xl xl:max-w-6xl md:max-w-3xl sm:px-3 px-3 md:px-4 lg:px-8 xl:px-8'>
           <Link href="/squareStamp">
             <button className='bg-blue-900 text-white rounded-[5px] py-2 px-2 cursor-pointer'>
               Square Stamp
@@ -41,7 +41,7 @@ export default function RootLayout({
               Oval Stamp
             </button>
           </Link>
-        </div>
+        </div> */}
         {children}</body>
     </html>
   );

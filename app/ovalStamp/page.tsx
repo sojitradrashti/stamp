@@ -12,15 +12,30 @@ import FramePanel from "../components/FramePanel";
 import TextPanel from "../components/TextPanel";
 import { createEmptyLine, FrameConfig, getAutoFontSize, getCircularAutoFontSize, Line, measureTextMetrics, measureTextWidth, StampImage } from "../components/types";
 import OvalText from "../components/OvalText";
+import { getFrameGeometry } from "../components/frameGeometry";
 
+
+const OVAL_WIDTHS = [20, 30, 40, 50, 60, 70, 80, 90, 100, 110];
+const OVAL_HEIGHTS = [15, 20, 25, 30, 40, 50, 60, 70, 80];
+
+
+const ZOOM_MAP: Record<number, number> = {
+    20: 775,
+    30: 575,
+    40: 475,
+    50: 375,
+    60: 275,
+    70: 225,
+    80: 225,
+    90: 175,
+    100: 150,
+    110: 125,
+};
 
 
 export default function Ovalstamp() {
     const [activeTab, setActiveTab] = useState<"text" | "frame" | "graphic" | "clipart">("text");
     const [lines, setLines] = useState<Line[]>([createEmptyLine()]);
-
-
-
 
     const [frame, setFrame] = useState<FrameConfig>({
         strength: 1,
@@ -52,7 +67,7 @@ export default function Ovalstamp() {
     useEffect(() => setMounted(true), []);
 
     const MIN_ZOOM = 25;
-    const MAX_ZOOM = 775;
+    const [maxZoom, setMaxZoom] = useState(775);
     const STEP = 25;
     const [zoom, setZoom] = useState(775);
     const scale = zoom / 100;
@@ -306,9 +321,72 @@ export default function Ovalstamp() {
         };
     }, [scale, STAMP_W, STAMP_H]);
 
+    useEffect(() => {
+        const width = stampMM.w;
+
+        const newMax = ZOOM_MAP[width] ?? 375;
+
+        setMaxZoom(newMax);
+
+        // Clamp current zoom if needed
+        setZoom(prev => Math.min(prev, newMax));
+
+    }, [stampMM.w]);
+
+
     return (
         <div className="mx-auto lg:max-w-5xl xl:max-w-6xl md:max-w-3xl sm:px-0 px-0 lg:px-8 xl:px-0 py-[40px]">
             <h1 className="text-[40px] font-medium text-blue-900 mb-4">Wooden Stamps - Create Your Own Stamp</h1>
+            <div className="flex gap-6 items-center mb-6">
+
+                {/* WIDTH */}
+                <div>
+                    <label className="text-sm font-medium block mb-1">
+                        Width (mm)
+                    </label>
+                    <select
+                        value={stampMM.w}
+                        onChange={(e) =>
+                            setStampMM(prev => ({
+                                ...prev,
+                                w: Number(e.target.value),
+                            }))
+                        }
+                        className="border border-gray-300 px-3 py-2 rounded"
+                    >
+                        {OVAL_WIDTHS.map(w => (
+                            <option key={w} value={w}>
+                                {w} mm
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
+                {/* HEIGHT */}
+                <div>
+                    <label className="text-sm font-medium block mb-1">
+                        Height (mm)
+                    </label>
+                    <select
+                        value={stampMM.h}
+                        onChange={(e) =>
+                            setStampMM(prev => ({
+                                ...prev,
+                                h: Number(e.target.value),
+                            }))
+                        }
+                        className="border border-gray-300 px-3 py-2 rounded"
+                    >
+                        {OVAL_HEIGHTS.map(h => (
+                            <option key={h} value={h}>
+                                {h} mm
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
+            </div>
+
 
             <div className=" items-start gap-4 ">
                 <div className="w-full ">
@@ -391,6 +469,18 @@ export default function Ovalstamp() {
 
                                             };
 
+                                            const stroke = 0.2;
+                                            const SAFE_PADDING = 1;
+
+                                            const safeRx =
+                                                STAMP_W / 2 -
+                                                stroke / 2 -
+                                                SAFE_PADDING;
+
+                                            const safeRy =
+                                                STAMP_H / 2 -
+                                                stroke / 2 -
+                                                SAFE_PADDING;
 
 
 
@@ -412,8 +502,8 @@ export default function Ovalstamp() {
                                                                     <ellipse
                                                                         cx={STAMP_W / 2}
                                                                         cy={STAMP_H / 2}
-                                                                        rx={STAMP_W / 2}
-                                                                        ry={STAMP_H / 2}
+                                                                        rx={safeRx}
+                                                                        ry={safeRy}
                                                                     />
                                                                 )}
                                                             </clipPath>
@@ -439,11 +529,11 @@ export default function Ovalstamp() {
                                                         <ellipse
                                                             cx={STAMP_W / 2}
                                                             cy={STAMP_H / 2}
-                                                            rx={STAMP_W / 2}
-                                                            ry={STAMP_H / 2}
+                                                            rx={safeRx}
+                                                            ry={safeRy}
                                                             fill="white"
                                                             stroke="black"
-                                                            strokeWidth={0.1}
+                                                            strokeWidth={stroke}
                                                         />
                                                     )}
 
@@ -487,14 +577,20 @@ export default function Ovalstamp() {
                                                                     fontSize,
                                                                     topRound.font.family
                                                                 );
+                                                                const geometry = getFrameGeometry(frame, STAMP_W);
+
+                                                                const textRx = geometry.ringCenter;
+                                                                const textRy =
+                                                                    (STAMP_H / STAMP_W) * geometry.ringCenter;
+
 
                                                                 return (
                                                                     <OvalText
                                                                         text={topRound.text}
                                                                         cx={cx}
                                                                         cy={cy}
-                                                                        rx={STAMP_W / 2 - 11}
-                                                                        ry={STAMP_H / 2 - 11}
+                                                                        rx={textRx}
+                                                                        ry={textRy}
                                                                         fontSize={fontSize}
                                                                         fontFamily={topRound.font.family}
                                                                         bold={topRound.bold}
@@ -502,6 +598,7 @@ export default function Ovalstamp() {
                                                                         letterSpacing={topRound.letterSpacing}
                                                                         position="top"
                                                                     />
+
 
                                                                 );
                                                             })()}
@@ -511,7 +608,7 @@ export default function Ovalstamp() {
 
                                                             {/* -------- BOTTOM ROUND TEXT -------- */}
                                                             {bottomRound.text && (() => {
-                                                               const fontSize =
+                                                                const fontSize =
                                                                     bottomRound.size === "Auto"
                                                                         ? getCircularAutoFontSize(bottomRound.text, baseRadius, bottomRound.font.family)
                                                                         : parseFloat(bottomRound.size);
@@ -737,7 +834,7 @@ export default function Ovalstamp() {
                         </h1>
 
                         <button
-                            onClick={() => setZoom(MAX_ZOOM)}
+                            onClick={() => setZoom(maxZoom)}
                             className="border border-gray-800 rounded-[5px] lg:w-[50px] lg:h-[50px] md:w-[40px] md:h-[40px] w-[30px] h-[30px]
                                                  lg:text-[16px] md:text-[14px] text-[12px]"
                         >
@@ -745,7 +842,7 @@ export default function Ovalstamp() {
                         </button>
                         <button
                             onClick={() =>
-                                setZoom(z => Math.min(z + STEP, MAX_ZOOM))
+                                setZoom(z => Math.min(z + STEP, maxZoom))
                             }
                             className="border border-gray-800 rounded-[5px] lg:w-[50px] lg:h-[50px] md:w-[40px] md:h-[40px] w-[30px] h-[30px]
                                                  flex justify-center"

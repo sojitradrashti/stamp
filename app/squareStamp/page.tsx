@@ -5,9 +5,12 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { FaBold, FaCaretDown, FaCopy, FaItalic, FaUnderline } from "react-icons/fa";
 import { MdFormatAlignCenter, MdFormatAlignLeft, MdFormatAlignRight } from "react-icons/md";
+import { useStampIntegration } from "../lib/useStampIntegration";
 
 
 
+
+const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 const FONTS: FontOption[] = [
     {
         name: "Americana [Fett]",
@@ -139,7 +142,7 @@ const FONTS: FontOption[] = [
 
 const FONT_SIZES = [
     "Auto",
-    ...Array.from({ length: 141 }, (_, i) => `${i + 10}pt`),
+    ...Array.from({ length: 141 }, (_, i) => `${i + 1}pt`),
 ];
 
 const CLIPART_DATA = {
@@ -246,6 +249,7 @@ type StampImage = {
 
 
 
+
 const createEmptyLine = (): Line => ({
     text: "",
     font: FONTS[0],
@@ -271,6 +275,13 @@ function clamp(value: number, min: number, max: number) {
 
 
 
+const WIDTH_OPTIONS = [
+    10, 20, 30, 40, 50, 60, 70, 80, 100, 110, 120, 130,
+];
+
+const HEIGHT_OPTIONS = [
+    10, 15, 20, 30, 40, 50, 60, 70, 80, 90, 100,
+];
 
 
 
@@ -285,7 +296,7 @@ export default function SquareStamp() {
     const [mounted, setMounted] = useState(false);
     const [frame, setFrame] = useState<FrameConfig>({
         enabled: false,
-        strength: 1,
+        strength: 0.3,
         type: "single",
         style: "round",
         shape: "square",
@@ -295,9 +306,13 @@ export default function SquareStamp() {
 
     const [graphicImage, setGraphicImage] = useState<StampImage | null>(null);
     const [clipartImage, setClipartImage] = useState<StampImage | null>(null);
-
-    const dragRef = useRef<{ type: "text" | "image"; index?: number } | null>(null);
-
+    const [initialDesign, setInitialDesign] = useState<any>(null);
+    const dragRef = useRef<{
+        type: "text" | "image";
+        index?: number;
+        startX?: number;
+        startY?: number;
+    } | null>(null);
 
 
     useEffect(() => {
@@ -313,51 +328,39 @@ export default function SquareStamp() {
     // Base sizes
     const MM_TO_PX = 96 / 25.4;
     const MM_PX = MM_TO_PX;
-    
+
+    const [stampWidthMM, setStampWidthMM] = useState(50);
+    const [stampHeightMM, setStampHeightMM] = useState(30);
+    const H_TICKS = Math.max(1, Math.round(stampWidthMM));
+    const V_TICKS = Math.max(1, Math.round(stampHeightMM));
 
 
-
-    const RULER = 36;
-    const CANVAS_W = 50 * MM_TO_PX; // ≈ 189px
-    const CANVAS_H = 30 * MM_TO_PX; // ≈ 113px
-
-
-    const CANVAS_MARGIN = 8; // m-2
-    const BORDER = 2; // 1px each side
+    const CANVAS_W = stampWidthMM * MM_TO_PX;
+    const CANVAS_H = stampHeightMM * MM_TO_PX;
+    const BASE_W = stampWidthMM * MM_TO_PX;
+    const BASE_H = stampHeightMM * MM_TO_PX;
+    const STAMP_W = BASE_W;
+    const STAMP_H = BASE_H;
 
     const [zoom, setZoom] = useState<number>(375);
     const scale = zoom / 100;
 
-    const BASE_W = 50 * MM_TO_PX;
-    const BASE_H = 30 * MM_TO_PX;
-
-    // const viewW = BASE_W / scale;
-    // const viewH = BASE_H / scale;
-    const STAMP_W = BASE_W;
-    const STAMP_H = BASE_H;
-
+    const svgRef = useRef<SVGSVGElement | null>(null);
+    const [saving, setSaving] = useState(false);
     const scaledW = BASE_W * scale;
     const scaledH = BASE_H * scale;
 
-    // const TEXT_SAFE_PADDING = 10;
 
 
 
 
-
-    const BASE_WIDTH =
-        RULER + CANVAS_W + CANVAS_MARGIN + BORDER;
-
-    const BASE_HEIGHT =
-        RULER + CANVAS_H + CANVAS_MARGIN + BORDER;
-
-    const tabClass = (tab: string) =>
-        `lg:rounded-[10px] md:rounded-[8px] rounded-[6px] lg:py-[10px] md:py-[8px] py-[4px]
+    function tabClass(tab: string) {
+        return `lg:rounded-[10px] md:rounded-[8px] rounded-[6px] lg:py-[10px] md:py-[8px] py-[4px]
      border border-blue-900 transition md:text-[16px] text-[14px]
    ${activeTab === tab
-            ? "bg-blue-900 text-white"
-            : "bg-white text-blue-900 "
-        }`;
+                ? "bg-blue-900 text-white"
+                : "bg-white text-blue-900 "}`;
+    }
 
     const getBaseY = (
         line: Line,
@@ -379,83 +382,97 @@ export default function SquareStamp() {
         }
     };
 
-
+    const {
+        customerId,
+        articleId,
+        width,
+        height,
+        design,
+        stampType,
+        loading,
+    } = useStampIntegration();
 
 
     const startDragText = (e: React.MouseEvent, index: number) => {
-        dragRef.current = { type: "text", index };
+        e.preventDefault();
+
+        const rect = svgRef.current?.getBoundingClientRect();
+        if (!rect) return;
+
+        dragRef.current = {
+            type: "text",
+            index,
+            startX: e.clientX,
+            startY: e.clientY,
+        };
     };
 
     const startDragImage = (e: React.MouseEvent) => {
         dragRef.current = { type: "image" };
     };
 
-    useEffect(() => {
-        const handleMove = (e: MouseEvent) => {
-            if (!dragRef.current) return;
+    const handleMove = (e: React.MouseEvent) => {
+        if (!dragRef.current || !svgRef.current) return;
 
-            const svg = document.querySelector("svg");
-            if (!svg) return;
+        const rect = svgRef.current.getBoundingClientRect();
 
-            const rect = svg.getBoundingClientRect();
-            const x = (e.clientX - rect.left) / scale;
-            const y = (e.clientY - rect.top) / scale;
+        const x = (e.clientX - rect.left) / scale;
+        const y = (e.clientY - rect.top) / scale;
 
-            if (dragRef.current?.type === "text") {
-                const index = dragRef.current.index;
+        if (x < 0 || y < 0 || x > STAMP_W || y > STAMP_H) {
+            return;
+        }
 
-                if (index === undefined) return;
+        if (dragRef.current.type === "text") {
+            const index = dragRef.current.index;
+            if (index === undefined) return;
 
-                setLines(prev => {
-                    if (!prev[index]) return prev;
+            const dx = (e.clientX - dragRef.current.startX!) / scale;
+            const dy = (e.clientY - dragRef.current.startY!) / scale;
 
-                    const copy = [...prev];
+            dragRef.current.startX = e.clientX;
+            dragRef.current.startY = e.clientY;
 
-                    copy[index] = {
-                        ...copy[index],
-                        x: x - STAMP_W / 2,
-                        y: y - STAMP_H / 2,
-                    };
+            setLines(prev => {
+                const copy = [...prev];
+                const line = copy[index];
 
-                    return copy;
-                });
-            }
-
-
-            if (dragRef.current.type === "image") {
-
-                setGraphicImage(img =>
-                    img && {
-                        ...img,
-                        x: x - img.width / 2,
-                        y: y - img.height / 2,
-                    }
+                copy[index] = moveLine(
+                    line,
+                    dx,
+                    dy,
+                    CANVAS_W,
+                    STAMP_W,
+                    STAMP_H,
+                    frame
                 );
 
-                setClipartImage(img =>
-                    img && {
-                        ...img,
-                        x: x - img.width / 2,
-                        y: y - img.height / 2,
-                    }
-                );
-            }
+                return copy;
+            });
+        }
 
+        if (dragRef.current.type === "image") {
+            setGraphicImage(img =>
+                img && {
+                    ...img,
+                    x: x - img.width / 2,
+                    y: y - img.height / 2,
+                }
+            );
 
-        };
+            setClipartImage(img =>
+                img && {
+                    ...img,
+                    x: x - img.width / 2,
+                    y: y - img.height / 2,
+                }
+            );
+        }
+    };
 
-        const handleUp = () => {
-            dragRef.current = null;
-        };
-
-        window.addEventListener("mousemove", handleMove);
-        window.addEventListener("mouseup", handleUp);
-
-        return () => {
-            window.removeEventListener("mousemove", handleMove);
-            window.removeEventListener("mouseup", handleUp);
-        };
-    }, [scale]);
+    const handleUp = () => {
+        dragRef.current = null;
+    };
 
     const handlePrintPDF = () => {
         const svg = document.querySelector("svg");
@@ -489,8 +506,8 @@ export default function SquareStamp() {
             const MM_TO_INCH = 1 / 25.4;
 
             // Calculate required pixel size for true 300 DPI
-            const printWidthPx = 50 * MM_TO_INCH * DPI;   // ≈ 590px
-            const printHeightPx = 30 * MM_TO_INCH * DPI;  // ≈ 354px
+            const printWidthPx = stampWidthMM * MM_TO_INCH * DPI;
+            const printHeightPx = stampHeightMM * MM_TO_INCH * DPI;
 
             canvas.width = printWidthPx;
             canvas.height = printHeightPx;
@@ -516,8 +533,8 @@ export default function SquareStamp() {
             pdf.text("Holzstempel", 105, 25, { align: "center" });
 
             // ---- Stamp placement (REAL SIZE 50x30 mm) ----
-            const stampW = 50;
-            const stampH = 30;
+            const stampW = stampWidthMM;
+            const stampH = stampHeightMM;
             const stampX = (210 - stampW) / 2;
             const stampY = 65;
 
@@ -547,9 +564,14 @@ export default function SquareStamp() {
 
             // ===== FOOTER =====
             pdf.setFontSize(16);
-            pdf.text("Abdruckfläche 50x30 mm", 105, stampY + stampH + 25, {
-                align: "center",
-            });
+            pdf.text(
+                `Abdruckfläche ${stampWidthMM}x${stampHeightMM} mm`,
+                105,
+                stampY + stampH + 25,
+                { align: "center" }
+            );
+
+
 
             pdf.setFontSize(10);
             pdf.text(
@@ -570,54 +592,283 @@ export default function SquareStamp() {
 
 
     useEffect(() => {
-        const updateZoomSettings = () => {
-            if (window.innerWidth < 768) {
-                // Mobile
-                setMaxZoom(125);
-                setZoom(125);
-            } else {
-                // Tablet/Desktop
-                setMaxZoom(375);
-                setZoom(375);
+        let newMax = 375;
+
+        if (stampWidthMM >= 60) {
+            newMax = 175;
+        }
+
+        if (stampWidthMM <= 20) {
+            newMax = 935;
+        }
+
+        setMaxZoom(newMax);
+        setZoom(prev => Math.min(prev, newMax));
+
+    }, [stampWidthMM]);
+
+
+
+
+    const handleSaveAndReturn = async () => {
+        const safeCustomerId = customerId ?? "1";
+        const safeArticleId = articleId ?? "1";
+        if (saving) return;
+
+        setSaving(true);
+
+        try {
+            const svg = document.querySelector("svg");
+            if (!svg) return;
+
+            const serializer = new XMLSerializer();
+            const svgString = serializer.serializeToString(svg);
+
+            // Convert SVG → PNG base64
+            const canvas = document.createElement("canvas");
+            const ctx = canvas.getContext("2d");
+            if (!ctx) return;
+
+            const img = new window.Image();
+            const blob = new Blob([svgString], {
+                type: "image/svg+xml;charset=utf-8",
+            });
+
+            const url = URL.createObjectURL(blob);
+
+            const previewUrl = await new Promise<string>((resolve) => {
+                img.onload = () => {
+                    canvas.width = BASE_W;
+                    canvas.height = BASE_H;
+                    ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+                    ctx.drawImage(img, 0, 0, BASE_W, BASE_H);
+
+                    resolve(canvas.toDataURL("image/jpeg", 0.7));
+                    URL.revokeObjectURL(url);
+                };
+                img.src = url;
+            });
+
+            // Convert your editor data → backend format
+            const designData = {
+                meta: {
+                    widthMM: stampWidthMM,
+                    heightMM: stampHeightMM,
+                    widthPX: BASE_W,
+                    heightPX: BASE_H,
+                    zoom: zoom,
+                },
+
+                textLines: lines.map(l => ({
+                    text: l.text,
+                    fontFamily: l.font.family,
+                    fontName: l.font.name,
+                    size: l.size,
+                    bold: l.bold,
+                    italic: l.italic,
+                    underline: l.underline,
+                    inverted: l.inverted,
+                    invertPadding: l.invertPadding,
+                    align: l.align,
+                    verticalAlign:
+                        l.verticalAlign === "center" ? "middle" : l.verticalAlign,
+
+                    letterSpacing: l.letterSpacing,
+                    x: l.x,
+                    y: l.y,
+                })),
+
+                frame: frame.enabled ? frame : null,
+
+                graphic: graphicImage || null,
+                clipart: clipartImage || null,
+            };
+
+
+            const payload = {
+                customerId: Number(safeCustomerId),
+                articleId: Number(safeArticleId),
+                stamp: {
+                    widthMM: stampWidthMM,
+                    heightMM: stampHeightMM,
+                },
+                designData,
+                previewUrl,
+            };
+
+
+            const json = JSON.stringify(payload);
+
+            console.log("Payload size (KB):", json.length / 1024);
+            console.log("Payload previewUrl length:", previewUrl.length);
+            console.log("Payload designData:", designData);
+
+
+            const res = await fetch(
+                `${baseUrl}/api/stamps/save`,
+                {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload),
+                }
+            );
+
+            const text = await res.text();
+            console.log("RAW RESPONSE:", text);
+
+            let data;
+            try {
+                data = JSON.parse(text);
+            } catch (e) {
+                console.error("Invalid JSON response");
+                throw new Error("Backend returned invalid JSON");
             }
-        };
 
-        updateZoomSettings();
+            console.log("STATUS:", res.status);
+            console.log("PARSED:", data);
 
-        window.addEventListener("resize", updateZoomSettings);
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}`);
+            }
 
-        return () => window.removeEventListener("resize", updateZoomSettings);
-    }, []);
+            if (!data.success) {
+                throw new Error(data.message || "Backend rejected save");
+            }
 
 
+            const shopUrl = process.env.NEXT_PUBLIC_SHOP_URL;
+
+            // window.location.href = `${shopUrl}/detail/${articleId}`;
+
+        } catch (err) {
+            console.error(err);
+            alert("Failed to save design.");
+        } finally {
+            setSaving(false);
+        }
+    }
 
 
+    useEffect(() => {
+        if (width && height) {
+            setStampWidthMM(width);
+            setStampHeightMM(height);
+        }
+    }, [width, height]);
 
 
+    useEffect(() => {
+        if (design?.designData) {
+            const d = design.designData;
+
+            setStampWidthMM(d.meta.widthMM);
+            setStampHeightMM(d.meta.heightMM);
+            setZoom(
+                d.meta.zoom && d.meta.zoom < 10
+                    ? d.meta.zoom * 100
+                    : d.meta.zoom || 100
+            );
+
+
+            if (d.textLines?.length) {
+                setLines(
+                    d.textLines.map((l: any) => ({
+                        text: l.text,
+                        font: FONTS.find(f => f.family === l.fontFamily) || FONTS[0],
+                        size:
+                            typeof l.size === "number"
+                                ? `${l.size}pt`
+                                : l.size || "Auto",
+
+                        bold: l.bold,
+                        italic: l.italic,
+                        underline: l.underline,
+                        inverted: l.inverted,
+                        invertPadding: l.invertPadding,
+                        align: l.align,
+                        verticalAlign:
+                            l.verticalAlign === "middle" ? "center" : l.verticalAlign,
+                        letterSpacing: l.letterSpacing,
+                        x: l.x ?? 0,
+                        y: l.y ?? 0,
+
+                    }))
+                );
+            }
+
+            if (d.frame) setFrame(d.frame);
+            if (d.graphic) setGraphicImage(d.graphic);
+            if (d.clipart) setClipartImage(d.clipart);
+        }
+    }, [design]);
 
     return (
         <>
-            <div className="overflow-hidden">
+            <div className="">
                 <div className="mx-auto  lg:max-w-5xl xl:max-w-6xl md:max-w-3xl sm:px-3 px-3 md:px-4 lg:px-8 xl:px-8
             py-[40px] ">
 
                     <h1 className="lg:text-[40px] md:text-[30px] text-[18px]
                     font-medium text-blue-900 md:mb-4 mb-6">Wooden Stamps - Create Your Own Stamp
                     </h1>
+                    {!articleId && (
+                        <div className="flex gap-6 items-center mb-6">
+
+                            {/* WIDTH */}
+                            <div>
+                                <label className="text-sm font-medium block mb-1">
+                                    Width (mm)
+                                </label>
+                                <select
+                                    disabled={!!articleId}
+                                    value={stampWidthMM}
+                                    onChange={(e) => setStampWidthMM(Number(e.target.value))}
+                                    className="border border-gray-300 px-3 py-2 rounded"
+                                >
+                                    {WIDTH_OPTIONS.map(w => (
+                                        <option key={w} value={w}>
+                                            {w} mm
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            {/* HEIGHT */}
+                            <div>
+                                <label className="text-sm font-medium block mb-1">
+                                    Height (mm)
+                                </label>
+                                <select
+                                    disabled={!!articleId}
+                                    value={stampHeightMM}
+                                    onChange={(e) => setStampHeightMM(Number(e.target.value))}
+                                    className="border border-gray-300 px-3 py-2 rounded">
+                                    {HEIGHT_OPTIONS.map(h => (
+                                        <option key={h} value={h}>
+                                            {h} mm
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                        </div>
+                    )}
+
 
 
 
                     <div className="flex lg:flex-row  flex-col gap-4 lg:gap-0 justify-between">
-                        <div className="relative w-fit md:px-6 lg:px-4 px-3">
+                        <div className="relative w-fit md:px-0 lg:px-0 px-0  ">
 
                             {/* TOP RULER */}
-                            <div className=" relative ml-3"
+                            <div className=" relative ml-3 overflow-hidden"
                                 style={{ width: `${CANVAS_W * scale}px` }}>
 
 
                                 {/* TICKS */}
                                 <div className="flex h-full items-end ">
-                                    {Array.from({ length: 51 }).map((_, i) => (
+                                    {Array.from({ length: H_TICKS + 1 }).map((_, i) => (
                                         <div
                                             key={i}
                                             className="relative"
@@ -632,7 +883,7 @@ export default function SquareStamp() {
                                                     }`}
                                             />
                                             {i % 10 === 0 && (
-                                                <div className="absolute -top-4 left-1/2 -translate-x-1/2 text-xs">
+                                                <div className="absolute top-0 left-0  text-xs">
                                                     {i}
                                                 </div>
                                             )}
@@ -642,13 +893,13 @@ export default function SquareStamp() {
                             </div>
 
 
-                            <div className="flex">
+                            <div className="flex ">
 
                                 {/* LEFT RULER */}
                                 <div className=" relative "
-                                    style={{ height: `${CANVAS_H}px` }}>
+                                    style={{ height: `${CANVAS_H * scale}px` }}>
                                     <div className="flex flex-col">
-                                        {Array.from({ length: 31 }).map((_, i) => (
+                                        {Array.from({ length: V_TICKS + 1 }).map((_, i) => (
                                             <div
                                                 key={i}
                                                 className="relative"
@@ -664,7 +915,7 @@ export default function SquareStamp() {
                                                         }`}
                                                 />
                                                 {i % 10 === 0 && (
-                                                    <div className="absolute -top-2 -left-4  text-xs">
+                                                    <div className="absolute top-0 left-0  text-xs">
                                                         {i}
                                                     </div>
                                                 )}
@@ -680,8 +931,7 @@ export default function SquareStamp() {
                                         width: scaledW,
                                         height: scaledH,
                                         position: "relative",
-                                    }}
-                                >
+                                    }} className="">
                                     <div
                                         style={{
                                             transform: `scale(${scale})`,
@@ -689,17 +939,19 @@ export default function SquareStamp() {
                                             position: "absolute",
                                             top: 0,
                                             left: 0,
-                                        }}
-                                    >
+                                        }} className="">
                                         <svg
+                                            ref={svgRef}
                                             width={BASE_W}
                                             height={BASE_H}
                                             preserveAspectRatio="xMinYMin"
+                                            className="overflow-visible"
+                                            onMouseMove={handleMove}
+                                            onMouseUp={handleUp}
+                                            onMouseLeave={handleUp}>
 
-                                        >
-                                            {/* ========================= */}
                                             {/* BACKGROUND + BORDER */}
-                                            {/* ========================= */}
+
                                             <rect
                                                 x="0"
                                                 y="0"
@@ -707,16 +959,20 @@ export default function SquareStamp() {
                                                 height={STAMP_H}
                                                 fill="white"
                                                 stroke="black"
-                                                strokeWidth={1}
+                                                strokeWidth="0.1"
+                                                shapeRendering="crispEdges"
+
                                             />
+
+
                                             {frame.enabled && (
                                                 <StampFrame frame={frame} STAMP_W={STAMP_W}
                                                     STAMP_H={STAMP_H} />
                                             )}
 
-                                            {/* ========================= */}
+
                                             {/* TEXT CONTENT */}
-                                            {/* ========================= */}
+
                                             {mounted &&
                                                 (() => {
                                                     const visibleLines = lines.filter(l => l.text.trim() !== "");
@@ -787,9 +1043,14 @@ export default function SquareStamp() {
                                                                     line.y;
                                                                 break;
 
-
-
+                                                            default:
+                                                                yText =
+                                                                    (STAMP_H - totalTextHeight) / 2 +
+                                                                    prevLinesHeight +
+                                                                    metrics.ascent +
+                                                                    line.y;
                                                         }
+
 
 
                                                         const yRect = yText - metrics.ascent - padding;
@@ -872,7 +1133,7 @@ export default function SquareStamp() {
                             </div>
                         </div>
 
-                        <div className=" mt-3 md:mt-0">
+                        <div className=" mt-3 md:mt-0  flex-col xl:gap-0 gap-2 flex xl:flex-row h-fit">
                             <button
                                 onClick={handlePrintPDF}
                                 className="bg-blue-900 text-white px-4 lg:py-2 md:py-2 py-1
@@ -880,6 +1141,24 @@ export default function SquareStamp() {
                             >
                                 Print Stamp (PDF)
                             </button>
+                            <button
+                                disabled={saving}
+                                onClick={handleSaveAndReturn}
+                                className="bg-green-700 text-white px-6 py-2 rounded-lg ml-4
+               flex items-center justify-center gap-2
+               disabled:opacity-60 disabled:cursor-not-allowed"
+                            >
+                                {saving ? (
+                                    <>
+                                        <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+
+                                    </>
+                                ) : (
+                                    "Save & Finish"
+                                )}
+                            </button>
+
+
                         </div>
 
                     </div>
@@ -976,7 +1255,10 @@ export default function SquareStamp() {
                                 CANVAS_W={CANVAS_W}
                                 STAMP_W={STAMP_W}
                                 STAMP_H={STAMP_H}
-                                stampImage={graphicImage || clipartImage} />
+                                stampImage={graphicImage || clipartImage}
+                                frame={frame}
+                            />
+
                         )}
 
                         {activeTab === "frame" && <FramePanel frame={frame} setFrame={setFrame} />}
@@ -1023,6 +1305,7 @@ function TextPanel({
     STAMP_W,
     STAMP_H,
     stampImage,
+    frame,
 }: {
     lines: Line[];
     setLines: React.Dispatch<React.SetStateAction<Line[]>>;
@@ -1030,6 +1313,7 @@ function TextPanel({
     STAMP_W: number;
     STAMP_H: number;
     stampImage: StampImage | null;
+    frame: FrameConfig;
 }) {
     const HEADER = [
         "#",
@@ -1222,7 +1506,7 @@ function TextPanel({
                     <div
                         key={index}
                         className="">
-                            <h1 className={`p-2 flex md:hidden items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold
+                        <h1 className={`p-2 flex md:hidden items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold
                                 ${index !== 0 ? "border-t border-gray-300 mt-2" : ""}`}>{index + 1}.</h1>
                         <div className={`
 grid
@@ -1393,7 +1677,7 @@ ${index !== 0 ? "md:border-t border-gray-300 mt-2" : ""}
                                         const copy = [...prev];
                                         copy[index] = moveLine(copy[index], -5, 0, CANVAS_W,
                                             STAMP_W,
-                                            STAMP_H);
+                                            STAMP_H, frame);
                                         return copy;
                                     });
                                 }}>
@@ -1407,8 +1691,7 @@ ${index !== 0 ? "md:border-t border-gray-300 mt-2" : ""}
                                     setLines(prev => {
                                         const copy = [...prev];
                                         copy[index] = moveLine(copy[index], 5, 0, CANVAS_W,
-                                            STAMP_W,
-                                            STAMP_H);
+                                            STAMP_W, STAMP_H, frame);
                                         return copy;
                                     });
                                 }}>
@@ -1421,7 +1704,7 @@ ${index !== 0 ? "md:border-t border-gray-300 mt-2" : ""}
                                         const copy = [...prev];
                                         copy[index] = moveLine(copy[index], 0, -5, CANVAS_W,
                                             STAMP_W,
-                                            STAMP_H);
+                                            STAMP_H, frame);
                                         return copy;
                                     });
                                 }}>
@@ -1434,7 +1717,7 @@ ${index !== 0 ? "md:border-t border-gray-300 mt-2" : ""}
                                         const copy = [...prev];
                                         copy[index] = moveLine(copy[index], 0, 5, CANVAS_W,
                                             STAMP_W,
-                                            STAMP_H);
+                                            STAMP_H, frame);
                                         return copy;
                                     });
                                 }}>
@@ -1780,8 +2063,9 @@ function StampFrame({
     STAMP_W: number;
     STAMP_H: number;
 }) {
-    const padding = 6
-    const GAP = frame.strength + 4;
+    const OUTER_MARGIN = 2;
+    const padding = OUTER_MARGIN;
+    const GAP = 2;
 
     const rectW = STAMP_W - padding * 2;
     const rectH = STAMP_H - padding * 2;
@@ -1826,10 +2110,10 @@ function StampFrame({
                 return { outer: base, inner: base };
 
             case "outline-thick":
-                return { outer: base + 2, inner: base };
+                return { outer: base + 0.5, inner: base };
 
             case "inline-thick":
-                return { outer: base, inner: base + 2 };
+                return { outer: base, inner: base + 0.5 };
         }
     };
 
@@ -2228,9 +2512,9 @@ function GraphicPanel({
                             {/* SLIDER */}
                             <input
                                 type="range"
-                                min={30}
+                                min={2}
                                 max={200}
-                                value={stampImage?.width || 80}
+                                value={stampImage.width}
                                 onChange={(e) =>
                                     setStampImage(img =>
                                         img && {
@@ -2292,7 +2576,7 @@ function GraphicPanel({
                                     key={index}
                                     onClick={() => {
                                         onSelect((prevImg => {
-                                            const defaultSize = 80;
+                                            const defaultSize = 2;
 
                                             // If text exists → place image LEFT
                                             const hasText = lines.some(l => l.text.trim() !== "");
@@ -2482,11 +2766,14 @@ function ImageControlPanel({
                 </div>
             </div>
 
-            {/* Size Controls */}
+
             {/* Size Slider */}
             <SizeSlider
                 stampImage={stampImage}
                 setStampImage={setStampImage}
+                STAMP_W={STAMP_W}
+                STAMP_H={STAMP_H}
+                frame={frame}
             />
 
 
@@ -2527,7 +2814,7 @@ function ClipartPanel({
 
 
     const handleSelect = async (src: string) => {
-        const defaultSize = 80;
+        const defaultSize = 2;
 
         clearGraphic();
 
@@ -2931,7 +3218,8 @@ function moveLine(
     dy: number,
     CANVAS_W: number,
     STAMP_W: number,
-    STAMP_H: number
+    STAMP_H: number,
+    frame?: FrameConfig
 ) {
     // const TEXT_SAFE_PADDING = 10;
 
@@ -2954,10 +3242,14 @@ function moveLine(
 
     const textHeight = metrics.ascent + metrics.descent;
 
-    const safeLeft = 0;
-    const safeRight = STAMP_W;
-    const safeTop = 0;
-    const safeBottom = STAMP_H;
+    // ===== FRAME SAFE AREA =====
+    const FRAME_MARGIN = frame?.enabled ? 2 : 0;   // 10px inside canvas
+    const TEXT_PADDING = frame?.enabled ? 2 : 0;    // text 2px inside frame
+
+    const safeLeft = FRAME_MARGIN + TEXT_PADDING;
+    const safeRight = STAMP_W - FRAME_MARGIN - TEXT_PADDING;
+    const safeTop = FRAME_MARGIN + TEXT_PADDING;
+    const safeBottom = STAMP_H - FRAME_MARGIN - TEXT_PADDING;
 
 
     let minX = 0;
@@ -3012,11 +3304,22 @@ function moveLine(
 function SizeSlider({
     stampImage,
     setStampImage,
+    STAMP_W,
+    STAMP_H,
+    frame,
 }: {
     stampImage: StampImage;
     setStampImage: React.Dispatch<React.SetStateAction<StampImage | null>>;
+    STAMP_W: number;
+    STAMP_H: number;
+    frame?: FrameConfig;
 }) {
-    const MIN = 30;
+    const padding = frame?.enabled ? 4 + frame.strength * 2 : 0;
+
+    const safeWidth = STAMP_W - padding * 2;
+    const safeHeight = STAMP_H - padding * 2;
+
+    const MIN = 2;
     const MAX = 200;
 
     const handleChange = (value: number) => {

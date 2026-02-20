@@ -29,7 +29,6 @@ export default function CircularText({
   position = "top",
 }: Props) {
   if (!text) return null;
-
   const chars = text.split("");
   const circumference = 2 * Math.PI * radius;
 

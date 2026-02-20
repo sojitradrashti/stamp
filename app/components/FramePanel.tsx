@@ -12,11 +12,9 @@ export default function FramePanel({
     frame: FrameConfig;
     setFrame: React.Dispatch<React.SetStateAction<FrameConfig>>;
 }) {
-    const RADIUS_STEP = 5;
-    const MIN_RADIUS = 5;
-    const MAX_RADIUS = 50;
-    const padding = 4 + frame.strength * 2;
-
+    const MIN_STRENGTH = 0.6;
+    const MAX_STRENGTH = 8;
+    const STEP = 0.2;
     return (
         <>
             <div className="mt-6 flex gap-8">
@@ -42,44 +40,37 @@ export default function FramePanel({
                     </Row>
 
                     <Row label="Strength:">
-                        {(() => {
-                            const isEnabled = frame.outerEnabled;
-                            const textColor = isEnabled ? "text-black" : "text-gray-300";
+                        <>
+                            <IconSquare
+                                disabled={!frame.outerEnabled}
+                                onClick={() =>
+                                    setFrame(f => ({
+                                        ...f,
+                                        outerStrength: Math.max(
+                                            MIN_STRENGTH,
+                                            +(f.outerStrength - STEP).toFixed(1)
+                                        )
+                                    }))
+                                }
+                            >
+                                <h1 className="font-bold">-</h1>
+                            </IconSquare>
 
-                            return (
-                                <>
-                                    <IconSquare
-                                        disabled={!isEnabled}
-                                        onClick={() =>
-                                            setFrame(f => ({
-                                                ...f,
-                                                outerStrength: Math.max(
-                                                    0.6,
-                                                    +(f.outerStrength - 0.2).toFixed(1)
-                                                )
-                                            }))
-                                        }
-                                    >
-                                        <h1 className={`font-bold ${textColor}`}>-</h1>
-                                    </IconSquare>
-
-                                    <IconSquare
-                                        disabled={!isEnabled}
-                                        onClick={() =>
-                                            setFrame(f => ({
-                                                ...f,
-                                                outerStrength: Math.min(
-                                                    1.7,
-                                                    +(f.outerStrength + 0.2).toFixed(1)
-                                                )
-                                            }))
-                                        }
-                                    >
-                                        <h1 className={`font-bold ${textColor}`}>+</h1>
-                                    </IconSquare>
-                                </>
-                            );
-                        })()}
+                            <IconSquare
+                                disabled={!frame.outerEnabled}
+                                onClick={() =>
+                                    setFrame(f => ({
+                                        ...f,
+                                        outerStrength: Math.min(
+                                            MAX_STRENGTH,
+                                            +(f.outerStrength + STEP).toFixed(1)
+                                        )
+                                    }))
+                                }
+                            >
+                                <h1 className="font-bold">+</h1>
+                            </IconSquare>
+                        </>
                     </Row>
 
 
@@ -223,45 +214,39 @@ export default function FramePanel({
 
 
                     <Row label="Strength:">
-                        {(() => {
-                            const isEnabled = frame.innerEnabled;
-                            const textColor = isEnabled ? "text-black" : "text-gray-300";
+                        <>
+                            <IconSquare
+                                disabled={!frame.innerEnabled}
+                                onClick={() =>
+                                    setFrame(f => ({
+                                        ...f,
+                                        innerStrength: Math.max(
+                                            MIN_STRENGTH,
+                                            +(f.innerStrength - STEP).toFixed(1)
+                                        )
+                                    }))
+                                }
+                            >
+                                <h1 className="font-bold">-</h1>
+                            </IconSquare>
 
-                            return (
-                                <>
-                                    <IconSquare
-                                        disabled={!isEnabled}
-                                        onClick={() =>
-                                            setFrame(f => ({
-                                                ...f,
-                                                innerStrength: Math.max(
-                                                    0.6,
-                                                    +(f.innerStrength - 0.2).toFixed(1)
-                                                )
-                                            }))
-                                        }
-                                    >
-                                        <h1 className={`font-bold ${textColor}`}>-</h1>
-                                    </IconSquare>
-
-                                    <IconSquare
-                                        disabled={!isEnabled}
-                                        onClick={() =>
-                                            setFrame(f => ({
-                                                ...f,
-                                                innerStrength: Math.min(
-                                                    1.7,
-                                                    +(f.innerStrength + 0.2).toFixed(1)
-                                                )
-                                            }))
-                                        }
-                                    >
-                                        <h1 className={`font-bold ${textColor}`}>+</h1>
-                                    </IconSquare>
-                                </>
-                            );
-                        })()}
+                            <IconSquare
+                                disabled={!frame.innerEnabled}
+                                onClick={() =>
+                                    setFrame(f => ({
+                                        ...f,
+                                        innerStrength: Math.min(
+                                            MAX_STRENGTH,
+                                            +(f.innerStrength + STEP).toFixed(1)
+                                        )
+                                    }))
+                                }
+                            >
+                                <h1 className="font-bold">+</h1>
+                            </IconSquare>
+                        </>
                     </Row>
+
 
                     <Row label="Type:">
                         {(["single", "double", "outline-thick", "inline-thick"] as const).map(t => {
