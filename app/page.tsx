@@ -1,12 +1,10 @@
-import React from 'react'
-import SquareStamp from './squareStamp/page'
-import Link from 'next/link'
+import { Suspense } from "react";
+import SquareStamp from "./squareStamp/SquareStamp";
 
-export default function page() {
-    return (
-        <main >
-            
-            <SquareStamp />
-        </main>
-    )
+export default function Page() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <SquareStamp />
+    </Suspense>
+  );
 }
