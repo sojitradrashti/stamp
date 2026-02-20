@@ -950,6 +950,12 @@ export default function SquareStamp() {
                                             onMouseMove={handleMove}
                                             onMouseUp={handleUp}
                                             onMouseLeave={handleUp}>
+                                            <defs>
+                                                <clipPath id="contentClip">
+                                                    <rect x="0" y="0" width={STAMP_W} height={STAMP_H} />
+                                                </clipPath>
+                                            </defs>
+
 
                                             {/* BACKGROUND + BORDER */}
 
@@ -965,162 +971,163 @@ export default function SquareStamp() {
 
                                             />
 
-
-                                            {frame.enabled && (
-                                                <StampFrame frame={frame} STAMP_W={STAMP_W}
-                                                    STAMP_H={STAMP_H} />
-                                            )}
-
-
-                                            {/* TEXT CONTENT */}
-
-                                            {mounted &&
-                                                (() => {
-                                                    const visibleLines = lines.filter(l => l.text.trim() !== "");
-
-                                                    const fontSizes = visibleLines.map(l =>
-                                                        l.size === "Auto"
-                                                            ? getAutoFontSize(l.text, CANVAS_W)
-                                                            : parseFloat(l.size)
-                                                    );
-
-                                                    const textMetrics = visibleLines.map((l, i) =>
-                                                        measureTextMetrics(l.text, fontSizes[i], l.font.family)
-                                                    );
-
-                                                    const textHeights = textMetrics.map(m => m.height);
+                                            <g clipPath="url(#contentClip)">
+                                                {frame.enabled && (
+                                                    <StampFrame frame={frame} STAMP_W={STAMP_W}
+                                                        STAMP_H={STAMP_H} />
+                                                )}
 
 
-                                                    const totalTextHeight =
-                                                        textHeights.reduce((sum, h) => sum + h, 0) +
-                                                        Math.max(0, visibleLines.length - 1) * LINE_GAP_PX;
+                                                {/* TEXT CONTENT */}
 
-                                                    return visibleLines.map((line, i) => {
-                                                        const fontSizePx = fontSizes[i];
+                                                {mounted &&
+                                                    (() => {
+                                                        const visibleLines = lines.filter(l => l.text.trim() !== "");
 
-                                                        const prevLinesHeight = textHeights
-                                                            .slice(0, i)
-                                                            .reduce((sum, h) => sum + h + LINE_GAP_PX, 0);
-
-                                                        const baseY = getBaseY(line, fontSizePx, totalTextHeight);
-
-                                                        const textWidth = measureTextWidth(line.text, fontSizePx);
-                                                        const textHeight = textHeights[i];
-                                                        const padding = line.invertPadding;
-
-                                                        const xBase =
-                                                            line.align === "left"
-                                                                ? line.x
-                                                                : line.align === "center"
-                                                                    ? STAMP_W / 2 + line.x
-                                                                    : STAMP_W + line.x;
-
-                                                        const metrics = textMetrics[i];
-
-                                                        let yText;
-
-                                                        switch (line.verticalAlign) {
-                                                            case "top":
-                                                                yText =
-                                                                    metrics.ascent +
-                                                                    prevLinesHeight +
-                                                                    line.y;
-                                                                break;
-
-                                                            case "center":
-                                                                yText =
-                                                                    (STAMP_H - totalTextHeight) / 2 +
-                                                                    prevLinesHeight +
-                                                                    metrics.ascent +
-                                                                    line.y;
-                                                                break;
-
-                                                            case "bottom":
-                                                                yText =
-                                                                    STAMP_H -
-                                                                    totalTextHeight +
-                                                                    prevLinesHeight +
-                                                                    metrics.ascent +
-                                                                    line.y;
-                                                                break;
-
-                                                            default:
-                                                                yText =
-                                                                    (STAMP_H - totalTextHeight) / 2 +
-                                                                    prevLinesHeight +
-                                                                    metrics.ascent +
-                                                                    line.y;
-                                                        }
-
-
-
-                                                        const yRect = yText - metrics.ascent - padding;
-
-                                                        return (
-                                                            <g key={i}>
-                                                                {/* INVERT BACKGROUND (SQUARE, CENTERED) */}
-                                                                {line.inverted && (
-                                                                    <rect
-                                                                        x={
-                                                                            line.align === "left"
-                                                                                ? xBase - padding
-                                                                                : line.align === "center"
-                                                                                    ? xBase - textWidth / 2 - padding
-                                                                                    : xBase - textWidth - padding
-                                                                        }
-                                                                        y={yRect}
-                                                                        width={textWidth + padding * 2}
-                                                                        height={textHeight + padding * 2}
-                                                                        fill="#000000"
-                                                                    />
-                                                                )}
-
-                                                                {/* TEXT */}
-                                                                <text
-                                                                    x={xBase}
-                                                                    y={yText}
-                                                                    textAnchor={
-                                                                        line.align === "left"
-                                                                            ? "start"
-                                                                            : line.align === "center"
-                                                                                ? "middle"
-                                                                                : "end"
-                                                                    }
-                                                                    fontSize={fontSizePx}
-                                                                    fontWeight={line.bold ? "bold" : "normal"}
-                                                                    fontStyle={line.italic ? "italic" : "normal"}
-                                                                    fontFamily={line.font.family}
-                                                                    letterSpacing={line.letterSpacing}
-                                                                    fill={line.inverted ? "#ffffff" : "#000000"}
-                                                                    textDecoration={line.underline ? "underline" : "none"}
-                                                                    style={{
-                                                                        textDecorationColor: line.inverted ? "#ffffff" : "#000000",
-                                                                        cursor: "move"
-                                                                    }}
-                                                                    onMouseDown={(e) => startDragText(e, i)}
-
-                                                                >
-                                                                    {line.text}
-                                                                </text>
-                                                            </g>
+                                                        const fontSizes = visibleLines.map(l =>
+                                                            l.size === "Auto"
+                                                                ? getAutoFontSize(l.text, CANVAS_W)
+                                                                : parseFloat(l.size)
                                                         );
 
+                                                        const textMetrics = visibleLines.map((l, i) =>
+                                                            measureTextMetrics(l.text, fontSizes[i], l.font.family)
+                                                        );
 
-                                                    });
-                                                })()}
+                                                        const textHeights = textMetrics.map(m => m.height);
 
-                                            {(graphicImage || clipartImage) && (
-                                                <image
-                                                    href={(graphicImage || clipartImage)!.src}
-                                                    x={(graphicImage || clipartImage)!.x}
-                                                    y={(graphicImage || clipartImage)!.y}
-                                                    width={(graphicImage || clipartImage)!.width}
-                                                    height={(graphicImage || clipartImage)!.height}
-                                                    preserveAspectRatio="xMidYMid meet"
-                                                    onMouseDown={startDragImage}
-                                                    style={{ cursor: "move" }}
-                                                />
-                                            )}
+
+                                                        const totalTextHeight =
+                                                            textHeights.reduce((sum, h) => sum + h, 0) +
+                                                            Math.max(0, visibleLines.length - 1) * LINE_GAP_PX;
+
+                                                        return visibleLines.map((line, i) => {
+                                                            const fontSizePx = fontSizes[i];
+
+                                                            const prevLinesHeight = textHeights
+                                                                .slice(0, i)
+                                                                .reduce((sum, h) => sum + h + LINE_GAP_PX, 0);
+
+                                                            const baseY = getBaseY(line, fontSizePx, totalTextHeight);
+
+                                                            const textWidth = measureTextWidth(line.text, fontSizePx);
+                                                            const textHeight = textHeights[i];
+                                                            const padding = line.invertPadding;
+
+                                                            const xBase =
+                                                                line.align === "left"
+                                                                    ? line.x
+                                                                    : line.align === "center"
+                                                                        ? STAMP_W / 2 + line.x
+                                                                        : STAMP_W + line.x;
+
+                                                            const metrics = textMetrics[i];
+
+                                                            let yText;
+
+                                                            switch (line.verticalAlign) {
+                                                                case "top":
+                                                                    yText =
+                                                                        metrics.ascent +
+                                                                        prevLinesHeight +
+                                                                        line.y;
+                                                                    break;
+
+                                                                case "center":
+                                                                    yText =
+                                                                        (STAMP_H - totalTextHeight) / 2 +
+                                                                        prevLinesHeight +
+                                                                        metrics.ascent +
+                                                                        line.y;
+                                                                    break;
+
+                                                                case "bottom":
+                                                                    yText =
+                                                                        STAMP_H -
+                                                                        totalTextHeight +
+                                                                        prevLinesHeight +
+                                                                        metrics.ascent +
+                                                                        line.y;
+                                                                    break;
+
+                                                                default:
+                                                                    yText =
+                                                                        (STAMP_H - totalTextHeight) / 2 +
+                                                                        prevLinesHeight +
+                                                                        metrics.ascent +
+                                                                        line.y;
+                                                            }
+
+
+
+                                                            const yRect = yText - metrics.ascent - padding;
+
+                                                            return (
+                                                                <g key={i}>
+                                                                    {/* INVERT BACKGROUND (SQUARE, CENTERED) */}
+                                                                    {line.inverted && (
+                                                                        <rect
+                                                                            x={
+                                                                                line.align === "left"
+                                                                                    ? xBase - padding
+                                                                                    : line.align === "center"
+                                                                                        ? xBase - textWidth / 2 - padding
+                                                                                        : xBase - textWidth - padding
+                                                                            }
+                                                                            y={yRect}
+                                                                            width={textWidth + padding * 2}
+                                                                            height={textHeight + padding * 2}
+                                                                            fill="#000000"
+                                                                        />
+                                                                    )}
+
+                                                                    {/* TEXT */}
+                                                                    <text
+                                                                        x={xBase}
+                                                                        y={yText}
+                                                                        textAnchor={
+                                                                            line.align === "left"
+                                                                                ? "start"
+                                                                                : line.align === "center"
+                                                                                    ? "middle"
+                                                                                    : "end"
+                                                                        }
+                                                                        fontSize={fontSizePx}
+                                                                        fontWeight={line.bold ? "bold" : "normal"}
+                                                                        fontStyle={line.italic ? "italic" : "normal"}
+                                                                        fontFamily={line.font.family}
+                                                                        letterSpacing={line.letterSpacing}
+                                                                        fill={line.inverted ? "#ffffff" : "#000000"}
+                                                                        textDecoration={line.underline ? "underline" : "none"}
+                                                                        style={{
+                                                                            textDecorationColor: line.inverted ? "#ffffff" : "#000000",
+                                                                            cursor: "move"
+                                                                        }}
+                                                                        onMouseDown={(e) => startDragText(e, i)}
+
+                                                                    >
+                                                                        {line.text}
+                                                                    </text>
+                                                                </g>
+                                                            );
+
+
+                                                        });
+                                                    })()}
+
+                                                {(graphicImage || clipartImage) && (
+                                                    <image
+                                                        href={(graphicImage || clipartImage)!.src}
+                                                        x={(graphicImage || clipartImage)!.x}
+                                                        y={(graphicImage || clipartImage)!.y}
+                                                        width={(graphicImage || clipartImage)!.width}
+                                                        height={(graphicImage || clipartImage)!.height}
+                                                        preserveAspectRatio="xMidYMid meet"
+                                                        onMouseDown={startDragImage}
+                                                        style={{ cursor: "move" }}
+                                                    />
+                                                )}
+                                            </g>
 
 
 
