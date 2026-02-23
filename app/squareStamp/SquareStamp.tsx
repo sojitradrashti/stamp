@@ -329,8 +329,8 @@ export default function SquareStamp() {
     const MM_TO_PX = 96 / 25.4;
     const MM_PX = MM_TO_PX;
 
-    const [stampWidthMM, setStampWidthMM] = useState(50);
-    const [stampHeightMM, setStampHeightMM] = useState(30);
+    const [stampWidthMM, setStampWidthMM] = useState(0);
+    const [stampHeightMM, setStampHeightMM] = useState(0);
     const H_TICKS = Math.max(1, Math.round(stampWidthMM));
     const V_TICKS = Math.max(1, Math.round(stampHeightMM));
 
@@ -349,6 +349,7 @@ export default function SquareStamp() {
     const [saving, setSaving] = useState(false);
     const scaledW = BASE_W * scale;
     const scaledH = BASE_H * scale;
+    const TEXT_SAFE_PADDING = 2;
 
 
 
@@ -1005,11 +1006,11 @@ export default function SquareStamp() {
 
                                                             const textWidth = measureTextWidth(line.text, fontSizePx);
                                                             const textHeight = textHeights[i];
-                                                            const padding = line.invertPadding;
+                                                            const padding = line.invertPadding + TEXT_SAFE_PADDING;
 
                                                             const xBase =
                                                                 line.align === "left"
-                                                                    ? line.x
+                                                                    ? TEXT_SAFE_PADDING + (frame.enabled ? frame.strength : 0) + line.x
                                                                     : line.align === "center"
                                                                         ? STAMP_W / 2 + line.x
                                                                         : STAMP_W + line.x;
@@ -2088,7 +2089,7 @@ function StampFrame({
     if (frame.style === "dot") dashArray = "2 3";
     if (frame.style === "mix") dashArray = "6 3 2 3";
 
-   const SVG_MAX_RADIUS = Math.min(outerW, outerH) / 2;
+    const SVG_MAX_RADIUS = Math.min(outerW, outerH) / 2;
     const rx =
         frame.shape === "round"
             ? Math.min(frame.radius, SVG_MAX_RADIUS)
@@ -3227,7 +3228,7 @@ function moveLine(
     STAMP_H: number,
     frame?: FrameConfig
 ) {
-    // const TEXT_SAFE_PADDING = 10;
+   const TEXT_SAFE_PADDING = 2;
 
     const fontSizePx =
         line.size === "Auto"
@@ -3247,22 +3248,19 @@ function moveLine(
     );
 
     const textHeight = metrics.ascent + metrics.descent;
-
+     // always 2px left & right padding
     // ===== FRAME SAFE AREA =====
-    const FRAME_MARGIN = frame?.enabled
-        ? 2 + frame.strength + (frame.type === "double" ? 2 : 0)
-        : 0;
-    const TEXT_PADDING = 2;
-
-    const totalFrameThickness = frame?.enabled
-        ? FRAME_MARGIN + frame.strength
+    const frameThickness = frame?.enabled
+        ? frame.strength + (frame.type === "double" ? frame.strength + 1 : 0)
         : 0;
 
-    const safeLeft = totalFrameThickness + TEXT_PADDING;
-    const safeRight = STAMP_W - totalFrameThickness - TEXT_PADDING;
-    const safeTop = totalFrameThickness + TEXT_PADDING;
-    const safeBottom = STAMP_H - totalFrameThickness - TEXT_PADDING;
+    // Always keep 2px padding from content
+    const safePadding = TEXT_SAFE_PADDING + frameThickness;
 
+    const safeLeft = safePadding;
+    const safeRight = STAMP_W - safePadding;
+    const safeTop = safePadding;
+    const safeBottom = STAMP_H - safePadding;
 
     let minX = 0;
     let maxX = 0;
