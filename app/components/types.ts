@@ -195,7 +195,7 @@ export const FONTS: FontOption[] = [
 
 export const FONT_SIZES = [
     "Auto",
-    ...Array.from({ length: 14 }, (_, i) => `${i + 7}pt`),
+    ...Array.from({ length: 141 }, (_, i) => `${i + 1}pt`),
 ];
 
 export const CLIPART_DATA = {

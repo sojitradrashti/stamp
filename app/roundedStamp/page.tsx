@@ -602,23 +602,77 @@ export default function RoundStampe() {
 
                                                                 const TEXT_VERTICAL_PADDING = 5;
 
-                                                                let currentY = STAMP_H / 2;
+                                                                // 1️⃣ Calculate all heights first
+                                                                const fontSizes = visibleLines.map(line =>
+                                                                    line.size === "Auto"
+                                                                        ? getAutoFontSize(line.text, CANVAS_W)
+                                                                        : parseFloat(line.size)
+                                                                );
+
+                                                                const metricsList = visibleLines.map((line, i) =>
+                                                                    measureTextMetrics(line.text, fontSizes[i], line.font.family)
+                                                                );
+
+                                                                const heights = metricsList.map(m => m.ascent + m.descent);
+
+                                                                const totalHeight =
+                                                                    heights.reduce((sum, h) => sum + h, 0) +
+                                                                    (visibleLines.length - 1) * TEXT_VERTICAL_PADDING;
+
+                                                                const geometry = getFrameGeometry(frame, STAMP_W);
+
+                                                                const stampRadius = STAMP_W / 2;
+                                                                const stampCenterY = STAMP_H / 2;
+
+                                                                let safeTop = 0;
+                                                                let safeBottom = STAMP_H;
+
+                                                                
+                                                                if (!frame.outerEnabled && !frame.innerEnabled) {
+                                                                    safeTop = 0;
+                                                                    safeBottom = STAMP_H;
+                                                                }
+
+                                                               
+                                                                else if (frame.outerEnabled && !frame.innerEnabled) {
+                                                                    const innerEdgeY = stampCenterY - geometry.outerInnerEdge;
+                                                                    const bottomEdgeY = stampCenterY + geometry.outerInnerEdge;
+
+                                                                    safeTop = innerEdgeY;
+                                                                    safeBottom = bottomEdgeY;
+                                                                }
+
+                                                                
+                                                                else if (!frame.outerEnabled && frame.innerEnabled) {
+                                                                    const innerEdgeY = stampCenterY - geometry.innerOuterEdge;
+                                                                    const bottomEdgeY = stampCenterY + geometry.innerOuterEdge;
+
+                                                                    safeTop = innerEdgeY;
+                                                                    safeBottom = bottomEdgeY;
+                                                                }
+
+                                                                
+                                                                else {
+                                                                    const outerInnerYTop = stampCenterY - geometry.outerInnerEdge;
+                                                                    const outerInnerYBottom = stampCenterY + geometry.outerInnerEdge;
+
+                                                                    const innerOuterYTop = stampCenterY - geometry.innerOuterEdge;
+                                                                    const innerOuterYBottom = stampCenterY + geometry.innerOuterEdge;
+
+                                                                    safeTop = outerInnerYTop;
+                                                                    safeBottom = innerOuterYBottom;
+                                                                }
+
+                                                                const safeCenterY = (safeTop + safeBottom) / 2;
+
+                                                                let currentY = safeCenterY - totalHeight / 2;
 
                                                                 return visibleLines.map((line, i) => {
-                                                                    const fontSizePx =
-                                                                        line.size === "Auto"
-                                                                            ? getAutoFontSize(line.text, CANVAS_W)
-                                                                            : parseFloat(line.size);
+                                                                    const fontSizePx = fontSizes[i];
+                                                                    const metrics = metricsList[i];
+                                                                    const textHeight = heights[i];
 
-                                                                    const metrics = measureTextMetrics(
-                                                                        line.text,
-                                                                        fontSizePx,
-                                                                        line.font.family
-                                                                    );
-
-                                                                    const textHeight = metrics.ascent + metrics.descent;
-
-                                                                    const y = currentY + line.y;
+                                                                    const y = currentY + metrics.ascent + line.y;
 
                                                                     currentY += textHeight + TEXT_VERTICAL_PADDING;
 
@@ -640,7 +694,6 @@ export default function RoundStampe() {
                                                                                         ? "middle"
                                                                                         : "end"
                                                                             }
-                                                                            dominantBaseline="hanging"
                                                                             fontSize={fontSizePx}
                                                                             fontWeight={line.bold ? "bold" : "normal"}
                                                                             fontStyle={line.italic ? "italic" : "normal"}

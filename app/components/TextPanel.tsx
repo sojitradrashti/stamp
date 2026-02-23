@@ -452,12 +452,23 @@ export default function TextPanel({
                         </div>
 
                         <div className="p-2 flex gap-1">
-                            <IconBtn onClick={() => setBottomRound(prev => ({ ...prev, bold: !prev.bold }))}><FaBold /></IconBtn>
-                            <IconBtn onClick={() => setBottomRound(prev => ({ ...prev, italic: !prev.italic }))}><FaItalic /></IconBtn>
+                            <IconBtn active={bottomRound.bold}
+                                onClick={() =>
+                                    setBottomRound(prev => ({
+                                        ...prev,
+                                        bold: !prev.bold,
+                                    }))
+                                } ><FaBold /></IconBtn>
+                            <IconBtn active={bottomRound.italic}
+                                onClick={() =>
+                                    setBottomRound(prev => ({
+                                        ...prev,
+                                        italic: !prev.italic,
+                                    }))
+                                }><FaItalic /></IconBtn>
                             <IconBtn disabled><FaUnderline /></IconBtn>
                             <IconBtn disabled><FaCopy /></IconBtn>
                         </div>
-
                         <div className="p-2 flex gap-1">
                             <IconBtn disabled><MdFormatAlignLeft size={22} /></IconBtn>
                             <IconBtn disabled><MdFormatAlignCenter size={22} /></IconBtn>

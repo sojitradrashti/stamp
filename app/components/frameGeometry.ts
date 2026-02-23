@@ -4,8 +4,8 @@ export function getFrameGeometry(
   frame: FrameConfig,
   STAMP_W: number
 ) {
-  const EDGE_GAP = 2;
-  const TEXT_GAP = 2;
+  const EDGE_GAP = 0;
+  const TEXT_GAP = 0;
   const INNER_FRAME_GAP = 15;
   const DOUBLE_LINE_GAP = 1;
 
