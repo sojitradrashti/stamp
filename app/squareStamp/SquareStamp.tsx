@@ -297,12 +297,12 @@ export default function SquareStamp() {
     const [mounted, setMounted] = useState(false);
     const [frame, setFrame] = useState<FrameConfig>({
         enabled: false,
-        strength: 0.3,
+        strength: 0.2,
         type: "single",
         style: "round",
         shape: "square",
         pages: "single",
-        radius: 5,
+        radius: 2,
     });
 
     const [graphicImage, setGraphicImage] = useState<StampImage | null>(null);
@@ -322,7 +322,6 @@ export default function SquareStamp() {
 
     const MIN_ZOOM = 25;
     const STEP = 25;
-
     const [maxZoom, setMaxZoom] = useState(375);
 
 
@@ -807,9 +806,7 @@ export default function SquareStamp() {
     return (
         <>
             <div className="">
-                <div className="mx-auto  lg:max-w-5xl xl:max-w-6xl md:max-w-3xl sm:px-3 px-3 md:px-4 lg:px-8 xl:px-8
-            py-[40px] ">
-
+                <div className="mx-auto  lg:max-w-5xl xl:max-w-6xl md:max-w-3xl sm:px-3 px-3 md:px-4 lg:px-8 xl:px-8 py-[40px]">
                     <h1 className="lg:text-[40px] md:text-[30px] text-[18px]
                     font-medium text-blue-900 md:mb-4 mb-6">Wooden Stamps - Create Your Own Stamp
                     </h1>
@@ -904,17 +901,14 @@ export default function SquareStamp() {
                                             <div
                                                 key={i}
                                                 className="relative"
-                                                style={{ height: `${MM_PX * scale}px` }}
-
-                                            >
+                                                style={{ height: `${MM_PX * scale}px` }}>
                                                 <div
                                                     className={`mx-auto bg-black  ${i % 10 === 0
                                                         ? "w-4 h-[1px]"
                                                         : i % 5 === 0
                                                             ? "w-3 h-[1px]"
                                                             : "w-2 h-[1px]"
-                                                        }`}
-                                                />
+                                                        }`} />
                                                 {i % 10 === 0 && (
                                                     <div className="absolute top-0 left-0  text-xs">
                                                         {i}
@@ -974,8 +968,7 @@ export default function SquareStamp() {
                                             <g clipPath="url(#contentClip)">
                                                 {frame.enabled && (
                                                     <StampFrame frame={frame} STAMP_W={STAMP_W}
-                                                        STAMP_H={STAMP_H} />
-                                                )}
+                                                        STAMP_H={STAMP_H} />)}
 
 
                                                 {/* TEXT CONTENT */}
@@ -1128,9 +1121,6 @@ export default function SquareStamp() {
                                                     />
                                                 )}
                                             </g>
-
-
-
                                         </svg>
                                     </div>
                                 </div>
@@ -1145,17 +1135,14 @@ export default function SquareStamp() {
                             <button
                                 onClick={handlePrintPDF}
                                 className="bg-blue-900 text-white px-4 lg:py-2 md:py-2 py-1
-                                 lg:text-[16px] md:text-[14px] text-[12px] rounded-lg md:ml-4"
-                            >
+                                 lg:text-[16px] md:text-[14px] text-[12px] rounded-lg md:ml-4">
                                 Print Stamp (PDF)
                             </button>
                             <button
                                 disabled={saving}
                                 onClick={handleSaveAndReturn}
-                                className="bg-green-700 text-white px-6 py-2 rounded-lg ml-4
-               flex items-center justify-center gap-2
-               disabled:opacity-60 disabled:cursor-not-allowed"
-                            >
+                                className="bg-green-700 text-white px-6 py-2 rounded-lg ml-4 flex items-center justify-center gap-2
+                                disabled:opacity-60 disabled:cursor-not-allowed">
                                 {saving ? (
                                     <>
                                         <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
@@ -1256,7 +1243,7 @@ export default function SquareStamp() {
                             Clipart
                         </button>
                     </div>
-                    <div className="mt-4 md:h-[520px] ">
+                    <div className="mt-4 md:h-[520px]">
                         {activeTab === "text" && (
                             <TextPanel lines={lines}
                                 setLines={setLines}
@@ -1265,9 +1252,7 @@ export default function SquareStamp() {
                                 STAMP_H={STAMP_H}
                                 stampImage={graphicImage || clipartImage}
                                 frame={frame}
-                            />
-
-                        )}
+                            />)}
 
                         {activeTab === "frame" && <FramePanel frame={frame} setFrame={setFrame} />}
                         {activeTab === "graphic" && (
@@ -1807,8 +1792,8 @@ function FramePanel({
 
 }) {
 
-    const RADIUS_STEP = 5;
-    const MIN_RADIUS = 5;
+    const RADIUS_STEP = 1;
+    const MIN_RADIUS = 2;
     const MAX_RADIUS = 50;
     const padding = 4 + frame.strength * 2;
 
@@ -1837,7 +1822,7 @@ function FramePanel({
                             onClick={() =>
                                 setFrame(f => ({
                                     ...f,
-                                    strength: Math.max(1, f.strength - 1),
+                                    strength: Math.max(0.2, f.strength - 1),
                                 }))
                             }
                         >
@@ -2071,18 +2056,31 @@ function StampFrame({
     STAMP_W: number;
     STAMP_H: number;
 }) {
-    const OUTER_MARGIN = 2;
-    const padding = OUTER_MARGIN;
-    const GAP = 2;
+    const GAP = 1; // fixed gap between double borders
 
-    const rectW = STAMP_W - padding * 2;
-    const rectH = STAMP_H - padding * 2;
+    const outerStroke = frame.strength;
+    const innerStroke = frame.type === "double" ? frame.strength : 0;
 
-    const x1 = padding;
-    const y1 = padding;
-    const x2 = STAMP_W - padding;
-    const y2 = STAMP_H - padding;
 
+    const outerOffset = outerStroke / 2 + 2;
+
+    const outerX = outerOffset;
+    const outerY = outerOffset;
+    const outerW = STAMP_W - outerOffset * 2;
+    const outerH = STAMP_H - outerOffset * 2;
+
+
+    const innerOffset =
+        outerOffset + outerStroke + GAP + innerStroke / 2;
+
+    const innerX = innerOffset;
+    const innerY = innerOffset;
+    const innerW = STAMP_W - innerOffset * 2;
+    const innerH = STAMP_H - innerOffset * 2;
+    const x1 = outerOffset;
+    const y1 = outerOffset;
+    const x2 = STAMP_W - outerOffset;
+    const y2 = STAMP_H - outerOffset;
     /* ================= STYLE ================= */
 
     let dashArray: string | undefined;
@@ -2090,7 +2088,7 @@ function StampFrame({
     if (frame.style === "dot") dashArray = "2 3";
     if (frame.style === "mix") dashArray = "6 3 2 3";
 
-    const SVG_MAX_RADIUS = Math.min(rectW, rectH) / 2;
+   const SVG_MAX_RADIUS = Math.min(outerW, outerH) / 2;
     const rx =
         frame.shape === "round"
             ? Math.min(frame.radius, SVG_MAX_RADIUS)
@@ -2135,10 +2133,10 @@ function StampFrame({
                 <>
                     {/* OUTER */}
                     <rect
-                        x={padding}
-                        y={padding}
-                        width={rectW}
-                        height={rectH}
+                        x={outerX}
+                        y={outerY}
+                        width={outerW}
+                        height={outerH}
                         rx={rx}
                         ry={rx}
                         strokeWidth={outer}
@@ -2148,10 +2146,10 @@ function StampFrame({
                     {/* INNER */}
                     {inner > 0 && (
                         <rect
-                            x={padding + GAP}
-                            y={padding + GAP}
-                            width={rectW - GAP * 2}
-                            height={rectH - GAP * 2}
+                            x={innerX}
+                            y={innerY}
+                            width={innerW}
+                            height={innerH}
                             rx={rx}
                             ry={rx}
                             strokeWidth={inner}
@@ -3251,13 +3249,19 @@ function moveLine(
     const textHeight = metrics.ascent + metrics.descent;
 
     // ===== FRAME SAFE AREA =====
-    const FRAME_MARGIN = frame?.enabled ? 2 : 0;   // 10px inside canvas
-    const TEXT_PADDING = frame?.enabled ? 2 : 0;    // text 2px inside frame
+    const FRAME_MARGIN = frame?.enabled
+        ? 2 + frame.strength + (frame.type === "double" ? 2 : 0)
+        : 0;
+    const TEXT_PADDING = 2;
 
-    const safeLeft = FRAME_MARGIN + TEXT_PADDING;
-    const safeRight = STAMP_W - FRAME_MARGIN - TEXT_PADDING;
-    const safeTop = FRAME_MARGIN + TEXT_PADDING;
-    const safeBottom = STAMP_H - FRAME_MARGIN - TEXT_PADDING;
+    const totalFrameThickness = frame?.enabled
+        ? FRAME_MARGIN + frame.strength
+        : 0;
+
+    const safeLeft = totalFrameThickness + TEXT_PADDING;
+    const safeRight = STAMP_W - totalFrameThickness - TEXT_PADDING;
+    const safeTop = totalFrameThickness + TEXT_PADDING;
+    const safeBottom = STAMP_H - totalFrameThickness - TEXT_PADDING;
 
 
     let minX = 0;
