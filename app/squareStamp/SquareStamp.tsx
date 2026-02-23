@@ -1136,14 +1136,15 @@ export default function SquareStamp() {
                             <button
                                 onClick={handlePrintPDF}
                                 className="bg-blue-900 text-white px-4 lg:py-2 md:py-2 py-1
-                                 lg:text-[16px] md:text-[14px] text-[12px] rounded-lg md:ml-4">
+                                 lg:text-[16px] md:text-[14px] text-[12px] rounded-lg md:ml-4 w-fit">
                                 Print Stamp (PDF)
                             </button>
                             <button
                                 disabled={saving}
                                 onClick={handleSaveAndReturn}
-                                className="bg-green-700 text-white px-6 py-2 rounded-lg ml-4 flex items-center justify-center gap-2
-                                disabled:opacity-60 disabled:cursor-not-allowed">
+                                className="bg-green-700 text-white px-7 lg:py-2 md:py-2 py-1 rounded-lg md:ml-4
+                                flex items-center justify-center gap-2 lg:text-[16px] md:text-[14px] text-[12px]
+                                disabled:opacity-60 disabled:cursor-not-allowed w-fit">
                                 {saving ? (
                                     <>
                                         <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
