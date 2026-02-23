@@ -1479,7 +1479,7 @@ function TextPanel({
                     {/* switch */}
 
                 </div>
-                <ToggleSwitch />
+                {/* <ToggleSwitch /> */}
             </div>
 
 
