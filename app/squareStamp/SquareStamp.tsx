@@ -16,7 +16,7 @@ const FONTS: FontOption[] = [
     {
         name: "Americana [Fett]",
         css: "font-serif font-bold",
-        family: "serif", // fallback
+        family: "serif",
     },
     {
         name: "Arial [Fett] [Kursiv]",
@@ -259,15 +259,15 @@ const createEmptyLine = (): Line => ({
     italic: false,
     underline: false,
     inverted: false,
-    invertPadding: 6,
+    invertPadding: 0,
     align: "center",
     verticalAlign: "center",
     letterSpacing: 0,
     x: 0,
     y: 0,
 });
-const MIN_INVERT_PADDING = 2;
-const MAX_INVERT_PADDING = 16;
+const MIN_INVERT_PADDING = 0;
+const MAX_INVERT_PADDING = 2;
 const LINE_GAP_PX = 4; // ≈ 1mm
 
 function clamp(value: number, min: number, max: number) {
@@ -1004,7 +1004,16 @@ export default function SquareStamp() {
 
                                                             const baseY = getBaseY(line, fontSizePx, totalTextHeight);
 
-                                                            const textWidth = measureTextWidth(line.text, fontSizePx);
+                                                            const baseWidth = measureTextWidth(
+                                                                line.text,
+                                                                fontSizePx,
+                                                                line.font.family
+                                                            );
+
+                                                            const letterSpacingExtra =
+                                                                (line.text.length - 1) * line.letterSpacing;
+
+                                                            const textWidth = baseWidth + letterSpacingExtra;
                                                             const textHeight = textHeights[i];
                                                             const padding = line.invertPadding + TEXT_SAFE_PADDING;
 
@@ -1059,22 +1068,29 @@ export default function SquareStamp() {
                                                             return (
                                                                 <g key={i}>
                                                                     {/* INVERT BACKGROUND (SQUARE, CENTERED) */}
-                                                                    {line.inverted && (
-                                                                        <rect
-                                                                            x={
-                                                                                line.align === "left"
-                                                                                    ? xBase - padding
-                                                                                    : line.align === "center"
-                                                                                        ? xBase - textWidth / 2 - padding
-                                                                                        : xBase - textWidth - padding
-                                                                            }
-                                                                            y={yRect}
-                                                                            width={textWidth + padding * 2}
-                                                                            height={textHeight + padding * 2}
-                                                                            fill="#000000"
-                                                                        />
-                                                                    )}
+                                                                    {line.inverted && (() => {
+                                                                        let rectX = xBase;
 
+                                                                        if (line.align === "center") {
+                                                                            rectX = xBase - textWidth / 2;
+                                                                        }
+
+                                                                        if (line.align === "right") {
+                                                                            rectX = xBase - textWidth;
+                                                                        }
+
+                                                                        // left align = already correct (xBase is left edge)
+
+                                                                        return (
+                                                                            <rect
+                                                                                x={rectX - padding}
+                                                                                y={yRect}
+                                                                                width={textWidth + padding * 2}
+                                                                                height={textHeight + padding * 2}
+                                                                                fill="#000000"
+                                                                            />
+                                                                        );
+                                                                    })()}
                                                                     {/* TEXT */}
                                                                     <text
                                                                         x={xBase}
@@ -3229,18 +3245,23 @@ function moveLine(
     STAMP_H: number,
     frame?: FrameConfig
 ) {
-   const TEXT_SAFE_PADDING = 2;
+    const TEXT_SAFE_PADDING = 2;
 
     const fontSizePx =
         line.size === "Auto"
             ? getAutoFontSize(line.text, CANVAS_W)
             : parseFloat(line.size);
 
-    const textWidth = measureTextWidth(
+    const baseWidth = measureTextWidth(
         line.text,
         fontSizePx,
         line.font.family
     );
+
+    const letterSpacingExtra =
+        (line.text.length - 1) * line.letterSpacing;
+
+    const textWidth = baseWidth + letterSpacingExtra;
 
     const metrics = measureTextMetrics(
         line.text,
@@ -3249,7 +3270,7 @@ function moveLine(
     );
 
     const textHeight = metrics.ascent + metrics.descent;
-     // always 2px left & right padding
+    // always 2px left & right padding
     // ===== FRAME SAFE AREA =====
     const frameThickness = frame?.enabled
         ? frame.strength + (frame.type === "double" ? frame.strength + 1 : 0)
