@@ -143,6 +143,8 @@ export default function RoundStampe() {
     const H_TICKS = Math.max(1, Math.round(stampMM.w));
     const V_TICKS = Math.max(1, Math.round(stampMM.h));
 
+    
+
     function tabClass(tab: string) {
         return `lg:rounded-[10px] md:rounded-[8px] rounded-[6px] lg:py-[10px] md:py-[8px] py-[4px]
      border border-blue-900 transition md:text-[16px] text-[14px]
@@ -544,6 +546,8 @@ export default function RoundStampe() {
         });
 
     }, [stampMM.w]);
+
+    
 
     // =====================
     // GLOBAL 1MM VALIDATION
@@ -956,10 +960,10 @@ export default function RoundStampe() {
                                                                                 fontStyle={line.italic ? "italic" : "normal"}
                                                                                 fontFamily={line.font.family}
                                                                                 letterSpacing={line.letterSpacing}
+                                                                                fill="#000"
                                                                                 style={{ cursor: "move" }}
                                                                                 onMouseDown={(e) => startDragText(e, i)}
-                                                                                fill={fill || "black"}
-                                                                            >
+                                                                                >
                                                                                 {line.text}
                                                                             </text>
                                                                         );
