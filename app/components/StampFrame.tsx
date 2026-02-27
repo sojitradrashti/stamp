@@ -7,11 +7,13 @@ export default function StampFrame({
     STAMP_W,
     STAMP_H,
     textSafeRadius,
+    textHeight = 0,
 }: {
     frame: FrameConfig;
     STAMP_W: number;
     STAMP_H: number;
     textSafeRadius?: number | null;
+    textHeight?: number;
 }) {
     if (frame.shape !== "round" && frame.shape !== "oval") return null;
     if (!frame.outerEnabled && !frame.innerEnabled) return null;
@@ -33,9 +35,9 @@ export default function StampFrame({
        SPACING CONSTANTS
     ======================================================== */
 
-    const EDGE_GAP = 2;
+    const EDGE_GAP = 3;
     const TEXT_GAP = 2;
-    const INNER_FRAME_GAP = 15;
+    const INNER_FRAME_GAP = 7;
     const DOUBLE_LINE_GAP = 1;
 
     /* =======================================================
@@ -102,11 +104,15 @@ export default function StampFrame({
         ? getStrokePair(frame.innerStrength, frame.innerType)
         : null;
 
+    const dynamicGap = textHeight > 0
+        ? textHeight + 11
+        : INNER_FRAME_GAP;
+
     let innerRadius = isRound
         ? outerRadius -
         (outerPair?.outer ?? 0) / 2 -
         TEXT_GAP -
-        INNER_FRAME_GAP -
+        dynamicGap -
         (innerPair?.outer ?? 0) / 2
         : 0;
 
@@ -114,16 +120,15 @@ export default function StampFrame({
         outerRx -
         (outerPair?.outer ?? 0) / 2 -
         TEXT_GAP -
-        INNER_FRAME_GAP -
+        dynamicGap -
         (innerPair?.outer ?? 0) / 2;
 
     const innerRy =
         outerRy -
         (outerPair?.outer ?? 0) / 2 -
         TEXT_GAP -
-        INNER_FRAME_GAP -
+        dynamicGap -
         (innerPair?.outer ?? 0) / 2;
-
 
     if (
         innerPair &&

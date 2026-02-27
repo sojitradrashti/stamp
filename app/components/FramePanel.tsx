@@ -20,7 +20,7 @@ export default function FramePanel({
             <div className="mt-6 flex gap-8">
 
                 {/* ================= OUTER FRAME ================= */}
-                <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-4"> 
 
                     <h3 className="font-semibold">Round frame on the outside</h3>
 

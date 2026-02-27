@@ -249,8 +249,6 @@ type StampImage = {
 
 
 
-
-
 const createEmptyLine = (): Line => ({
     text: "",
     font: FONTS[0],
@@ -268,7 +266,7 @@ const createEmptyLine = (): Line => ({
 });
 const MIN_INVERT_PADDING = 0;
 const MAX_INVERT_PADDING = 2;
-const LINE_GAP_PX = 4; // ≈ 1mm
+const LINE_GAP_PX = 4;
 
 function clamp(value: number, min: number, max: number) {
     return Math.max(min, Math.min(max, value));
@@ -384,12 +382,13 @@ export default function SquareStamp() {
     };
 
     const {
+        designUUID,
+        sessionToken,
         customerId,
         articleId,
         width,
         height,
         design,
-        stampType,
         loading,
     } = useStampIntegration();
 
@@ -612,135 +611,136 @@ export default function SquareStamp() {
 
 
     const handleSaveAndReturn = async () => {
-        const safeCustomerId = customerId ?? "1";
-        const safeArticleId = articleId ?? "1";
-        if (saving) return;
+        if (!sessionToken || saving) return;
 
         setSaving(true);
 
         try {
-            const svg = document.querySelector("svg");
+            const svg = svgRef.current;
             if (!svg) return;
 
             const serializer = new XMLSerializer();
             const svgString = serializer.serializeToString(svg);
 
-            // Convert SVG → PNG base64
+            /* ================= SVG → PNG (HIGH QUALITY) ================= */
+
+            const DPI = 300;
+            const MM_TO_INCH = 1 / 25.4;
+
+            const printWidthPx = stampWidthMM * MM_TO_INCH * DPI;
+            const printHeightPx = stampHeightMM * MM_TO_INCH * DPI;
+
             const canvas = document.createElement("canvas");
+            canvas.width = printWidthPx;
+            canvas.height = printHeightPx;
+
             const ctx = canvas.getContext("2d");
-            if (!ctx) return;
+            if (!ctx) throw new Error("Canvas context failed");
 
-            const img = new window.Image();
-            const blob = new Blob([svgString], {
-                type: "image/svg+xml;charset=utf-8",
-            });
-
+            const blob = new Blob([svgString], { type: "image/svg+xml" });
             const url = URL.createObjectURL(blob);
 
-            const previewUrl = await new Promise<string>((resolve) => {
+            const img = new window.Image();
+
+            await new Promise<void>((resolve, reject) => {
                 img.onload = () => {
-                    canvas.width = BASE_W;
-                    canvas.height = BASE_H;
-                    ctx.setTransform(1, 0, 0, 1, 0, 0);
+                    ctx.setTransform(
+                        printWidthPx / BASE_W,
+                        0,
+                        0,
+                        printHeightPx / BASE_H,
+                        0,
+                        0
+                    );
 
-                    ctx.drawImage(img, 0, 0, BASE_W, BASE_H);
-
-                    resolve(canvas.toDataURL("image/jpeg", 0.7));
+                    ctx.drawImage(img, 0, 0);
                     URL.revokeObjectURL(url);
+                    resolve();
                 };
+                img.onerror = reject;
                 img.src = url;
             });
 
-            // Convert your editor data → backend format
+            const previewBase64 = canvas.toDataURL("image/png", 1.0);
+
+            /* ================= BASE64 → FILE ================= */
+
+            const base64ToFile = (base64: string, filename: string) => {
+                const arr = base64.split(",");
+                const mime = arr[0].match(/:(.*?);/)?.[1] || "image/png";
+                const bstr = atob(arr[1]);
+                const u8arr = new Uint8Array(bstr.length);
+
+                for (let i = 0; i < bstr.length; i++) {
+                    u8arr[i] = bstr.charCodeAt(i);
+                }
+
+                return new File([u8arr], filename, { type: mime });
+            };
+
+            const previewFile = base64ToFile(previewBase64, "preview.png");
+
+            /* ================= DESIGN FILE (SVG) ================= */
+
+            const designFile = new File(
+                [svgString],
+                "design.svg",
+                { type: "image/svg+xml" }
+            );
+
+            /* ================= DESIGN DATA ================= */
+
             const designData = {
                 meta: {
                     widthMM: stampWidthMM,
                     heightMM: stampHeightMM,
                     widthPX: BASE_W,
                     heightPX: BASE_H,
-                    zoom: zoom,
+                    zoom,
                 },
-
-                textLines: lines.map(l => ({
-                    text: l.text,
-                    fontFamily: l.font.family,
-                    fontName: l.font.name,
-                    size: l.size,
-                    bold: l.bold,
-                    italic: l.italic,
-                    underline: l.underline,
-                    inverted: l.inverted,
-                    invertPadding: l.invertPadding,
-                    align: l.align,
-                    verticalAlign:
-                        l.verticalAlign === "center" ? "middle" : l.verticalAlign,
-
-                    letterSpacing: l.letterSpacing,
-                    x: l.x,
-                    y: l.y,
-                })),
-
+                textLines: lines,
                 frame: frame.enabled ? frame : null,
-
                 graphic: graphicImage || null,
                 clipart: clipartImage || null,
             };
 
+            /* ================= FORMDATA ================= */
 
-            const payload = {
-                customerId: Number(safeCustomerId),
-                articleId: Number(safeArticleId),
-                stamp: {
-                    widthMM: stampWidthMM,
-                    heightMM: stampHeightMM,
-                },
-                designData,
-                previewUrl,
-            };
+            const formData = new FormData();
 
+            formData.append("designUUID", designUUID || crypto.randomUUID());
+            formData.append("sessionToken", sessionToken);
+            formData.append("articleId", String(articleId));
+            formData.append("shapeId", "rectangle");
+            formData.append("customerId", String(customerId || ""));
 
-            const json = JSON.stringify(payload);
+            formData.append("canvas", JSON.stringify({
+                widthMM: stampWidthMM,
+                heightMM: stampHeightMM,
+            }));
 
-            console.log("Payload size (KB):", json.length / 1024);
-            console.log("Payload previewUrl length:", previewUrl.length);
-            console.log("Payload designData:", designData);
+            formData.append("designData", JSON.stringify(designData));
 
+            formData.append("previewImage", previewFile);  // FILE
+            formData.append("designFile", designFile);     // FILE
 
-            const res = await fetch(
-                `${baseUrl}/api/stamps/save`,
-                {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload),
-                }
-            );
+            /* ================= API CALL ================= */
 
-            const text = await res.text();
-            console.log("RAW RESPONSE:", text);
+            const res = await fetch(`${baseUrl}/api/stamps/save`, {
+                method: "POST",
+                body: formData, // ❌ NO JSON HEADER
+            });
 
-            let data;
-            try {
-                data = JSON.parse(text);
-            } catch (e) {
-                console.error("Invalid JSON response");
-                throw new Error("Backend returned invalid JSON");
+            const data = await res.json();
+
+            if (!res.ok || !data.success) {
+                throw new Error(data.message || "Save failed");
             }
 
-            console.log("STATUS:", res.status);
-            console.log("PARSED:", data);
+            console.log("Saved successfully:", data);
 
-            if (!res.ok) {
-                throw new Error(`HTTP ${res.status}`);
-            }
-
-            if (!data.success) {
-                throw new Error(data.message || "Backend rejected save");
-            }
-
-
-            const shopUrl = process.env.NEXT_PUBLIC_SHOP_URL;
-
-            // window.location.href = `${shopUrl}/detail/${articleId}`;
+            // Optional redirect
+            // window.location.href = `${process.env.NEXT_PUBLIC_SHOP_URL}/detail/${articleId}`;
 
         } catch (err) {
             console.error(err);
@@ -748,7 +748,7 @@ export default function SquareStamp() {
         } finally {
             setSaving(false);
         }
-    }
+    };
 
 
     useEffect(() => {
@@ -811,48 +811,7 @@ export default function SquareStamp() {
                     <h1 className="lg:text-[40px] md:text-[30px] text-[18px]
                     font-medium text-blue-900 md:mb-4 mb-6">Wooden Stamps - Create Your Own Stamp
                     </h1>
-                    {!articleId && (
-                        <div className="flex gap-6 items-center mb-6">
 
-                            {/* WIDTH */}
-                            <div>
-                                <label className="text-sm font-medium block mb-1">
-                                    Width (mm)
-                                </label>
-                                <select
-                                    disabled={!!articleId}
-                                    value={stampWidthMM}
-                                    onChange={(e) => setStampWidthMM(Number(e.target.value))}
-                                    className="border border-gray-300 px-3 py-2 rounded"
-                                >
-                                    {WIDTH_OPTIONS.map(w => (
-                                        <option key={w} value={w}>
-                                            {w} mm
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-
-                            {/* HEIGHT */}
-                            <div>
-                                <label className="text-sm font-medium block mb-1">
-                                    Height (mm)
-                                </label>
-                                <select
-                                    disabled={!!articleId}
-                                    value={stampHeightMM}
-                                    onChange={(e) => setStampHeightMM(Number(e.target.value))}
-                                    className="border border-gray-300 px-3 py-2 rounded">
-                                    {HEIGHT_OPTIONS.map(h => (
-                                        <option key={h} value={h}>
-                                            {h} mm
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-
-                        </div>
-                    )}
 
 
 

@@ -14,6 +14,7 @@ type Props = {
     bold?: boolean;
     italic?: boolean;
     letterSpacing?: number;
+    onMouseDown?: React.MouseEventHandler<SVGGElement>;
     position?: "top" | "bottom";
 };
 
@@ -29,22 +30,22 @@ export default function OvalText({
     italic = false,
     letterSpacing = 0,
     position = "top",
-}: Props) {
+    padding = 0,
+    onMouseDown,
+}: Props & { padding?: number }) {
+
     if (!text) return null;
 
     const chars = text.split("");
 
-    /* ===============================
-       Ellipse Circumference (Ramanujan)
-    ================================ */
+    const safeRx = Math.max(0, rx - padding);
+    const safeRy = Math.max(0, ry - padding);
+
     const circumference =
         Math.PI *
-        (3 * (rx + ry) -
-            Math.sqrt((3 * rx + ry) * (rx + 3 * ry)));
+        (3 * (safeRx + safeRy) -
+            Math.sqrt((3 * safeRx + safeRy) * (safeRx + 3 * safeRy)));
 
-    /* ===============================
-       Total Text Arc Width
-    ================================ */
     const totalWidth = chars.reduce((acc, char) => {
         return acc + measureTextWidth(char, fontSize, fontFamily) + letterSpacing;
     }, 0);
@@ -56,67 +57,53 @@ export default function OvalText({
             ? -90 - totalAngle / 2
             : 90 + totalAngle / 2;
 
-    return (
-        <>
-            {chars.map((char, i) => {
-                const charWidth =
-                    measureTextWidth(char, fontSize, fontFamily) +
-                    letterSpacing;
+    return chars.map((char, i) => {
 
-                const charAngle =
-                    (charWidth / circumference) * 360;
+        const charWidth =
+            measureTextWidth(char, fontSize, fontFamily) + letterSpacing;
 
-                const angle =
-                    position === "top"
-                        ? startAngle + charAngle / 2
-                        : startAngle - charAngle / 2;
+        const charAngle = (charWidth / circumference) * 360;
 
-                const rad = (angle * Math.PI) / 180;
+        const angle =
+            position === "top"
+                ? startAngle + charAngle / 2
+                : startAngle - charAngle / 2;
 
-                /* ===============================
-                   Ellipse Position Formula
-                   x = cx + rx cosθ
-                   y = cy + ry sinθ
-                ================================ */
-                const x = cx + rx * Math.cos(rad);
-                const y = cy + ry * Math.sin(rad);
+        const rad = (angle * Math.PI) / 180;
 
-                /* ===============================
-                   Tangent Rotation for Ellipse
-                   derivative based rotation
-                ================================ */
-                const dx = -rx * Math.sin(rad);
-                const dy = ry * Math.cos(rad);
+        const x = cx + safeRx * Math.cos(rad);
+        const y = cy + safeRy * Math.sin(rad);
 
-                let rotation =
-                    (Math.atan2(dy, dx) * 180) / Math.PI;
+        const dx = -safeRx * Math.sin(rad);
+        const dy = safeRy * Math.cos(rad);
 
-                if (position === "bottom") {
-                    rotation += 180;
-                }
+        let rotation =
+            (Math.atan2(dy, dx) * 180) / Math.PI;
 
-                startAngle =
-                    position === "top"
-                        ? startAngle + charAngle
-                        : startAngle - charAngle;
+        if (position === "bottom") {
+            rotation -= 180;
+        }
 
-                return (
-                    <text
-                        key={i}
-                        x={x}
-                        y={y}
-                        fontSize={fontSize}
-                        fontFamily={fontFamily}
-                        fontWeight={bold ? "bold" : "normal"}
-                        fontStyle={italic ? "italic" : "normal"}
-                        textAnchor="middle"
-                        dominantBaseline="middle"
-                        transform={`rotate(${rotation} ${x} ${y})`}
-                    >
-                        {char}
-                    </text>
-                );
-            })}
-        </>
-    );
+        startAngle =
+            position === "top"
+                ? startAngle + charAngle
+                : startAngle - charAngle;
+
+        return (
+            <text
+                key={i}
+                x={x}
+                y={y}
+                fontSize={fontSize}
+                fontFamily={fontFamily}
+                fontWeight={bold ? "bold" : "normal"}
+                fontStyle={italic ? "italic" : "normal"}
+                textAnchor="middle"
+                dominantBaseline="middle"
+                transform={`rotate(${rotation} ${x} ${y})`}
+            >
+                {char}
+            </text>
+        );
+    });
 }

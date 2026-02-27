@@ -22,6 +22,7 @@ export type Line = {
     letterSpacing: number;
     x: number;
     y: number;
+    
 };
 export type FrameBorderType =
     | "single"
@@ -37,6 +38,7 @@ export type FrameConfig = {
 
     outerType: FrameBorderType;
     innerType: FrameBorderType;
+    
 
     outerStyle: "round" | "dash" | "dot" | "mix";
     innerStyle: "round" | "dash" | "dot" | "mix";

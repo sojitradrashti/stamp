@@ -3,51 +3,90 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
+function generateSessionId() {
+  return "sess_" + crypto.randomUUID();
+}
+
 export function useStampIntegration() {
-    const searchParams = useSearchParams();
+  const searchParams = useSearchParams();
+  
 
-    const customerId = searchParams.get("customerId") ?? "160";
-    const articleId = searchParams.get("articleId") ?? "8";
+  const designUUID = searchParams.get("designUUID");
+  const articleId = searchParams.get("articleId") ?? "8"
+  const customerId = searchParams.get("customerId");
 
-    const [loading, setLoading] = useState(true);
-    const [stampType] = useState<"square" | "round" | "oval">("square");
-    const [width, setWidth] = useState<number | null>(null);
-    const [height, setHeight] = useState<number | null>(null);
-    const [design, setDesign] = useState<any>(null);
+  const [sessionToken, setSessionToken] = useState<string | null>(null);
+  const [width, setWidth] = useState<number | null>(null);
+  const [height, setHeight] = useState<number | null>(null);
+  const [design, setDesign] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        const fetchDesign = async () => {
-            try {
-                const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+  // ✅ Generate sessionId once
+  useEffect(() => {
+    const existing = localStorage.getItem("stampSessionId");
 
-                const res = await fetch(
-                    `${baseUrl}/api/stamps/dimensions/${articleId}`
-                );
+    if (existing) {
+      setSessionToken(existing);
+    } else {
+      const newSession = generateSessionId();
+      localStorage.setItem("stampSessionId", newSession);
+      setSessionToken(newSession);
+    }
+    
+  }, []);
 
-                const data = await res.json();
+  useEffect(() => {
+    const init = async () => {
+      try {
+        const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 
-                if (data.success) {
-                    setWidth(Number(data.width));
-                    setHeight(Number(data.height));
-                }
+        //  Load stamp dimensions
+        if (articleId) {
+           
+          const dimRes = await fetch(
+            `${baseUrl}/api/stamps/dimensions/${articleId}`
+          );
+          const dimData = await dimRes.json();
 
-            } catch (err) {
-                console.error("Failed to load stamp dimensions", err);
-            } finally {
-                setLoading(false);
+          if (dimData.success) {
+            setWidth(Number(dimData.width));
+            setHeight(Number(dimData.height));
+          }
+        }
+         console.log("articleId:", articleId);
+
+        // If designUUID exists → load saved design
+        if (designUUID) {
+          const designRes = await fetch(
+            `${baseUrl}/api/stamps/design/${designUUID}`
+          );
+
+          if (designRes.ok) {
+            const designData = await designRes.json();
+            if (designData.success) {
+              setDesign(designData.design);
             }
-        };
-
-        fetchDesign();
-    }, [articleId]);
-
-    return {
-        customerId,
-        articleId,
-        width,
-        height,
-        design,
-        stampType,
-        loading,
+          }
+        }
+        console.log("designUUID:", designUUID);
+      } catch (err) {
+        console.error("Stamp init failed", err);
+      } finally {
+        setLoading(false);
+      }
     };
+
+    init();
+  }, [articleId, designUUID]);
+
+  return {
+    designUUID,
+    sessionToken,
+    customerId,
+    articleId,
+    width,
+    height,
+    design,
+    loading,
+  };
 }

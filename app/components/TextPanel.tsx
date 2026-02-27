@@ -54,10 +54,11 @@ export default function TextPanel({
     };
     return (
         <>
-            <div className="mt-4 flex justify-between border border-gray-200 rounded-[12px] p-2 items-center">
-                <div className=" flex gap-[20px] items-center">
+            <div className="mt-4 flex md:flex-row flex-col gap-3 md:gap-0 
+            lg:justify-between border border-gray-200 rounded-[12px] md:p-2 p-4 md:items-center">
+                <div className=" flex md:flex-row flex-col  md:gap-[20px] gap-3 md:items-center">
                     <div className="flex gap-3 items-center">
-                        <h1 className="text-sm font-medium">Alignment:</h1>
+                        <h1 className="lg:text-[16px] md:text-[14px] text-[14px] font-medium">Alignment:</h1>
 
                         <div className="flex gap-3 items-center">
                             <button
@@ -65,7 +66,7 @@ export default function TextPanel({
                                     updateAllLines(line => ({ ...line, align: "left" }))
                                 }
                                 className="border border-gray-300 rounded-[10px] p-2 hover:bg-blue-900 hover:text-white transition">
-                                <MdFormatAlignLeft size={22} />
+                                <MdFormatAlignLeft size={22} className="lg:w-[22px] w-[20px]"/>
                             </button>
 
                             <button
@@ -73,7 +74,7 @@ export default function TextPanel({
                                     updateAllLines(line => ({ ...line, align: "center" }))
                                 }
                                 className="border border-gray-300 rounded-[10px] p-2 hover:bg-blue-900 hover:text-white transition">
-                                <MdFormatAlignCenter size={22} />
+                                <MdFormatAlignCenter size={22} className="lg:w-[22px] w-[20px]"/>
                             </button>
 
                             <button className="border border-gray-300 rounded-[10px] p-2 hover:bg-blue-900 hover:text-white transition">
@@ -81,13 +82,13 @@ export default function TextPanel({
                                     onClick={() =>
                                         updateAllLines(line => ({ ...line, align: "right" }))
                                     }
-                                    size={22} />
+                                    size={22} className="lg:w-[22px] w-[20px]"/>
                             </button>
                         </div>
                     </div>
 
                     <div className="flex items-center gap-3 ">
-                        <span className="text-sm font-medium">Position:</span>
+                        <span className="lg:text-[16px] text-[14px] font-medium">Position:</span>
 
                         <div className="flex gap-2 items-center ">
 
@@ -99,9 +100,9 @@ export default function TextPanel({
                                         x: 0,
                                     }))
                                 }
-                                className="pos-btn border border-gray-400 w-[30px] h-[30px] rounded-[5px] flex justify-center">
+                                className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px] rounded-[5px] flex justify-center">
                                 <Image src="/assets/Linear/Arrows/left.svg"
-                                    alt="left" width={10} height={10} />
+                                    alt="left" width={10} height={10} className="lg:w-[10px] md:w-[8px]"/>
                             </button>
 
                             <button
@@ -112,13 +113,14 @@ export default function TextPanel({
                                         x: 0,
                                     }))
                                 }
-                                className="pos-btn border border-gray-400 w-[30px] h-[30px] rounded-[5px] flex justify-center">
+                                 className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
+                                 rounded-[5px] flex justify-center">
                                 <div className="flex leading-none">
 
                                     <Image src="/assets/Linear/Arrows/right.svg"
-                                        alt="left" width={10} height={10} />
+                                        alt="left" width={10} height={10} className="lg:w-[10px] md:w-[8px]"/>
                                     <Image src="/assets/Linear/Arrows/left.svg"
-                                        alt="left" width={10} height={10} />
+                                        alt="left" width={10} height={10} className="lg:w-[10px] md:w-[8px]"/>
                                 </div>
                             </button>
 
@@ -130,9 +132,10 @@ export default function TextPanel({
                                         x: 0,
                                     }))
                                 }
-                                className="pos-btn border border-gray-400 w-[30px] h-[30px] rounded-[5px] flex justify-center">
+                                className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
+                                 rounded-[5px] flex justify-center">
                                 <Image src="/assets/Linear/Arrows/right.svg"
-                                    alt="left" width={10} height={10} />
+                                    alt="left" width={10} height={10} className="lg:w-[10px] md:w-[8px]"/>
                             </button>
 
                             <button
@@ -143,9 +146,10 @@ export default function TextPanel({
                                         y: 0,
                                     }))
                                 }
-                                className="pos-btn border border-gray-400 w-[30px] h-[30px] rounded-[5px] flex justify-center">
+                                className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
+                                 rounded-[5px] flex justify-center">
                                 <Image src="/assets/Linear/Arrows/top.svg"
-                                    alt="left" width={15} height={15} />
+                                    alt="left" width={15} height={15} className="lg:w-[15px] md:w-[12px]"/>
                             </button>
 
                             <button
@@ -156,13 +160,14 @@ export default function TextPanel({
                                         y: 0,
                                     }))
                                 }
-                                className="pos-btn border border-gray-400 w-[30px] h-[30px] rounded-[5px] flex flex-col justify-center">
+                                className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
+                                 rounded-[5px] flex flex-col justify-center">
                                 <div className="flex flex-col leading-none  items-center">
 
                                     <Image src="/assets/Linear/Arrows/bottom.svg"
-                                        alt="left" width={15} height={15} />
+                                        alt="left" width={15} height={15} className="lg:w-[15px] md:w-[12px]"/>
                                     <Image src="/assets/Linear/Arrows/top.svg"
-                                        alt="left" width={15} height={15} />
+                                        alt="left" width={15} height={15} className="lg:w-[15px] md:w-[12px]"/>
                                 </div>
                             </button>
 
@@ -174,31 +179,41 @@ export default function TextPanel({
                                         y: 0,
                                     }))
                                 }
-                                className="pos-btn border border-gray-400 w-[30px] h-[30px] rounded-[5px] flex justify-center">
+                                className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px] rounded-[5px] flex justify-center">
                                 <Image src="/assets/Linear/Arrows/bottom.svg"
-                                    alt="left" width={15} height={15} />
+                                    alt="left" width={15} height={15} className="lg:w-[15px] md:w-[12px]"/>
                             </button>
                         </div>
 
                     </div>
 
                 </div>
-                <ToggleSwitch />
+                {/* <ToggleSwitch /> */}
             </div>
 
 
-            <div className="mt-6 border border-gray-300 rounded-t-[12px] rounded-b-[12px] ">
-                <div className="grid grid-cols-[50px_1fr_120px_90px_150px_130px_90px_140px] bg-[#0b3a78] text-white text-sm font-medium rounded-t-[12px]">
+            <div className="mt-6 border border-gray-300 md:rounded-t-[12px] md:rounded-b-[12px] rounded-[12px]">
+                <div className="grid lg:grid-cols-[50px_1fr_120px_90px_150px_130px_90px_140px] grid-cols-[20px_1fr_100px_80px_100px_100px_70px_100px]
+                 bg-[#0b3a78] text-white text-sm font-medium rounded-t-[12px] md:grid hidden">
                     {HEADER.map(h => (
                         <div key={h} className="px-2 py-2">{h}</div>
                     ))}
                 </div>
 
-                <div className=" border-t border-gray-300 text-sm">
+                <div className=" md:border-t border-gray-300 text-sm">
+                     <h1 className={`p-2 flex md:hidden items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold`}>1</h1>
                     <h1 className="p-2">top rounded</h1>
-                    <div className="grid grid-cols-[50px_1fr_120px_90px_150px_130px_90px_140px] items-center">
+                    <div className={`
+grid
+lg:grid-cols-[50px_1fr_120px_90px_150px_130px_90px_140px]
+md:grid-cols-[20px_1fr_100px_80px_100px_100px_70px_100px]
+grid-cols-3 sm:grid-cols-4
+items-center
+text-sm
 
-                        <div className="p-2 flex items-center gap-1">1.</div>
+`}>
+
+                        <div className="p-2 flex items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold md:flex hidden">1.</div>
 
                         <div className="p-2">
                             <input
@@ -209,8 +224,7 @@ export default function TextPanel({
                                         text: e.target.value
                                     }))
                                 }
-                                className="w-full border border-gray-300 px-2 py-1 rounded-[3px]
-                                 flex justify-between items-center text-sm bg-white" />
+                                className="w-full border border-gray-300 px-2 py-1 rounded-[3px] flex justify-between items-center text-sm bg-white" />
                         </div>
 
                         <div className="p-2">
@@ -306,10 +320,20 @@ export default function TextPanel({
 
 
                     <div key={index} className=" border-t border-gray-300 text-sm">
+                         <h1 className={`p-2 flex md:hidden items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold
+                                ${index !== 0 ? "border-t border-gray-300 mt-2" : ""}`}>{index + 2}.</h1>
                         <h1 className="p-2">Standard text</h1>
-                        <div className="grid grid-cols-[50px_1fr_120px_90px_150px_130px_90px_140px] items-center">
+                        <div className={`
+grid
+lg:grid-cols-[50px_1fr_120px_90px_150px_130px_90px_140px]
+md:grid-cols-[20px_1fr_100px_80px_100px_100px_70px_100px]
+grid-cols-3 sm:grid-cols-4
+items-center
+text-sm
+${index !== 0 ? "md:border-t border-gray-300 mt-2" : ""}
+`}>
 
-                            <div className="p-2 flex items-center gap-1">{index + 2}.</div>
+                            <div className="p-2 flex items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold md:flex hidden">{index + 2}.</div>
 
                             <div className="p-2">
                                 <input
@@ -411,10 +435,20 @@ export default function TextPanel({
                 </div>
 
                 <div className=" border-t border-gray-300 text-sm">
+                     <h1 className={`p-2 flex md:hidden items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold`}>3</h1>
                     <h1 className="p-2">bottom rounded</h1>
-                    <div className="grid grid-cols-[50px_1fr_120px_90px_150px_130px_90px_140px] items-center">
+                    <div className={`
+grid
+lg:grid-cols-[50px_1fr_120px_90px_150px_130px_90px_140px]
+md:grid-cols-[20px_1fr_100px_80px_100px_100px_70px_100px]
+grid-cols-3 sm:grid-cols-4
+items-center
+text-sm
 
-                        <div className="p-2 flex items-center gap-1">1.</div>
+`}>
+    
+
+                        <div className="p-2 flex items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold md:flex hidden">1.</div>
 
                         <div className="p-2">
                             <input
@@ -425,8 +459,7 @@ export default function TextPanel({
                                         text: e.target.value
                                     }))
                                 }
-                                className="w-full border border-gray-300 px-2 py-1 rounded-[3px] 
-                                flex justify-between items-center text-sm bg-white" />
+                               className="w-full border border-gray-300 px-2 py-1 rounded-[3px] flex justify-between items-center text-sm bg-white" />
                         </div>
 
                         <div className="p-2">
