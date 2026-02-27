@@ -22,7 +22,10 @@ export type Line = {
     letterSpacing: number;
     x: number;
     y: number;
-    
+    angleOffset?: number;
+    radiusOffset?: number;
+
+
 };
 export type FrameBorderType =
     | "single"
@@ -38,7 +41,7 @@ export type FrameConfig = {
 
     outerType: FrameBorderType;
     innerType: FrameBorderType;
-    
+
 
     outerStyle: "round" | "dash" | "dot" | "mix";
     innerStyle: "round" | "dash" | "dot" | "mix";
@@ -197,7 +200,7 @@ export const FONTS: FontOption[] = [
 
 export const FONT_SIZES = [
     "Auto",
-    ...Array.from({ length: 141 }, (_, i) => `${i + 1}pt`),
+    ...Array.from({ length: 141 }, (_, i) => `${i + 6}pt`),
 ];
 
 export const CLIPART_DATA = {

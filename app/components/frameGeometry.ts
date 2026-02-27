@@ -18,7 +18,7 @@ export function getFrameGeometry(
     switch (type) {
       case "single":
         return { outer: strength, inner: 0 };
-      case "double":
+      case "double": 
         return { outer: strength, inner: strength };
       case "outline-thick":
         return { outer: strength * 2, inner: strength };

@@ -12,12 +12,12 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
+/* @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
   }
-}
+} */
 
 body {
   background: var(--background);
@@ -26,7 +26,7 @@ body {
 }
 .scrollbar-custom::-webkit-scrollbar {
   width: 6px;
-  border-radius: 20px; /* applies to full scrollbar gutter */
+  border-radius: 20px;
 }
 .scrollbar-custom::-webkit-scrollbar-track {
   background: #ffffff;

@@ -143,7 +143,7 @@ const FONTS: FontOption[] = [
 
 const FONT_SIZES = [
     "Auto",
-    ...Array.from({ length: 141 }, (_, i) => `${i + 1}pt`),
+    ...Array.from({ length: 141 }, (_, i) => `${i + 6}pt`),
 ];
 
 const CLIPART_DATA = {
@@ -252,7 +252,7 @@ type StampImage = {
 const createEmptyLine = (): Line => ({
     text: "",
     font: FONTS[0],
-    size: "Auto",
+    size: "6pt",
     bold: false,
     italic: false,
     underline: false,
@@ -326,6 +326,7 @@ export default function SquareStamp() {
     // Base sizes
     const MM_TO_PX = 96 / 25.4;
     const MM_PX = MM_TO_PX;
+    const ONE_MM_PX = MM_TO_PX; // 1mm safety margin
 
     const [stampWidthMM, setStampWidthMM] = useState(0);
     const [stampHeightMM, setStampHeightMM] = useState(0);
@@ -610,145 +611,145 @@ export default function SquareStamp() {
 
 
 
-   const handleSaveAndReturn = async () => {
-    if (!sessionToken || saving) return;
+    const handleSaveAndReturn = async () => {
+        if (!sessionToken || saving) return;
 
-    setSaving(true);
+        setSaving(true);
 
-    try {
-        const svg = svgRef.current;
-        if (!svg) return;
+        try {
+            const svg = svgRef.current;
+            if (!svg) return;
 
-        const serializer = new XMLSerializer();
-        const svgString = serializer.serializeToString(svg);
+            const serializer = new XMLSerializer();
+            const svgString = serializer.serializeToString(svg);
 
-        /* ================= SVG → PNG (HIGH QUALITY) ================= */
+            /* ================= SVG → PNG (HIGH QUALITY) ================= */
 
-        const DPI = 300;
-        const MM_TO_INCH = 1 / 25.4;
+            const DPI = 300;
+            const MM_TO_INCH = 1 / 25.4;
 
-        const printWidthPx = stampWidthMM * MM_TO_INCH * DPI;
-        const printHeightPx = stampHeightMM * MM_TO_INCH * DPI;
+            const printWidthPx = stampWidthMM * MM_TO_INCH * DPI;
+            const printHeightPx = stampHeightMM * MM_TO_INCH * DPI;
 
-        const canvas = document.createElement("canvas");
-        canvas.width = printWidthPx;
-        canvas.height = printHeightPx;
+            const canvas = document.createElement("canvas");
+            canvas.width = printWidthPx;
+            canvas.height = printHeightPx;
 
-        const ctx = canvas.getContext("2d");
-        if (!ctx) throw new Error("Canvas context failed");
+            const ctx = canvas.getContext("2d");
+            if (!ctx) throw new Error("Canvas context failed");
 
-        const blob = new Blob([svgString], { type: "image/svg+xml" });
-        const url = URL.createObjectURL(blob);
+            const blob = new Blob([svgString], { type: "image/svg+xml" });
+            const url = URL.createObjectURL(blob);
 
-        const img = new window.Image();
+            const img = new window.Image();
 
-        await new Promise<void>((resolve, reject) => {
-            img.onload = () => {
-                ctx.setTransform(
-                    printWidthPx / BASE_W,
-                    0,
-                    0,
-                    printHeightPx / BASE_H,
-                    0,
-                    0
-                );
+            await new Promise<void>((resolve, reject) => {
+                img.onload = () => {
+                    ctx.setTransform(
+                        printWidthPx / BASE_W,
+                        0,
+                        0,
+                        printHeightPx / BASE_H,
+                        0,
+                        0
+                    );
 
-                ctx.drawImage(img, 0, 0);
-                URL.revokeObjectURL(url);
-                resolve();
+                    ctx.drawImage(img, 0, 0);
+                    URL.revokeObjectURL(url);
+                    resolve();
+                };
+                img.onerror = reject;
+                img.src = url;
+            });
+
+            const previewBase64 = canvas.toDataURL("image/png", 1.0);
+
+            /* ================= BASE64 → FILE ================= */
+
+            const base64ToFile = (base64: string, filename: string) => {
+                const arr = base64.split(",");
+                const mime = arr[0].match(/:(.*?);/)?.[1] || "image/png";
+                const bstr = atob(arr[1]);
+                const u8arr = new Uint8Array(bstr.length);
+
+                for (let i = 0; i < bstr.length; i++) {
+                    u8arr[i] = bstr.charCodeAt(i);
+                }
+
+                return new File([u8arr], filename, { type: mime });
             };
-            img.onerror = reject;
-            img.src = url;
-        });
 
-        const previewBase64 = canvas.toDataURL("image/png", 1.0);
+            const previewFile = base64ToFile(previewBase64, "preview.png");
 
-        /* ================= BASE64 → FILE ================= */
+            /* ================= DESIGN FILE (SVG) ================= */
 
-        const base64ToFile = (base64: string, filename: string) => {
-            const arr = base64.split(",");
-            const mime = arr[0].match(/:(.*?);/)?.[1] || "image/png";
-            const bstr = atob(arr[1]);
-            const u8arr = new Uint8Array(bstr.length);
+            const designFile = new File(
+                [svgString],
+                "design.svg",
+                { type: "image/svg+xml" }
+            );
 
-            for (let i = 0; i < bstr.length; i++) {
-                u8arr[i] = bstr.charCodeAt(i);
-            }
+            /* ================= DESIGN DATA ================= */
 
-            return new File([u8arr], filename, { type: mime });
-        };
+            const designData = {
+                meta: {
+                    widthMM: stampWidthMM,
+                    heightMM: stampHeightMM,
+                    widthPX: BASE_W,
+                    heightPX: BASE_H,
+                    zoom,
+                },
+                textLines: lines,
+                frame: frame.enabled ? frame : null,
+                graphic: graphicImage || null,
+                clipart: clipartImage || null,
+            };
 
-        const previewFile = base64ToFile(previewBase64, "preview.png");
+            /* ================= FORMDATA ================= */
 
-        /* ================= DESIGN FILE (SVG) ================= */
+            const formData = new FormData();
 
-        const designFile = new File(
-            [svgString],
-            "design.svg",
-            { type: "image/svg+xml" }
-        );
+            formData.append("designUUID", designUUID || crypto.randomUUID());
+            formData.append("sessionToken", sessionToken);
+            formData.append("articleId", String(articleId));
+            formData.append("shapeId", "rectangle");
+            formData.append("customerId", String(customerId || ""));
 
-        /* ================= DESIGN DATA ================= */
-
-        const designData = {
-            meta: {
+            formData.append("canvas", JSON.stringify({
                 widthMM: stampWidthMM,
                 heightMM: stampHeightMM,
-                widthPX: BASE_W,
-                heightPX: BASE_H,
-                zoom,
-            },
-            textLines: lines,
-            frame: frame.enabled ? frame : null,
-            graphic: graphicImage || null,
-            clipart: clipartImage || null,
-        };
+            }));
 
-        /* ================= FORMDATA ================= */
+            formData.append("designData", JSON.stringify(designData));
 
-        const formData = new FormData();
+            formData.append("previewImage", previewFile);  // FILE
+            formData.append("designFile", designFile);     // FILE
 
-        formData.append("designUUID", designUUID || crypto.randomUUID());
-        formData.append("sessionToken", sessionToken);
-        formData.append("articleId", String(articleId));
-        formData.append("shapeId", "rectangle");
-        formData.append("customerId", String(customerId || ""));
+            /* ================= API CALL ================= */
 
-        formData.append("canvas", JSON.stringify({
-            widthMM: stampWidthMM,
-            heightMM: stampHeightMM,
-        }));
+            const res = await fetch(`${baseUrl}/api/stamps/save`, {
+                method: "POST",
+                body: formData, // ❌ NO JSON HEADER
+            });
 
-        formData.append("designData", JSON.stringify(designData));
+            const data = await res.json();
 
-        formData.append("previewImage", previewFile);  // FILE
-        formData.append("designFile", designFile);     // FILE
+            if (!res.ok || !data.success) {
+                throw new Error(data.message || "Save failed");
+            }
 
-        /* ================= API CALL ================= */
+            console.log("Saved successfully:", data);
 
-        const res = await fetch(`${baseUrl}/api/stamps/save`, {
-            method: "POST",
-            body: formData, // ❌ NO JSON HEADER
-        });
+            // Optional redirect
+            // window.location.href = `${process.env.NEXT_PUBLIC_SHOP_URL}/detail/${articleId}`;
 
-        const data = await res.json();
-
-        if (!res.ok || !data.success) {
-            throw new Error(data.message || "Save failed");
+        } catch (err) {
+            console.error(err);
+            alert("Failed to save design.");
+        } finally {
+            setSaving(false);
         }
-
-        console.log("Saved successfully:", data);
-
-        // Optional redirect
-        // window.location.href = `${process.env.NEXT_PUBLIC_SHOP_URL}/detail/${articleId}`;
-
-    } catch (err) {
-        console.error(err);
-        alert("Failed to save design.");
-    } finally {
-        setSaving(false);
-    }
-};
+    };
 
 
     useEffect(() => {
@@ -780,7 +781,7 @@ export default function SquareStamp() {
                         size:
                             typeof l.size === "number"
                                 ? `${l.size}pt`
-                                : l.size || "Auto",
+                                : l.size || "6pt",
 
                         bold: l.bold,
                         italic: l.italic,
@@ -803,6 +804,70 @@ export default function SquareStamp() {
             if (d.clipart) setClipartImage(d.clipart);
         }
     }, [design]);
+
+    // ================= 1MM EDGE VALIDATION =================
+
+    let isSquareInvalid = false;
+
+    if (mounted && lines.length > 0) {
+
+        const visibleLines = lines.filter(l => l.text.trim() !== "");
+
+        visibleLines.forEach(line => {
+
+            const fontSizePx =
+                line.size === "Auto"
+                    ? getAutoFontSize(line.text, CANVAS_W)
+                    : parseFloat(line.size);
+
+            const metrics = measureTextMetrics(
+                line.text,
+                fontSizePx,
+                line.font.family
+            );
+
+            const textHeight = metrics.ascent + metrics.descent;
+
+            const baseWidth = measureTextWidth(
+                line.text,
+                fontSizePx,
+                line.font.family
+            );
+
+            const letterSpacingExtra =
+                (line.text.length - 1) * line.letterSpacing;
+
+            const textWidth = baseWidth + letterSpacingExtra;
+
+            const frameThickness = frame?.enabled
+                ? frame.strength + (frame.type === "double" ? frame.strength + 1 : 0)
+                : 0;
+
+            const safePadding = ONE_MM_PX + frameThickness;
+
+            const safeLeft = safePadding;
+            const safeRight = STAMP_W - safePadding;
+            const safeTop = safePadding;
+            const safeBottom = STAMP_H - safePadding;
+
+            const x = STAMP_W / 2 + line.x;
+            const y = STAMP_H / 2 + line.y;
+
+            const left = x - textWidth / 2;
+            const right = x + textWidth / 2;
+            const top = y - textHeight / 2;
+            const bottom = y + textHeight / 2;
+
+            if (
+                left < safeLeft ||
+                right > safeRight ||
+                top < safeTop ||
+                bottom > safeBottom
+            ) {
+                isSquareInvalid = true;
+            }
+        });
+    }
 
     return (
         <>
@@ -955,6 +1020,7 @@ export default function SquareStamp() {
                                                             Math.max(0, visibleLines.length - 1) * LINE_GAP_PX;
 
                                                         return visibleLines.map((line, i) => {
+
                                                             const fontSizePx = fontSizes[i];
 
                                                             const prevLinesHeight = textHeights
@@ -1066,7 +1132,13 @@ export default function SquareStamp() {
                                                                         fontStyle={line.italic ? "italic" : "normal"}
                                                                         fontFamily={line.font.family}
                                                                         letterSpacing={line.letterSpacing}
-                                                                        fill={line.inverted ? "#ffffff" : "#000000"}
+                                                                        fill={
+                                                                            isSquareInvalid
+                                                                                ? "red"
+                                                                                : line.inverted
+                                                                                    ? "#ffffff"
+                                                                                    : "#000000"
+                                                                        }
                                                                         textDecoration={line.underline ? "underline" : "none"}
                                                                         style={{
                                                                             textDecorationColor: line.inverted ? "#ffffff" : "#000000",
@@ -1082,6 +1154,8 @@ export default function SquareStamp() {
 
 
                                                         });
+
+
                                                     })()}
 
                                                 {(graphicImage || clipartImage) && (
@@ -1135,7 +1209,11 @@ export default function SquareStamp() {
 
                     </div>
 
-
+                    {isSquareInvalid && (
+                        <div className="text-red-600 mt-3 font-semibold text-center">
+                            Please keep at least 1mm distance from edge.
+                        </div>
+                    )}
                     {/* </div> */}
 
                     <div className="flex md:gap-4 gap-2 items-center lg:pl-10 mt-5   ">

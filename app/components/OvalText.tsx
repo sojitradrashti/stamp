@@ -16,6 +16,10 @@ type Props = {
     letterSpacing?: number;
     onMouseDown?: React.MouseEventHandler<SVGGElement>;
     position?: "top" | "bottom";
+    align?: "left" | "center" | "right";
+    angleOffset?: number;
+    radiusOffset?: number;
+    fill?: string;
 };
 
 export default function OvalText({
@@ -32,14 +36,18 @@ export default function OvalText({
     position = "top",
     padding = 0,
     onMouseDown,
+    align = "center",
+    angleOffset = 0,
+    radiusOffset = 0,
+    fill = "black",
 }: Props & { padding?: number }) {
 
     if (!text) return null;
 
     const chars = text.split("");
 
-    const safeRx = Math.max(0, rx - padding);
-    const safeRy = Math.max(0, ry - padding);
+    const safeRx = Math.max(0, rx - padding + radiusOffset);
+    const safeRy = Math.max(0, ry - padding + radiusOffset);
 
     const circumference =
         Math.PI *
@@ -52,10 +60,30 @@ export default function OvalText({
 
     const totalAngle = (totalWidth / circumference) * 360;
 
-    let startAngle =
-        position === "top"
-            ? -90 - totalAngle / 2
-            : 90 + totalAngle / 2;
+    let startAngle = 0;
+
+    if (position === "top") {
+
+        let anchor = 0;
+
+        if (align === "center") anchor = 270;
+        if (align === "left") anchor = 180;
+        if (align === "right") anchor = 0;
+
+        startAngle = anchor - totalAngle / 2 + angleOffset;
+    }
+
+    if (position === "bottom") {
+
+        let anchor = 180;
+
+        if (align === "center") anchor = 90;
+        if (align === "left") anchor = 180;
+        if (align === "right") anchor = 0;
+
+       startAngle = anchor + totalAngle / 2 + angleOffset;
+    }
+
 
     return chars.map((char, i) => {
 
@@ -101,6 +129,7 @@ export default function OvalText({
                 textAnchor="middle"
                 dominantBaseline="middle"
                 transform={`rotate(${rotation} ${x} ${y})`}
+                fill={fill}
             >
                 {char}
             </text>

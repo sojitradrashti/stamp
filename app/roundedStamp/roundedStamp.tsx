@@ -137,6 +137,7 @@ export default function RoundStampe() {
     const BASE_H = CANVAS_H;
     const scaledW = CANVAS_W * scale;
     const scaledH = CANVAS_H * scale;
+    const ONE_MM_PX = MM_TO_PX;
 
     // ruler ticks in millimeters (1mm per tick)
     const H_TICKS = Math.max(1, Math.round(stampMM.w));
@@ -289,7 +290,7 @@ export default function RoundStampe() {
     };
 
 
-     const handleSaveAndReturn = async () => {
+    const handleSaveAndReturn = async () => {
         if (!sessionToken || !svgRef.current) return;
 
         setSaving(true);
@@ -543,557 +544,596 @@ export default function RoundStampe() {
         });
 
     }, [stampMM.w]);
+
+    // =====================
+    // GLOBAL 1MM VALIDATION
+    // =====================
+
+    const geometry = getFrameGeometry(frame, STAMP_W);
+
+    // frame inner safe boundary
+    const SAFE_LIMIT = geometry.outerInnerEdge - ONE_MM_PX;
+
+    let isTopInvalid = false;
+    let isBottomInvalid = false;
+
+    if (topRound.text) {
+        const textRadius =
+            geometry.ringCenter + (topRound.radiusOffset || 0);
+
+        isTopInvalid = textRadius > SAFE_LIMIT;
+    }
+
+    if (bottomRound.text) {
+        const textRadius =
+            geometry.ringCenter + (bottomRound.radiusOffset || 0);
+
+        isBottomInvalid = textRadius > SAFE_LIMIT;
+    }
     return (
         <Suspense fallback={<div></div>}>
-        <div className="mx-auto  lg:max-w-5xl xl:max-w-6xl md:max-w-3xl sm:px-3 px-3 md:px-4 lg:px-8 xl:px-8 py-[40px]">
-            <h1 className="lg:text-[40px] md:text-[30px] text-[18px]
+            <div className="mx-auto  lg:max-w-5xl xl:max-w-6xl md:max-w-3xl sm:px-3 px-3 md:px-4 lg:px-8 xl:px-8 py-[40px]">
+                <h1 className="lg:text-[40px] md:text-[30px] text-[18px]
                     font-medium text-blue-900 md:mb-4 mb-6">Wooden Stamps - Create Your Own Stamp
-            </h1>
+                </h1>
 
-            {/* <div className="flex gap-6 items-center mb-6">
+                <div className="flex gap-6 items-center mb-6">
 
-                <div>
-                    <label className="text-sm font-medium block mb-1">
-                        Diameter (mm)
-                    </label>
-                    <select
-                        value={stampMM.w}
-                        onChange={(e) =>
-                            setStampMM({
-                                w: Number(e.target.value),
-                                h: Number(e.target.value), // keep round equal
-                            })
-                        }
-                        className="border border-gray-300 px-3 py-2 rounded"
-                    >
-                        {ROUND_SIZES.map(size => (
-                            <option key={size} value={size}>
-                                {size} mm
-                            </option>
-                        ))}
-                    </select>
+                    <div>
+                        <label className="text-sm font-medium block mb-1">
+                            Diameter (mm)
+                        </label>
+                        <select
+                            value={stampMM.w}
+                            onChange={(e) =>
+                                setStampMM({
+                                    w: Number(e.target.value),
+                                    h: Number(e.target.value), // keep round equal
+                                })
+                            }
+                            className="border border-gray-300 px-3 py-2 rounded"
+                        >
+                            {ROUND_SIZES.map(size => (
+                                <option key={size} value={size}>
+                                    {size} mm
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+
                 </div>
 
-            </div> */}
 
-
-            <div className="items-start gap-4 ">
-                <div className="relative w-fit md:px-0 lg:px-0 px-6  ">
-                    <div className="flex lg:flex-row  flex-col gap-4 lg:gap-0 justify-between">
-                        <div className="relative">
-                            {/* Top ruler */}
-                            <div className="relative ml-3 " style={{ width: `${CANVAS_W * scale}px` }}>
-                                <div className="flex h-full items-end ">
-                                    {Array.from({ length: H_TICKS + 1 }).map((_, i) => (
-                                        <div key={i} className="relative" style={{ width: `${MM_PX * scale}px` }}>
-                                            <div className={`mx-auto bg-black ${i % 10 === 0 ? "h-4 w-[1px]" : i % 5 === 0 ? "h-3 w-[1px]" : "h-2 w-[1px]"}`} />
-                                            {i % 10 === 0 && (<div className="absolute -top-4 left-1/2 -translate-x-1/2 text-xs">{i}</div>)}
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-
-                            <div className="flex mt-3">
-                                {/* Left ruler */}
-                                <div className="relative" style={{ height: `${CANVAS_H * scale}px` }}>
-                                    <div className="flex flex-col">
-                                        {Array.from({ length: V_TICKS + 1 }).map((_, i) => (
-                                            <div key={i} className="relative" style={{ height: `${MM_PX * scale}px` }}>
-                                                <div className={`mx-auto bg-black ${i % 10 === 0 ? "w-4 h-[1px]" : i % 5 === 0 ? "w-3 h-[1px]" : "w-2 h-[1px]"}`} />
-                                                {i % 10 === 0 && (<div className="absolute -top-2 -left-4 text-xs">{i}</div>)}
+                <div className="items-start gap-4 ">
+                    <div className="relative w-fit md:px-0 lg:px-0 px-6  ">
+                        <div className="flex lg:flex-row  flex-col gap-4 lg:gap-0 justify-between">
+                            <div className="relative">
+                                {/* Top ruler */}
+                                <div className="relative ml-3 " style={{ width: `${CANVAS_W * scale}px` }}>
+                                    <div className="flex h-full items-end ">
+                                        {Array.from({ length: H_TICKS + 1 }).map((_, i) => (
+                                            <div key={i} className="relative" style={{ width: `${MM_PX * scale}px` }}>
+                                                <div className={`mx-auto bg-black ${i % 10 === 0 ? "h-4 w-[1px]" : i % 5 === 0 ? "h-3 w-[1px]" : "h-2 w-[1px]"}`} />
+                                                {i % 10 === 0 && (<div className="absolute -top-4 left-1/2 -translate-x-1/2 text-xs">{i}</div>)}
                                             </div>
                                         ))}
                                     </div>
                                 </div>
 
-                                {/* Canvas */}
-                                <div style={{ width: scaledW, height: scaledH, position: "relative" }}>
-                                    <div style={{ transform: `scale(${scale})`, transformOrigin: "top left", position: "absolute", top: 0, left: 0 }}>
-                                        {(() => {
+                                <div className="flex mt-3">
+                                    {/* Left ruler */}
+                                    <div className="relative" style={{ height: `${CANVAS_H * scale}px` }}>
+                                        <div className="flex flex-col">
+                                            {Array.from({ length: V_TICKS + 1 }).map((_, i) => (
+                                                <div key={i} className="relative" style={{ height: `${MM_PX * scale}px` }}>
+                                                    <div className={`mx-auto bg-black ${i % 10 === 0 ? "w-4 h-[1px]" : i % 5 === 0 ? "w-3 h-[1px]" : "w-2 h-[1px]"}`} />
+                                                    {i % 10 === 0 && (<div className="absolute -top-2 -left-4 text-xs">{i}</div>)}
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
 
-                                            const cx = STAMP_W / 2;
-                                            const cy = STAMP_H / 2;
-                                            const TEXT_SAFE_PADDING = 5;
-                                            const outerRadius = Math.min(STAMP_W, STAMP_H) / 2;
-                                            const baseRadius = STAMP_W / 2;
+                                    {/* Canvas */}
+                                    <div style={{ width: scaledW, height: scaledH, position: "relative" }}>
+                                        <div style={{ transform: `scale(${scale})`, transformOrigin: "top left", position: "absolute", top: 0, left: 0 }}>
+                                            {(() => {
 
-                                            const getAdjustedRadius = (
-                                                text: string,
-                                                fontSize: number,
-                                                fontFamily: string
-                                            ) => {
-                                                const metrics = measureTextMetrics(text, fontSize, fontFamily);
-                                                const textHeight = metrics.ascent + metrics.descent;
+                                                const cx = STAMP_W / 2;
+                                                const cy = STAMP_H / 2;
+                                                const TEXT_SAFE_PADDING = 5;
+                                                const outerRadius = Math.min(STAMP_W, STAMP_H) / 2;
+                                                const baseRadius = STAMP_W / 2;
 
-                                                const geometry = getFrameGeometry(frame, STAMP_W);
+                                                const getAdjustedRadius = (
+                                                    text: string,
+                                                    fontSize: number,
+                                                    fontFamily: string
+                                                ) => {
+                                                    const metrics = measureTextMetrics(text, fontSize, fontFamily);
+                                                    const textHeight = metrics.ascent + metrics.descent;
 
-                                                return geometry.ringCenter - textHeight / 2;
-                                            };
+                                                    const geometry = getFrameGeometry(frame, STAMP_W);
+
+                                                    return geometry.ringCenter - textHeight / 2;
+                                                };
 
 
 
 
 
-                                            const getTextSafeOuterRadius = (
-                                                text: string,
-                                                fontSize: number,
-                                                fontFamily: string
-                                            ) => {
-                                                const metrics = measureTextMetrics(text, fontSize, fontFamily);
-                                                const textHeight = metrics.ascent + metrics.descent;
+                                                const getTextSafeOuterRadius = (
+                                                    text: string,
+                                                    fontSize: number,
+                                                    fontFamily: string
+                                                ) => {
+                                                    const metrics = measureTextMetrics(text, fontSize, fontFamily);
+                                                    const textHeight = metrics.ascent + metrics.descent;
 
-                                                const textRadius = getAdjustedRadius(
-                                                    text,
-                                                    fontSize,
-                                                    fontFamily
+                                                    const textRadius = getAdjustedRadius(
+                                                        text,
+                                                        fontSize,
+                                                        fontFamily
+                                                    );
+
+                                                    return textRadius + textHeight / 2 + TEXT_SAFE_PADDING;
+                                                };
+
+
+
+                                                let textSafeRadius: number | null = null;
+
+                                                const calculateSafe = (line: Line) => {
+                                                    if (!line.text) return null;
+
+                                                    const fontSize =
+                                                        line.size === "Auto"
+                                                            ? getCircularAutoFontSize(
+                                                                line.text,
+                                                                baseRadius,
+                                                                line.font.family
+                                                            )
+                                                            : parseFloat(line.size);
+
+                                                    return getTextSafeOuterRadius(
+                                                        line.text,
+                                                        fontSize,
+                                                        line.font.family
+                                                    );
+                                                };
+
+
+                                                const topSafe = calculateSafe(topRound);
+                                                const bottomSafe = calculateSafe(bottomRound);
+
+                                                textSafeRadius =
+                                                    topSafe && bottomSafe
+                                                        ? Math.min(topSafe, bottomSafe)
+                                                        : topSafe || bottomSafe || null;
+
+
+
+
+
+
+
+                                                const stroke = 0.1;
+                                                const SAFE_PADDING = 0.5;
+
+                                                const radius = Math.max(
+                                                    0,
+                                                    Math.min(STAMP_W, STAMP_H) / 2 -
+                                                    stroke / 2 -
+                                                    SAFE_PADDING
                                                 );
 
-                                                return textRadius + textHeight / 2 + TEXT_SAFE_PADDING;
-                                            };
+
+                                                return (
+                                                    <svg ref={svgRef} width={BASE_W} height={BASE_H} preserveAspectRatio="xMinYMin" >
+                                                        {/* ================= DEFINITIONS ================= */}
+                                                        {frame.shape === "oval" && (
+                                                            <defs>
+                                                                <clipPath id="stampClip">
+                                                                    <circle
+                                                                        cx={STAMP_W / 2}
+                                                                        cy={STAMP_H / 2}
+                                                                        r={radius}
+                                                                    />
+                                                                </clipPath>
+                                                            </defs>
+                                                        )}
+
+                                                        {/* ================= BACKGROUND ================= */}
+                                                        {frame.shape === "round" ? (
+                                                            <circle
+                                                                cx={STAMP_W / 2}
+                                                                cy={STAMP_H / 2}
+                                                                r={radius}
+                                                                fill="white"
+                                                                stroke="black"
+                                                                strokeWidth={stroke}
+                                                            />
+
+                                                        ) : (
+                                                            <rect
+                                                                x="0"
+                                                                y="0"
+                                                                width={STAMP_W}
+                                                                height={STAMP_H}
+                                                                fill="white"
+                                                                stroke="black"
+                                                                strokeWidth={0.1}
+                                                            />
+                                                        )}
+
+                                                        {/* ================= FRAME ================= */}
 
 
-
-                                            let textSafeRadius: number | null = null;
-
-                                            const calculateSafe = (line: Line) => {
-                                                if (!line.text) return null;
-
-                                                const fontSize =
-                                                    line.size === "Auto"
-                                                        ? getCircularAutoFontSize(
-                                                            line.text,
-                                                            baseRadius,
-                                                            line.font.family
-                                                        )
-                                                        : parseFloat(line.size);
-
-                                                return getTextSafeOuterRadius(
-                                                    line.text,
-                                                    fontSize,
-                                                    line.font.family
-                                                );
-                                            };
-
-
-                                            const topSafe = calculateSafe(topRound);
-                                            const bottomSafe = calculateSafe(bottomRound);
-
-                                            textSafeRadius =
-                                                topSafe && bottomSafe
-                                                    ? Math.min(topSafe, bottomSafe)
-                                                    : topSafe || bottomSafe || null;
-
-
-
-
-
-
-
-                                            const stroke = 0.1;
-                                            const SAFE_PADDING = 0.5;
-
-                                            const radius = Math.max(
-                                                0,
-                                                Math.min(STAMP_W, STAMP_H) / 2 -
-                                                stroke / 2 -
-                                                SAFE_PADDING
-                                            );
-
-
-                                            return (
-                                                <svg ref={svgRef} width={BASE_W} height={BASE_H} preserveAspectRatio="xMinYMin" >
-                                                    {/* ================= DEFINITIONS ================= */}
-                                                    {frame.shape === "oval" && (
-                                                        <defs>
-                                                            <clipPath id="stampClip">
-                                                                <circle
-                                                                    cx={STAMP_W / 2}
-                                                                    cy={STAMP_H / 2}
-                                                                    r={radius}
-                                                                />
-                                                            </clipPath>
-                                                        </defs>
-                                                    )}
-
-                                                    {/* ================= BACKGROUND ================= */}
-                                                    {frame.shape === "round" ? (
-                                                        <circle
-                                                            cx={STAMP_W / 2}
-                                                            cy={STAMP_H / 2}
-                                                            r={radius}
-                                                            fill="white"
-                                                            stroke="black"
-                                                            strokeWidth={stroke}
+                                                        <StampFrame
+                                                            frame={frame}
+                                                            STAMP_W={STAMP_W}
+                                                            STAMP_H={STAMP_H}
+                                                            textSafeRadius={textSafeRadius}
                                                         />
 
-                                                    ) : (
-                                                        <rect
-                                                            x="0"
-                                                            y="0"
-                                                            width={STAMP_W}
-                                                            height={STAMP_H}
-                                                            fill="white"
-                                                            stroke="black"
-                                                            strokeWidth={0.1}
-                                                        />
-                                                    )}
-
-                                                    {/* ================= FRAME ================= */}
 
 
-                                                    <StampFrame
-                                                        frame={frame}
-                                                        STAMP_W={STAMP_W}
-                                                        STAMP_H={STAMP_H}
-                                                        textSafeRadius={textSafeRadius}
-                                                    />
+                                                        {/* ================= CLIPPED CONTENT ================= */}
+                                                        {mounted && (
+                                                            <g clipPath={frame.shape === "round" ? "url(#stampClip)" : undefined}>
 
+                                                                {/* -------- TOP ROUND TEXT -------- */}
+                                                                {topRound.text && (() => {
+                                                                    const fontSize =
+                                                                        topRound.size === "Auto"
+                                                                            ? getCircularAutoFontSize(topRound.text, baseRadius, topRound.font.family)
+                                                                            : parseFloat(topRound.size);
 
-
-                                                    {/* ================= CLIPPED CONTENT ================= */}
-                                                    {mounted && (
-                                                        <g clipPath={frame.shape === "round" ? "url(#stampClip)" : undefined}>
-
-                                                            {/* -------- TOP ROUND TEXT -------- */}
-                                                            {topRound.text && (() => {
-                                                                const fontSize =
-                                                                    topRound.size === "Auto"
-                                                                        ? getCircularAutoFontSize(topRound.text, baseRadius, topRound.font.family)
-                                                                        : parseFloat(topRound.size);
-
-                                                                const radius = getAdjustedRadius(
-                                                                    topRound.text,
-                                                                    fontSize,
-                                                                    topRound.font.family
-                                                                );
-
-                                                                return (
-                                                                    <CircularText
-
-                                                                        text={topRound.text}
-                                                                        cx={cx}
-                                                                        cy={cy}
-                                                                        radius={radius}
-                                                                        fontSize={fontSize}
-                                                                        fontFamily={topRound.font.family}
-                                                                        bold={topRound.bold}
-                                                                        italic={topRound.italic}
-                                                                        letterSpacing={topRound.letterSpacing}
-                                                                        position="top"
-                                                                    />
-                                                                );
-                                                            })()}
-
-
-
-                                                            {/* -------- BOTTOM ROUND TEXT -------- */}
-                                                            {bottomRound.text && (() => {
-                                                                const fontSize =
-                                                                    bottomRound.size === "Auto"
-                                                                        ? getCircularAutoFontSize(bottomRound.text, baseRadius, bottomRound.font.family)
-                                                                        : parseFloat(bottomRound.size);
-
-                                                                const radius = getAdjustedRadius(
-                                                                    bottomRound.text,
-                                                                    fontSize,
-                                                                    bottomRound.font.family
-                                                                );
-
-                                                                return (
-                                                                    <CircularText
-                                                                        text={bottomRound.text}
-                                                                        cx={cx}
-                                                                        cy={cy}
-                                                                        radius={radius}
-                                                                        fontSize={fontSize}
-                                                                        fontFamily={bottomRound.font.family}
-                                                                        bold={bottomRound.bold}
-                                                                        italic={bottomRound.italic}
-                                                                        letterSpacing={bottomRound.letterSpacing}
-                                                                        position="bottom"
-                                                                    />
-                                                                );
-                                                            })()}
-
-
-
-                                                            {/* -------- STANDARD TEXT -------- */}
-                                                            {(() => {
-                                                                const visibleLines = lines.filter(l => l.text?.trim());
-                                                                if (!visibleLines.length) return null;
-
-                                                                const TEXT_VERTICAL_PADDING = 5;
-
-                                                                // 1️⃣ Calculate all heights first
-                                                                const fontSizes = visibleLines.map(line =>
-                                                                    line.size === "Auto"
-                                                                        ? getAutoFontSize(line.text, CANVAS_W)
-                                                                        : parseFloat(line.size)
-                                                                );
-
-                                                                const metricsList = visibleLines.map((line, i) =>
-                                                                    measureTextMetrics(line.text, fontSizes[i], line.font.family)
-                                                                );
-
-                                                                const heights = metricsList.map(m => m.ascent + m.descent);
-
-                                                                const totalHeight =
-                                                                    heights.reduce((sum, h) => sum + h, 0) +
-                                                                    (visibleLines.length - 1) * TEXT_VERTICAL_PADDING;
-
-                                                                const geometry = getFrameGeometry(frame, STAMP_W);
-
-                                                                const stampRadius = STAMP_W / 2;
-                                                                const stampCenterY = STAMP_H / 2;
-
-                                                                let safeTop = 0;
-                                                                let safeBottom = STAMP_H;
-
-
-                                                                if (!frame.outerEnabled && !frame.innerEnabled) {
-                                                                    safeTop = 0;
-                                                                    safeBottom = STAMP_H;
-                                                                }
-
-
-                                                                else if (frame.outerEnabled && !frame.innerEnabled) {
-                                                                    const innerEdgeY = stampCenterY - geometry.outerInnerEdge;
-                                                                    const bottomEdgeY = stampCenterY + geometry.outerInnerEdge;
-
-                                                                    safeTop = innerEdgeY;
-                                                                    safeBottom = bottomEdgeY;
-                                                                }
-
-
-                                                                else if (!frame.outerEnabled && frame.innerEnabled) {
-                                                                    const innerEdgeY = stampCenterY - geometry.innerOuterEdge;
-                                                                    const bottomEdgeY = stampCenterY + geometry.innerOuterEdge;
-
-                                                                    safeTop = innerEdgeY;
-                                                                    safeBottom = bottomEdgeY;
-                                                                }
-
-
-                                                                else {
-                                                                    const outerInnerYTop = stampCenterY - geometry.outerInnerEdge;
-                                                                    const outerInnerYBottom = stampCenterY + geometry.outerInnerEdge;
-
-                                                                    const innerOuterYTop = stampCenterY - geometry.innerOuterEdge;
-                                                                    const innerOuterYBottom = stampCenterY + geometry.innerOuterEdge;
-
-                                                                    safeTop = outerInnerYTop;
-                                                                    safeBottom = innerOuterYBottom;
-                                                                }
-
-                                                                const safeCenterY = (safeTop + safeBottom) / 2;
-
-                                                                let currentY = safeCenterY - totalHeight / 2;
-
-                                                                return visibleLines.map((line, i) => {
-                                                                    const fontSizePx = fontSizes[i];
-                                                                    const metrics = metricsList[i];
-                                                                    const textHeight = heights[i];
-
-                                                                    const y = currentY + metrics.ascent + line.y;
-
-                                                                    currentY += textHeight + TEXT_VERTICAL_PADDING;
+                                                                    const radius = getAdjustedRadius(
+                                                                        topRound.text,
+                                                                        fontSize,
+                                                                        topRound.font.family
+                                                                    );
 
                                                                     return (
-                                                                        <text
-                                                                            key={i}
-                                                                            x={
-                                                                                line.align === "left"
-                                                                                    ? 0 + line.x
-                                                                                    : line.align === "center"
-                                                                                        ? STAMP_W / 2 + line.x
-                                                                                        : STAMP_W + line.x
-                                                                            }
-                                                                            y={y}
-                                                                            textAnchor={
-                                                                                line.align === "left"
-                                                                                    ? "start"
-                                                                                    : line.align === "center"
-                                                                                        ? "middle"
-                                                                                        : "end"
-                                                                            }
-                                                                            fontSize={fontSizePx}
-                                                                            fontWeight={line.bold ? "bold" : "normal"}
-                                                                            fontStyle={line.italic ? "italic" : "normal"}
-                                                                            fontFamily={line.font.family}
-                                                                            letterSpacing={line.letterSpacing}
-                                                                            fill="#000"
-                                                                            style={{ cursor: "move" }}
-                                                                            onMouseDown={(e) => startDragText(e, i)}
-                                                                        >
-                                                                            {line.text}
-                                                                        </text>
+                                                                        <CircularText
+
+                                                                            text={topRound.text}
+                                                                            cx={cx}
+                                                                            cy={cy}
+                                                                            radius={radius}
+                                                                            fontSize={fontSize}
+                                                                            fontFamily={topRound.font.family}
+                                                                            bold={topRound.bold}
+                                                                            italic={topRound.italic}
+                                                                            letterSpacing={topRound.letterSpacing}
+                                                                            position="top"
+                                                                            align={topRound.align}
+                                                                            angleOffset={topRound.angleOffset}
+                                                                            radiusOffset={topRound.radiusOffset}
+                                                                            fill={isTopInvalid ? "red" : "black"}
+                                                                        />
                                                                     );
-                                                                });
-                                                            })()}
+                                                                })()}
+
+
+
+                                                                {/* -------- BOTTOM ROUND TEXT -------- */}
+                                                                {bottomRound.text && (() => {
+                                                                    const fontSize =
+                                                                        bottomRound.size === "Auto"
+                                                                            ? getCircularAutoFontSize(bottomRound.text, baseRadius, bottomRound.font.family)
+                                                                            : parseFloat(bottomRound.size);
+
+                                                                    const radius = getAdjustedRadius(
+                                                                        bottomRound.text,
+                                                                        fontSize,
+                                                                        bottomRound.font.family
+                                                                    );
+
+                                                                    return (
+                                                                        <CircularText
+                                                                            text={bottomRound.text}
+                                                                            cx={cx}
+                                                                            cy={cy}
+                                                                            radius={radius}
+                                                                            fontSize={fontSize}
+                                                                            fontFamily={bottomRound.font.family}
+                                                                            bold={bottomRound.bold}
+                                                                            italic={bottomRound.italic}
+                                                                            letterSpacing={bottomRound.letterSpacing}
+                                                                            position="bottom"
+                                                                            align={bottomRound.align}
+                                                                            angleOffset={bottomRound.angleOffset}
+                                                                            radiusOffset={bottomRound.radiusOffset}
+                                                                            fill={isBottomInvalid ? "red" : "black"}
+                                                                        />
+                                                                    );
+                                                                })()}
+
+
+
+                                                                {/* -------- STANDARD TEXT -------- */}
+                                                                {(() => {
+                                                                    const visibleLines = lines.filter(l => l.text?.trim());
+                                                                    if (!visibleLines.length) return null;
+
+                                                                    const TEXT_VERTICAL_PADDING = 5;
+
+                                                                    // 1️⃣ Calculate all heights first
+                                                                    const fontSizes = visibleLines.map(line =>
+                                                                        line.size === "Auto"
+                                                                            ? getAutoFontSize(line.text, CANVAS_W)
+                                                                            : parseFloat(line.size)
+                                                                    );
+
+                                                                    const metricsList = visibleLines.map((line, i) =>
+                                                                        measureTextMetrics(line.text, fontSizes[i], line.font.family)
+                                                                    );
+
+                                                                    const heights = metricsList.map(m => m.ascent + m.descent);
+
+                                                                    const totalHeight =
+                                                                        heights.reduce((sum, h) => sum + h, 0) +
+                                                                        (visibleLines.length - 1) * TEXT_VERTICAL_PADDING;
+
+                                                                    const geometry = getFrameGeometry(frame, STAMP_W);
+
+                                                                    const stampRadius = STAMP_W / 2;
+                                                                    const stampCenterY = STAMP_H / 2;
+
+                                                                    let safeTop = 0;
+                                                                    let safeBottom = STAMP_H;
+
+
+                                                                    if (!frame.outerEnabled && !frame.innerEnabled) {
+                                                                        safeTop = 0;
+                                                                        safeBottom = STAMP_H;
+                                                                    }
+
+
+                                                                    else if (frame.outerEnabled && !frame.innerEnabled) {
+                                                                        const innerEdgeY = stampCenterY - geometry.outerInnerEdge;
+                                                                        const bottomEdgeY = stampCenterY + geometry.outerInnerEdge;
+
+                                                                        safeTop = innerEdgeY;
+                                                                        safeBottom = bottomEdgeY;
+                                                                    }
+
+
+                                                                    else if (!frame.outerEnabled && frame.innerEnabled) {
+                                                                        const innerEdgeY = stampCenterY - geometry.innerOuterEdge;
+                                                                        const bottomEdgeY = stampCenterY + geometry.innerOuterEdge;
+
+                                                                        safeTop = innerEdgeY;
+                                                                        safeBottom = bottomEdgeY;
+                                                                    }
+
+
+                                                                    else {
+                                                                        const outerInnerYTop = stampCenterY - geometry.outerInnerEdge;
+                                                                        const outerInnerYBottom = stampCenterY + geometry.outerInnerEdge;
+
+                                                                        const innerOuterYTop = stampCenterY - geometry.innerOuterEdge;
+                                                                        const innerOuterYBottom = stampCenterY + geometry.innerOuterEdge;
+
+                                                                        safeTop = outerInnerYTop;
+                                                                        safeBottom = innerOuterYBottom;
+                                                                    }
+
+                                                                    const safeCenterY = (safeTop + safeBottom) / 2;
+
+                                                                    let currentY = safeCenterY - totalHeight / 2;
+
+                                                                    return visibleLines.map((line, i) => {
+                                                                        const fontSizePx = fontSizes[i];
+                                                                        const metrics = metricsList[i];
+                                                                        const textHeight = heights[i];
+
+                                                                        const y = currentY + metrics.ascent + line.y;
+
+                                                                        currentY += textHeight + TEXT_VERTICAL_PADDING;
+
+                                                                        return (
+                                                                            <text
+                                                                                key={i}
+                                                                                x={
+                                                                                    line.align === "left"
+                                                                                        ? 0 + line.x
+                                                                                        : line.align === "center"
+                                                                                            ? STAMP_W / 2 + line.x
+                                                                                            : STAMP_W + line.x
+                                                                                }
+                                                                                y={y}
+                                                                                textAnchor={
+                                                                                    line.align === "left"
+                                                                                        ? "start"
+                                                                                        : line.align === "center"
+                                                                                            ? "middle"
+                                                                                            : "end"
+                                                                                }
+                                                                                fontSize={fontSizePx}
+                                                                                fontWeight={line.bold ? "bold" : "normal"}
+                                                                                fontStyle={line.italic ? "italic" : "normal"}
+                                                                                fontFamily={line.font.family}
+                                                                                letterSpacing={line.letterSpacing}
+                                                                                style={{ cursor: "move" }}
+                                                                                onMouseDown={(e) => startDragText(e, i)}
+                                                                                fill={fill || "black"}
+                                                                            >
+                                                                                {line.text}
+                                                                            </text>
+                                                                        );
+                                                                    });
+                                                                })()}
 
 
 
 
 
-                                                            {/* -------- IMAGE -------- */}
-                                                            {(graphicImage || clipartImage) && (
-                                                                <image
-                                                                    href={(graphicImage || clipartImage)!.src}
-                                                                    x={(graphicImage || clipartImage)!.x}
-                                                                    y={(graphicImage || clipartImage)!.y}
-                                                                    width={(graphicImage || clipartImage)!.width}
-                                                                    height={(graphicImage || clipartImage)!.height}
-                                                                    preserveAspectRatio="xMidYMid meet"
-                                                                    onMouseDown={startDragImage}
-                                                                    style={{ cursor: "move" }}
-                                                                />
-                                                            )}
+                                                                {/* -------- IMAGE -------- */}
+                                                                {(graphicImage || clipartImage) && (
+                                                                    <image
+                                                                        href={(graphicImage || clipartImage)!.src}
+                                                                        x={(graphicImage || clipartImage)!.x}
+                                                                        y={(graphicImage || clipartImage)!.y}
+                                                                        width={(graphicImage || clipartImage)!.width}
+                                                                        height={(graphicImage || clipartImage)!.height}
+                                                                        preserveAspectRatio="xMidYMid meet"
+                                                                        onMouseDown={startDragImage}
+                                                                        style={{ cursor: "move" }}
+                                                                    />
+                                                                )}
 
-                                                        </g>
-                                                    )}
-                                                </svg>
+                                                            </g>
+                                                        )}
+                                                    </svg>
 
-                                            );
-                                        })()}
+                                                );
+                                            })()}
+                                        </div>
                                     </div>
                                 </div>
+                                {(isTopInvalid || isBottomInvalid) && (
+                                    <div className="text-red-600 mt-3 font-semibold text-center">
+                                        Please keep at least 1mm distance from edge.
+                                    </div>
+                                )}
                             </div>
-                        </div>
-                        <div className=" mt-3 md:mt-0  flex-col xl:gap-0 gap-2 flex xl:flex-row h-fit">
-                            <button
-                                onClick={handlePrintPDF}
-                                className="bg-blue-900 text-white px-4 lg:py-2 md:py-2 py-1
+                            <div className=" mt-3 md:mt-0  flex-col xl:gap-0 gap-2 flex xl:flex-row h-fit">
+                                <button
+                                    onClick={handlePrintPDF}
+                                    className="bg-blue-900 text-white px-4 lg:py-2 md:py-2 py-1
                                  lg:text-[16px] md:text-[14px] text-[12px] rounded-lg md:ml-4 w-fit">
-                                Print Stamp (PDF)
-                            </button>
-                            <button
-                                disabled={saving}
-                                onClick={handleSaveAndReturn}
-                                className="bg-green-700 text-white px-7 lg:py-2 md:py-2 py-1 rounded-lg md:ml-4
+                                    Print Stamp (PDF)
+                                </button>
+                                <button
+                                    disabled={saving}
+                                    onClick={handleSaveAndReturn}
+                                    className="bg-green-700 text-white px-7 lg:py-2 md:py-2 py-1 rounded-lg md:ml-4
                                 flex items-center justify-center gap-2 lg:text-[16px] md:text-[14px] text-[12px]
                                 disabled:opacity-60 disabled:cursor-not-allowed w-fit">
-                                {saving ? (
-                                    <>
-                                        <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                                    {saving ? (
+                                        <>
+                                            <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
 
-                                    </>
-                                ) : (
-                                    "Save & Finish"
-                                )}
+                                        </>
+                                    ) : (
+                                        "Save & Finish"
+                                    )}
+                                </button>
+                            </div>
+                        </div>
+                        <div className="flex md:gap-4 gap-2 items-center lg:pl-10 mt-5   ">
+                            <button
+                                onClick={() =>
+                                    setZoom(z => Math.max(z - STEP, MIN_ZOOM))
+                                }
+                                className="border border-gray-800 rounded-[5px] lg:w-[50px] lg:h-[50px] md:w-[40px] md:h-[40px] w-[30px] h-[30px] flex justify-center"
+                            >
+                                <Image
+                                    src="/assets/Linear/Essentional, UI/Minus Circle.svg"
+                                    alt="zoom out"
+                                    width={24}
+                                    height={24}
+                                    className="lg:w-[24px] md:w-[22px] w-[18px]" />
                             </button>
-                        </div>
-                    </div>
-                    <div className="flex md:gap-4 gap-2 items-center lg:pl-10 mt-5   ">
-                        <button
-                            onClick={() =>
-                                setZoom(z => Math.max(z - STEP, MIN_ZOOM))
-                            }
-                            className="border border-gray-800 rounded-[5px] lg:w-[50px] lg:h-[50px] md:w-[40px] md:h-[40px] w-[30px] h-[30px] flex justify-center"
-                        >
-                            <Image
-                                src="/assets/Linear/Essentional, UI/Minus Circle.svg"
-                                alt="zoom out"
-                                width={24}
-                                height={24}
-                                className="lg:w-[24px] md:w-[22px] w-[18px]" />
-                        </button>
 
-                        <button
-                            onClick={() => setZoom(100)}
-                            className="border border-gray-800 rounded-[5px] lg:w-[50px] lg:h-[50px] md:w-[40px] md:h-[40px] w-[30px] h-[30px]
+                            <button
+                                onClick={() => setZoom(100)}
+                                className="border border-gray-800 rounded-[5px] lg:w-[50px] lg:h-[50px] md:w-[40px] md:h-[40px] w-[30px] h-[30px]
                                                  lg:text-[16px] md:text-[14px] text-[12px]"
-                        >
-                            1:1
-                        </button>
+                            >
+                                1:1
+                            </button>
 
-                        <h1 className="md:min-w-[60px] text-center md:text-[16px] text-[14px] font-medium">
-                            {zoom}%
-                        </h1>
+                            <h1 className="md:min-w-[60px] text-center md:text-[16px] text-[14px] font-medium">
+                                {zoom}%
+                            </h1>
 
-                        <button
-                            onClick={() => setZoom(maxZoom)}
-                            className="border border-gray-800 rounded-[5px] lg:w-[50px] lg:h-[50px] md:w-[40px] md:h-[40px] w-[30px] h-[30px]
+                            <button
+                                onClick={() => setZoom(maxZoom)}
+                                className="border border-gray-800 rounded-[5px] lg:w-[50px] lg:h-[50px] md:w-[40px] md:h-[40px] w-[30px] h-[30px]
                                                  lg:text-[16px] md:text-[14px] text-[12px]"
-                        >
-                            MAX
-                        </button>
-                        <button
-                            onClick={() =>
-                                setZoom(z => Math.min(z + STEP, maxZoom))
-                            }
-                            className="border border-gray-800 rounded-[5px] lg:w-[50px] lg:h-[50px] md:w-[40px] md:h-[40px] w-[30px] h-[30px]
+                            >
+                                MAX
+                            </button>
+                            <button
+                                onClick={() =>
+                                    setZoom(z => Math.min(z + STEP, maxZoom))
+                                }
+                                className="border border-gray-800 rounded-[5px] lg:w-[50px] lg:h-[50px] md:w-[40px] md:h-[40px] w-[30px] h-[30px]
                                                  flex justify-center"
-                        >
-                            <Image
-                                src="/assets/Linear/Essentional, UI/Add Circle.svg"
-                                alt="zoom in"
-                                width={24}
-                                height={24}
-                                className="lg:w-[24px] md:w-[22px] w-[18px]" />
-                        </button>
+                            >
+                                <Image
+                                    src="/assets/Linear/Essentional, UI/Add Circle.svg"
+                                    alt="zoom in"
+                                    width={24}
+                                    height={24}
+                                    className="lg:w-[24px] md:w-[22px] w-[18px]" />
+                            </button>
 
 
 
-                    </div>
-
-                    <div className="mt-[40px]">
-                        <div className="flex gap-3">
-                            <button onClick={() => setActiveTab("text")}
-                                className={`${tabClass("text")} lg:w-[100px] md:w-[80px] w-[60px] `}>Text</button>
-                            <button onClick={() => setActiveTab("frame")}
-                                className={`${tabClass("frame")} lg:w-[150px] md:w-[120px] w-[60px]`}>Frame</button>
-                            <button onClick={() => setActiveTab("graphic")}
-                                className={`${tabClass("graphic")} lg:w-[150px] md:w-[120px] w-[100px]`}>Graphic / Logo</button>
-                            <button onClick={() => setActiveTab("clipart")}
-                                className={`${tabClass("clipart")} lg:w-[150px] md:w-[120px] w-[60px]`}>Clipart</button>
                         </div>
 
-                        <div className="mt-4 h-[520px]">
-                            {activeTab === "text" && (
-                                <TextPanel
-                                    lines={lines}
-                                    setLines={setLines}
-                                    topRound={topRound}
-                                    setTopRound={setTopRound}
-                                    bottomRound={bottomRound}
-                                    setBottomRound={setBottomRound}
-                                    CANVAS_W={CANVAS_W}
-                                    STAMP_W={STAMP_W}
-                                    STAMP_H={STAMP_H}
-                                    stampImage={graphicImage || clipartImage} />
-                            )}
+                        <div className="mt-[40px]">
+                            <div className="flex gap-3">
+                                <button onClick={() => setActiveTab("text")}
+                                    className={`${tabClass("text")} lg:w-[100px] md:w-[80px] w-[60px] `}>Text</button>
+                                <button onClick={() => setActiveTab("frame")}
+                                    className={`${tabClass("frame")} lg:w-[150px] md:w-[120px] w-[60px]`}>Frame</button>
+                                <button onClick={() => setActiveTab("graphic")}
+                                    className={`${tabClass("graphic")} lg:w-[150px] md:w-[120px] w-[100px]`}>Graphic / Logo</button>
+                                <button onClick={() => setActiveTab("clipart")}
+                                    className={`${tabClass("clipart")} lg:w-[150px] md:w-[120px] w-[60px]`}>Clipart</button>
+                            </div>
 
-                            {activeTab === "frame" && <FramePanel frame={frame} setFrame={setFrame} />}
+                            <div className="mt-4 h-[520px]">
+                                {activeTab === "text" && (
+                                    <TextPanel
+                                        lines={lines}
+                                        setLines={setLines}
+                                        topRound={topRound}
+                                        setTopRound={setTopRound}
+                                        bottomRound={bottomRound}
+                                        setBottomRound={setBottomRound}
+                                        CANVAS_W={CANVAS_W}
+                                        STAMP_W={STAMP_W}
+                                        STAMP_H={STAMP_H}
+                                        stampImage={graphicImage || clipartImage} />
+                                )}
 
-                            {activeTab === "graphic" && (
-                                <GraphicPanel
-                                    lines={lines}
-                                    stampImage={graphicImage}
-                                    setStampImage={setGraphicImage}
-                                    onSelect={(img) => { setClipartImage(null); setGraphicImage(img); }}
-                                    STAMP_W={STAMP_W}
-                                    STAMP_H={STAMP_H}
-                                    frame={frame}
-                                />
-                            )}
+                                {activeTab === "frame" && <FramePanel frame={frame} setFrame={setFrame} />}
 
-                            {activeTab === "clipart" && (
-                                <ClipartPanel
-                                    stampImage={clipartImage}
-                                    setStampImage={setClipartImage}
-                                    clearGraphic={() => setGraphicImage(null)}
-                                    STAMP_W={STAMP_W}
-                                    STAMP_H={STAMP_H}
-                                    frame={frame}
-                                />
-                            )}
+                                {activeTab === "graphic" && (
+                                    <GraphicPanel
+                                        lines={lines}
+                                        stampImage={graphicImage}
+                                        setStampImage={setGraphicImage}
+                                        onSelect={(img) => { setClipartImage(null); setGraphicImage(img); }}
+                                        STAMP_W={STAMP_W}
+                                        STAMP_H={STAMP_H}
+                                        frame={frame}
+                                    />
+                                )}
+
+                                {activeTab === "clipart" && (
+                                    <ClipartPanel
+                                        stampImage={clipartImage}
+                                        setStampImage={setClipartImage}
+                                        clearGraphic={() => setGraphicImage(null)}
+                                        STAMP_W={STAMP_W}
+                                        STAMP_H={STAMP_H}
+                                        frame={frame}
+                                    />
+                                )}
+                            </div>
                         </div>
                     </div>
+
+
                 </div>
-
-
             </div>
-        </div>
         </Suspense>
     );
 }

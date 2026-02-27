@@ -66,7 +66,7 @@ export default function TextPanel({
                                     updateAllLines(line => ({ ...line, align: "left" }))
                                 }
                                 className="border border-gray-300 rounded-[10px] p-2 hover:bg-blue-900 hover:text-white transition">
-                                <MdFormatAlignLeft size={22} className="lg:w-[22px] w-[20px]"/>
+                                <MdFormatAlignLeft size={22} className="lg:w-[22px] w-[20px]" />
                             </button>
 
                             <button
@@ -74,7 +74,7 @@ export default function TextPanel({
                                     updateAllLines(line => ({ ...line, align: "center" }))
                                 }
                                 className="border border-gray-300 rounded-[10px] p-2 hover:bg-blue-900 hover:text-white transition">
-                                <MdFormatAlignCenter size={22} className="lg:w-[22px] w-[20px]"/>
+                                <MdFormatAlignCenter size={22} className="lg:w-[22px] w-[20px]" />
                             </button>
 
                             <button className="border border-gray-300 rounded-[10px] p-2 hover:bg-blue-900 hover:text-white transition">
@@ -82,7 +82,7 @@ export default function TextPanel({
                                     onClick={() =>
                                         updateAllLines(line => ({ ...line, align: "right" }))
                                     }
-                                    size={22} className="lg:w-[22px] w-[20px]"/>
+                                    size={22} className="lg:w-[22px] w-[20px]" />
                             </button>
                         </div>
                     </div>
@@ -102,7 +102,7 @@ export default function TextPanel({
                                 }
                                 className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px] rounded-[5px] flex justify-center">
                                 <Image src="/assets/Linear/Arrows/left.svg"
-                                    alt="left" width={10} height={10} className="lg:w-[10px] md:w-[8px]"/>
+                                    alt="left" width={10} height={10} className="lg:w-[10px] md:w-[8px]" />
                             </button>
 
                             <button
@@ -113,14 +113,14 @@ export default function TextPanel({
                                         x: 0,
                                     }))
                                 }
-                                 className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
+                                className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
                                  rounded-[5px] flex justify-center">
                                 <div className="flex leading-none">
 
                                     <Image src="/assets/Linear/Arrows/right.svg"
-                                        alt="left" width={10} height={10} className="lg:w-[10px] md:w-[8px]"/>
+                                        alt="left" width={10} height={10} className="lg:w-[10px] md:w-[8px]" />
                                     <Image src="/assets/Linear/Arrows/left.svg"
-                                        alt="left" width={10} height={10} className="lg:w-[10px] md:w-[8px]"/>
+                                        alt="left" width={10} height={10} className="lg:w-[10px] md:w-[8px]" />
                                 </div>
                             </button>
 
@@ -135,7 +135,7 @@ export default function TextPanel({
                                 className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
                                  rounded-[5px] flex justify-center">
                                 <Image src="/assets/Linear/Arrows/right.svg"
-                                    alt="left" width={10} height={10} className="lg:w-[10px] md:w-[8px]"/>
+                                    alt="left" width={10} height={10} className="lg:w-[10px] md:w-[8px]" />
                             </button>
 
                             <button
@@ -149,7 +149,7 @@ export default function TextPanel({
                                 className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
                                  rounded-[5px] flex justify-center">
                                 <Image src="/assets/Linear/Arrows/top.svg"
-                                    alt="left" width={15} height={15} className="lg:w-[15px] md:w-[12px]"/>
+                                    alt="left" width={15} height={15} className="lg:w-[15px] md:w-[12px]" />
                             </button>
 
                             <button
@@ -165,9 +165,9 @@ export default function TextPanel({
                                 <div className="flex flex-col leading-none  items-center">
 
                                     <Image src="/assets/Linear/Arrows/bottom.svg"
-                                        alt="left" width={15} height={15} className="lg:w-[15px] md:w-[12px]"/>
+                                        alt="left" width={15} height={15} className="lg:w-[15px] md:w-[12px]" />
                                     <Image src="/assets/Linear/Arrows/top.svg"
-                                        alt="left" width={15} height={15} className="lg:w-[15px] md:w-[12px]"/>
+                                        alt="left" width={15} height={15} className="lg:w-[15px] md:w-[12px]" />
                                 </div>
                             </button>
 
@@ -181,7 +181,7 @@ export default function TextPanel({
                                 }
                                 className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px] rounded-[5px] flex justify-center">
                                 <Image src="/assets/Linear/Arrows/bottom.svg"
-                                    alt="left" width={15} height={15} className="lg:w-[15px] md:w-[12px]"/>
+                                    alt="left" width={15} height={15} className="lg:w-[15px] md:w-[12px]" />
                             </button>
                         </div>
 
@@ -201,7 +201,7 @@ export default function TextPanel({
                 </div>
 
                 <div className=" md:border-t border-gray-300 text-sm">
-                     <h1 className={`p-2 flex md:hidden items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold`}>1</h1>
+                    <h1 className={`p-2 flex md:hidden items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold`}>1</h1>
                     <h1 className="p-2">top rounded</h1>
                     <div className={`
 grid
@@ -269,9 +269,18 @@ text-sm
                         </div>
 
                         <div className="p-2 flex gap-1">
-                            <IconBtn disabled><MdFormatAlignLeft size={22} /></IconBtn>
-                            <IconBtn disabled><MdFormatAlignCenter size={22} /></IconBtn>
-                            <IconBtn disabled><MdFormatAlignRight size={22} /></IconBtn>
+                            <IconBtn active={topRound.align === "left"}
+                                onClick={() => setTopRound(prev => ({ ...prev, align: "left" }))}>
+                                <MdFormatAlignLeft size={22} />
+                            </IconBtn>
+                            <IconBtn active={topRound.align === "center"}
+                                onClick={() => setTopRound(prev => ({ ...prev, align: "center" }))}>
+                                <MdFormatAlignCenter size={22} />
+                            </IconBtn>
+                            <IconBtn active={topRound.align === "right"}
+                                onClick={() => setTopRound(prev => ({ ...prev, align: "right" }))}>
+                                <MdFormatAlignRight size={22} />
+                            </IconBtn>
                         </div>
 
                         <div className="p-2 flex gap-1">
@@ -290,19 +299,42 @@ text-sm
                         </div>
 
                         <div className="p-2 flex gap-1">
-                            <IconBtn disabled>
+                            <IconBtn
+                                onClick={() =>
+                                    setTopRound(prev => ({
+                                        ...prev,
+                                        angleOffset: (prev.angleOffset || 0) - 1
+                                    }))
+                                }>
                                 <Image src="/assets/Linear/Arrows/left.svg" alt="left" width={9} height={9} />
+
                             </IconBtn>
 
-                            <IconBtn disabled>
+                            <IconBtn onClick={() =>
+                                setTopRound(prev => ({
+                                    ...prev,
+                                    angleOffset: (prev.angleOffset || 0) + 1
+                                }))
+                            }>
                                 <Image src="/assets/Linear/Arrows/right.svg" alt="left" width={9} height={9} />
                             </IconBtn>
-                            <IconBtn disabled>
+                            <IconBtn
+                                onClick={() =>
+                                    setTopRound(prev => ({
+                                        ...prev,
+                                        radiusOffset: (prev.radiusOffset || 0) + 1
+                                    }))
+                                }>
                                 <Image src="/assets/Linear/Arrows/top.svg" alt="left" width={15} height={15} />
                             </IconBtn>
-                            <IconBtn disabled>
+                            <IconBtn onClick={() =>
+                                setTopRound(prev => ({
+                                    ...prev,
+                                    radiusOffset: (prev.radiusOffset || 0) - 1
+                                }))
+                            }>
                                 <Image src="/assets/Linear/Arrows/bottom.svg" alt="left" width={15} height={15} />
-                            </IconBtn>
+                            </IconBtn >
 
                             {/* {line.inverted && (
                             <>
@@ -320,7 +352,7 @@ text-sm
 
 
                     <div key={index} className=" border-t border-gray-300 text-sm">
-                         <h1 className={`p-2 flex md:hidden items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold
+                        <h1 className={`p-2 flex md:hidden items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold
                                 ${index !== 0 ? "border-t border-gray-300 mt-2" : ""}`}>{index + 2}.</h1>
                         <h1 className="p-2">Standard text</h1>
                         <div className={`
@@ -435,7 +467,7 @@ ${index !== 0 ? "md:border-t border-gray-300 mt-2" : ""}
                 </div>
 
                 <div className=" border-t border-gray-300 text-sm">
-                     <h1 className={`p-2 flex md:hidden items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold`}>3</h1>
+                    <h1 className={`p-2 flex md:hidden items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold`}>3</h1>
                     <h1 className="p-2">bottom rounded</h1>
                     <div className={`
 grid
@@ -446,7 +478,7 @@ items-center
 text-sm
 
 `}>
-    
+
 
                         <div className="p-2 flex items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold md:flex hidden">1.</div>
 
@@ -459,7 +491,7 @@ text-sm
                                         text: e.target.value
                                     }))
                                 }
-                               className="w-full border border-gray-300 px-2 py-1 rounded-[3px] flex justify-between items-center text-sm bg-white" />
+                                className="w-full border border-gray-300 px-2 py-1 rounded-[3px] flex justify-between items-center text-sm bg-white" />
                         </div>
 
                         <div className="p-2">
@@ -503,9 +535,18 @@ text-sm
                             <IconBtn disabled><FaCopy /></IconBtn>
                         </div>
                         <div className="p-2 flex gap-1">
-                            <IconBtn disabled><MdFormatAlignLeft size={22} /></IconBtn>
-                            <IconBtn disabled><MdFormatAlignCenter size={22} /></IconBtn>
-                            <IconBtn disabled><MdFormatAlignRight size={22} /></IconBtn>
+                            <IconBtn active={bottomRound.align === "left"}
+                                onClick={() => setBottomRound(prev => ({ ...prev, align: "left" }))}>
+                                <MdFormatAlignLeft size={22} />
+                            </IconBtn>
+                            <IconBtn active={bottomRound.align === "center"}
+                                onClick={() => setBottomRound(prev => ({ ...prev, align: "center" }))}>
+                                <MdFormatAlignCenter size={22} />
+                            </IconBtn>
+                            <IconBtn active={bottomRound.align === "right"}
+                                onClick={() => setBottomRound(prev => ({ ...prev, align: "right" }))}>
+                                <MdFormatAlignRight size={22} />
+                            </IconBtn>
                         </div>
 
                         <div className="p-2 flex gap-1">
@@ -524,19 +565,42 @@ text-sm
                         </div>
 
                         <div className="p-2 flex gap-1">
-                            <IconBtn disabled>
+                             <IconBtn
+                                onClick={() =>
+                                    setBottomRound(prev => ({
+                                        ...prev,
+                                        angleOffset: (prev.angleOffset || 0) - 1
+                                    }))
+                                }>
                                 <Image src="/assets/Linear/Arrows/left.svg" alt="left" width={9} height={9} />
+
                             </IconBtn>
 
-                            <IconBtn disabled>
+                            <IconBtn onClick={() =>
+                                setBottomRound(prev => ({
+                                    ...prev,
+                                    angleOffset: (prev.angleOffset || 0) + 1
+                                }))
+                            }>
                                 <Image src="/assets/Linear/Arrows/right.svg" alt="left" width={9} height={9} />
                             </IconBtn>
-                            <IconBtn disabled>
+                            <IconBtn
+                                onClick={() =>
+                                    setBottomRound(prev => ({
+                                        ...prev,
+                                        radiusOffset: (prev.radiusOffset || 0) + 1
+                                    }))
+                                }>
                                 <Image src="/assets/Linear/Arrows/top.svg" alt="left" width={15} height={15} />
                             </IconBtn>
-                            <IconBtn disabled>
+                            <IconBtn onClick={() =>
+                                setBottomRound(prev => ({
+                                    ...prev,
+                                    radiusOffset: (prev.radiusOffset || 0) - 1
+                                }))
+                            }>
                                 <Image src="/assets/Linear/Arrows/bottom.svg" alt="left" width={15} height={15} />
-                            </IconBtn>
+                            </IconBtn >
 
                             {/* {line.inverted && (
                             <>

@@ -20,6 +20,7 @@ export default function ClipartPanel({
     STAMP_W: number;
     STAMP_H: number;
     frame: FrameConfig;
+    
 }) {
     const categories = Object.keys(CLIPART_DATA) as ClipartCategory[];
     const [selectedCategory, setSelectedCategory] = useState<ClipartCategory>(categories[0]);
