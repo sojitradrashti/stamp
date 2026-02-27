@@ -610,145 +610,145 @@ export default function SquareStamp() {
 
 
 
-    const handleSaveAndReturn = async () => {
-        if (!sessionToken || saving) return;
+   const handleSaveAndReturn = async () => {
+    if (!sessionToken || saving) return;
 
-        setSaving(true);
+    setSaving(true);
 
-        try {
-            const svg = svgRef.current;
-            if (!svg) return;
+    try {
+        const svg = svgRef.current;
+        if (!svg) return;
 
-            const serializer = new XMLSerializer();
-            const svgString = serializer.serializeToString(svg);
+        const serializer = new XMLSerializer();
+        const svgString = serializer.serializeToString(svg);
 
-            /* ================= SVG → PNG (HIGH QUALITY) ================= */
+        /* ================= SVG → PNG (HIGH QUALITY) ================= */
 
-            const DPI = 300;
-            const MM_TO_INCH = 1 / 25.4;
+        const DPI = 300;
+        const MM_TO_INCH = 1 / 25.4;
 
-            const printWidthPx = stampWidthMM * MM_TO_INCH * DPI;
-            const printHeightPx = stampHeightMM * MM_TO_INCH * DPI;
+        const printWidthPx = stampWidthMM * MM_TO_INCH * DPI;
+        const printHeightPx = stampHeightMM * MM_TO_INCH * DPI;
 
-            const canvas = document.createElement("canvas");
-            canvas.width = printWidthPx;
-            canvas.height = printHeightPx;
+        const canvas = document.createElement("canvas");
+        canvas.width = printWidthPx;
+        canvas.height = printHeightPx;
 
-            const ctx = canvas.getContext("2d");
-            if (!ctx) throw new Error("Canvas context failed");
+        const ctx = canvas.getContext("2d");
+        if (!ctx) throw new Error("Canvas context failed");
 
-            const blob = new Blob([svgString], { type: "image/svg+xml" });
-            const url = URL.createObjectURL(blob);
+        const blob = new Blob([svgString], { type: "image/svg+xml" });
+        const url = URL.createObjectURL(blob);
 
-            const img = new window.Image();
+        const img = new window.Image();
 
-            await new Promise<void>((resolve, reject) => {
-                img.onload = () => {
-                    ctx.setTransform(
-                        printWidthPx / BASE_W,
-                        0,
-                        0,
-                        printHeightPx / BASE_H,
-                        0,
-                        0
-                    );
+        await new Promise<void>((resolve, reject) => {
+            img.onload = () => {
+                ctx.setTransform(
+                    printWidthPx / BASE_W,
+                    0,
+                    0,
+                    printHeightPx / BASE_H,
+                    0,
+                    0
+                );
 
-                    ctx.drawImage(img, 0, 0);
-                    URL.revokeObjectURL(url);
-                    resolve();
-                };
-                img.onerror = reject;
-                img.src = url;
-            });
-
-            const previewBase64 = canvas.toDataURL("image/png", 1.0);
-
-            /* ================= BASE64 → FILE ================= */
-
-            const base64ToFile = (base64: string, filename: string) => {
-                const arr = base64.split(",");
-                const mime = arr[0].match(/:(.*?);/)?.[1] || "image/png";
-                const bstr = atob(arr[1]);
-                const u8arr = new Uint8Array(bstr.length);
-
-                for (let i = 0; i < bstr.length; i++) {
-                    u8arr[i] = bstr.charCodeAt(i);
-                }
-
-                return new File([u8arr], filename, { type: mime });
+                ctx.drawImage(img, 0, 0);
+                URL.revokeObjectURL(url);
+                resolve();
             };
+            img.onerror = reject;
+            img.src = url;
+        });
 
-            const previewFile = base64ToFile(previewBase64, "preview.png");
+        const previewBase64 = canvas.toDataURL("image/png", 1.0);
 
-            /* ================= DESIGN FILE (SVG) ================= */
+        /* ================= BASE64 → FILE ================= */
 
-            const designFile = new File(
-                [svgString],
-                "design.svg",
-                { type: "image/svg+xml" }
-            );
+        const base64ToFile = (base64: string, filename: string) => {
+            const arr = base64.split(",");
+            const mime = arr[0].match(/:(.*?);/)?.[1] || "image/png";
+            const bstr = atob(arr[1]);
+            const u8arr = new Uint8Array(bstr.length);
 
-            /* ================= DESIGN DATA ================= */
-
-            const designData = {
-                meta: {
-                    widthMM: stampWidthMM,
-                    heightMM: stampHeightMM,
-                    widthPX: BASE_W,
-                    heightPX: BASE_H,
-                    zoom,
-                },
-                textLines: lines,
-                frame: frame.enabled ? frame : null,
-                graphic: graphicImage || null,
-                clipart: clipartImage || null,
-            };
-
-            /* ================= FORMDATA ================= */
-
-            const formData = new FormData();
-
-            formData.append("designUUID", designUUID || crypto.randomUUID());
-            formData.append("sessionToken", sessionToken);
-            formData.append("articleId", String(articleId));
-            formData.append("shapeId", "rectangle");
-            formData.append("customerId", String(customerId || ""));
-
-            formData.append("canvas", JSON.stringify({
-                widthMM: stampWidthMM,
-                heightMM: stampHeightMM,
-            }));
-
-            formData.append("designData", JSON.stringify(designData));
-
-            formData.append("previewImage", previewFile);  // FILE
-            formData.append("designFile", designFile);     // FILE
-
-            /* ================= API CALL ================= */
-
-            const res = await fetch(`${baseUrl}/api/stamps/save`, {
-                method: "POST",
-                body: formData, // ❌ NO JSON HEADER
-            });
-
-            const data = await res.json();
-
-            if (!res.ok || !data.success) {
-                throw new Error(data.message || "Save failed");
+            for (let i = 0; i < bstr.length; i++) {
+                u8arr[i] = bstr.charCodeAt(i);
             }
 
-            console.log("Saved successfully:", data);
+            return new File([u8arr], filename, { type: mime });
+        };
 
-            // Optional redirect
-            // window.location.href = `${process.env.NEXT_PUBLIC_SHOP_URL}/detail/${articleId}`;
+        const previewFile = base64ToFile(previewBase64, "preview.png");
 
-        } catch (err) {
-            console.error(err);
-            alert("Failed to save design.");
-        } finally {
-            setSaving(false);
+        /* ================= DESIGN FILE (SVG) ================= */
+
+        const designFile = new File(
+            [svgString],
+            "design.svg",
+            { type: "image/svg+xml" }
+        );
+
+        /* ================= DESIGN DATA ================= */
+
+        const designData = {
+            meta: {
+                widthMM: stampWidthMM,
+                heightMM: stampHeightMM,
+                widthPX: BASE_W,
+                heightPX: BASE_H,
+                zoom,
+            },
+            textLines: lines,
+            frame: frame.enabled ? frame : null,
+            graphic: graphicImage || null,
+            clipart: clipartImage || null,
+        };
+
+        /* ================= FORMDATA ================= */
+
+        const formData = new FormData();
+
+        formData.append("designUUID", designUUID || crypto.randomUUID());
+        formData.append("sessionToken", sessionToken);
+        formData.append("articleId", String(articleId));
+        formData.append("shapeId", "rectangle");
+        formData.append("customerId", String(customerId || ""));
+
+        formData.append("canvas", JSON.stringify({
+            widthMM: stampWidthMM,
+            heightMM: stampHeightMM,
+        }));
+
+        formData.append("designData", JSON.stringify(designData));
+
+        formData.append("previewImage", previewFile);  // FILE
+        formData.append("designFile", designFile);     // FILE
+
+        /* ================= API CALL ================= */
+
+        const res = await fetch(`${baseUrl}/api/stamps/save`, {
+            method: "POST",
+            body: formData, // ❌ NO JSON HEADER
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || !data.success) {
+            throw new Error(data.message || "Save failed");
         }
-    };
+
+        console.log("Saved successfully:", data);
+
+        // Optional redirect
+        // window.location.href = `${process.env.NEXT_PUBLIC_SHOP_URL}/detail/${articleId}`;
+
+    } catch (err) {
+        console.error(err);
+        alert("Failed to save design.");
+    } finally {
+        setSaving(false);
+    }
+};
 
 
     useEffect(() => {
