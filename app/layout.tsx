@@ -19,8 +19,8 @@ export default function RootLayout({
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta httpEquiv="Content-Type" content="text/html; charset=utf-8" />
         <meta
-          name="google-site-verification"
-          content="_v-FhxlFi5MDBST-5QMgN1fXiRhvVL-rM9dV1_IIXIY"
+          name="viewport"
+          content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
         />
       </head>
       <body style={{ minHeight: "auto" }}>
