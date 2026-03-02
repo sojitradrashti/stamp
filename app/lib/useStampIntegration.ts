@@ -9,10 +9,10 @@ function generateSessionId() {
 
 export function useStampIntegration() {
   const searchParams = useSearchParams();
-  
+
 
   const designUUID = searchParams.get("designUUID");
-  const articleId = searchParams.get("articleId") ?? "8"
+  const articleId = searchParams.get("articleId") ?? "898"
   const customerId = searchParams.get("customerId");
 
   const [sessionToken, setSessionToken] = useState<string | null>(null);
@@ -20,6 +20,10 @@ export function useStampIntegration() {
   const [height, setHeight] = useState<number | null>(null);
   const [design, setDesign] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [shape, setShape] = useState<string | null>(null);
+  const [hasDate, setHasDate] = useState(false);
+  const [datePosition, setDatePosition] = useState<"left" | "center" | "right">("center");
+  const [maxLines, setMaxLines] = useState<number>(0);
 
   // ✅ Generate sessionId once
   useEffect(() => {
@@ -32,7 +36,7 @@ export function useStampIntegration() {
       localStorage.setItem("stampSessionId", newSession);
       setSessionToken(newSession);
     }
-    
+
   }, []);
 
   useEffect(() => {
@@ -42,18 +46,24 @@ export function useStampIntegration() {
 
         //  Load stamp dimensions
         if (articleId) {
-           
+
           const dimRes = await fetch(
             `${baseUrl}/api/stamps/dimensions/${articleId}`
           );
           const dimData = await dimRes.json();
 
-          if (dimData.success) {
-            setWidth(Number(dimData.width));
-            setHeight(Number(dimData.height));
+          if (dimData.success && dimData.stampConfig) {
+            const config = dimData.stampConfig;
+
+            setWidth(Number(config.widthMM));
+            setHeight(Number(config.heightMM));
+            setShape(config.shape);
+            setHasDate(config.hasDate);
+            setDatePosition(config.datePosition);
+            setMaxLines(config.maxLines);
           }
         }
-         console.log("articleId:", articleId);
+        console.log("articleId:", articleId);
 
         // If designUUID exists → load saved design
         if (designUUID) {
@@ -88,5 +98,10 @@ export function useStampIntegration() {
     height,
     design,
     loading,
+    shape,
+    hasDate,
+    datePosition,
+    maxLines,
+
   };
 }

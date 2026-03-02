@@ -22,8 +22,7 @@ export const dynamic = "force-dynamic";
 
 
 
-const OVAL_WIDTHS = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 200];
-const OVAL_HEIGHTS = [10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 90, 120, 200];
+
 
 
 const ZOOM_MAP: Record<number, number> = {
@@ -44,7 +43,7 @@ const ZOOM_MAP: Record<number, number> = {
 
 export default function Ovalstamp() {
     const [activeTab, setActiveTab] = useState<"text" | "frame" | "graphic" | "clipart">("text");
-    const [lines, setLines] = useState<Line[]>([createEmptyLine()]);
+    const [lines, setLines] = useState<Line[]>([]);
     const {
         designUUID,
         sessionToken,
@@ -54,6 +53,7 @@ export default function Ovalstamp() {
         height,
         design,
         loading,
+        maxLines,
     } = useStampIntegration();
     const [frame, setFrame] = useState<FrameConfig>({
         strength: 1,
@@ -97,7 +97,7 @@ export default function Ovalstamp() {
     const MIN_ZOOM = 25;
     const [maxZoom, setMaxZoom] = useState(775);
     const STEP = 25;
-    const [zoom, setZoom] = useState(775);
+    const [zoom, setZoom] = useState(100);
     const scale = zoom / 100;
 
     const MM_TO_PX = 96 / 25.4;
@@ -570,14 +570,20 @@ export default function Ovalstamp() {
         });
 
     }, [stampMM.w, stampMM.h]);
-    // =====================
-    // GLOBAL 1MM VALIDATION
-    // =====================
-    // =====================
-    // GLOBAL 1MM VALIDATION
-    // =====================
+
+
+
+    useEffect(() => {
+           if (maxLines) {
+               setLines(
+                   Array.from({ length: maxLines }, () => createEmptyLine())
+               );
+           }
+       }, [maxLines]);
+
 
     const frameGeo = getFrameGeometry(frame, STAMP_W);
+
 
     // frame inner edge (real safe boundary)
     const SAFE_LIMIT = frameGeo.outerInnerEdge - ONE_MM_PX;
@@ -603,11 +609,36 @@ export default function Ovalstamp() {
     return (
         <Suspense fallback={<div></div>}>
             <div className="mx-auto  lg:max-w-5xl xl:max-w-6xl md:max-w-3xl sm:px-3 px-3 md:px-4 lg:px-8 xl:px-8 py-[40px]">
+                <div className="flex justify-between items-center gap-0 mb-6">
                 <h1 className="lg:text-[40px] md:text-[30px] text-[18px]
-                    font-medium text-blue-900 md:mb-4 mb-6">Wooden Stamps - Create Your Own Stamp
+                    font-medium text-blue-900 md:mb-4  leading-[100%] w-[50%]">Wooden Stamps - Create Your Own Stamp
                 </h1>
+                <div className=" mt-3 md:mt-0  flex-col  gap-2 flex xl:flex-row h-fit">
+                                <button
+                                    onClick={handlePrintPDF}
+                                    className="bg-blue-900 text-white px-4 lg:py-2 md:py-2 py-1
+                                 lg:text-[16px] md:text-[14px] text-[12px] rounded-lg md:ml-0 w-fit">
+                                    Print Stamp (PDF)
+                                </button>
+                                <button
+                                    disabled={saving}
+                                    onClick={handleSaveAndReturn}
+                                    className="bg-green-700 text-white px-7 lg:py-2 md:py-2 py-1 rounded-lg md:ml-0
+                                flex items-center justify-center gap-2 lg:text-[16px] md:text-[14px] text-[12px]
+                                disabled:opacity-60 disabled:cursor-not-allowed w-fit">
+                                    {saving ? (
+                                        <>
+                                            <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
 
-                <div className="flex gap-6 items-center mb-6">
+                                        </>
+                                    ) : (
+                                        "Save & Finish"
+                                    )}
+                                </button>
+                            </div>
+                            </div>
+
+                {/* <div className="flex gap-6 items-center mb-6">
 
                     <div>
                         <label className="text-sm font-medium block mb-1">
@@ -654,12 +685,12 @@ export default function Ovalstamp() {
                         </select>
                     </div>
 
-                </div>
+                </div> */}
 
 
                 <div className=" items-start gap-4 ">
                     <div className="relative w-fit md:px-0 lg:px-0 px-6 ">
-                        <div className="flex lg:flex-row  flex-col gap-4 lg:gap-0 justify-between">
+                        <div className="flex md:flex-row  flex-col gap-4 lg:gap-0 justify-between px-3">
                             <div className="relative">
                                 {/* Top ruler */}
                                 <div className="relative ml-3" style={{ width: `${CANVAS_W * scale}px` }}>
@@ -738,7 +769,7 @@ export default function Ovalstamp() {
 
                                                 };
 
-                                                const stroke = 0.1;
+                                                const stroke = 0.3;
                                                 const SAFE_PADDING = 0.5;
 
                                                 const safeRx =
@@ -1154,29 +1185,7 @@ export default function Ovalstamp() {
                                     </div>
                                 )}
                             </div>
-                            <div className=" mt-3 md:mt-0  flex-col xl:gap-0 gap-2 flex xl:flex-row h-fit">
-                                <button
-                                    onClick={handlePrintPDF}
-                                    className="bg-blue-900 text-white px-4 lg:py-2 md:py-2 py-1
-                                 lg:text-[16px] md:text-[14px] text-[12px] rounded-lg md:ml-4 w-fit">
-                                    Print Stamp (PDF)
-                                </button>
-                                <button
-                                    disabled={saving}
-                                    onClick={handleSaveAndReturn}
-                                    className="bg-green-700 text-white px-7 lg:py-2 md:py-2 py-1 rounded-lg md:ml-4
-                                flex items-center justify-center gap-2 lg:text-[16px] md:text-[14px] text-[12px]
-                                disabled:opacity-60 disabled:cursor-not-allowed w-fit">
-                                    {saving ? (
-                                        <>
-                                            <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-
-                                        </>
-                                    ) : (
-                                        "Save & Finish"
-                                    )}
-                                </button>
-                            </div>
+                            
                         </div>
                         <div className="flex md:gap-4 gap-2 items-center lg:pl-10 mt-5   ">
                             <button

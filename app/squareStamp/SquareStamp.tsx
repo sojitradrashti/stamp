@@ -288,9 +288,7 @@ export default function SquareStamp() {
 
 
     const [activeTab, setActiveTab] = useState<"text" | "frame" | "graphic" | "clipart">("text");
-    const [lines, setLines] = useState<Line[]>([
-        createEmptyLine(),
-    ]);
+    const [lines, setLines] = useState<Line[]>([]);
 
     const [mounted, setMounted] = useState(false);
     const [frame, setFrame] = useState<FrameConfig>({
@@ -341,7 +339,7 @@ export default function SquareStamp() {
     const STAMP_W = BASE_W;
     const STAMP_H = BASE_H;
 
-    const [zoom, setZoom] = useState<number>(375);
+    const [zoom, setZoom] = useState<number>(100);
     const scale = zoom / 100;
 
     const svgRef = useRef<SVGSVGElement | null>(null);
@@ -349,6 +347,7 @@ export default function SquareStamp() {
     const scaledW = BASE_W * scale;
     const scaledH = BASE_H * scale;
     const TEXT_SAFE_PADDING = 2;
+    const dateAreaWidthPx = getDateAreaWidth(stampWidthMM) * MM_TO_PX;
 
 
 
@@ -382,6 +381,12 @@ export default function SquareStamp() {
         }
     };
 
+    function getDateAreaWidth(stampWidthMM: number) {
+        if (stampWidthMM <= 40) return 12;
+        if (stampWidthMM <= 70) return 18;
+        return 24;
+    }
+
     const {
         designUUID,
         sessionToken,
@@ -389,8 +394,11 @@ export default function SquareStamp() {
         articleId,
         width,
         height,
+        maxLines,
         design,
         loading,
+        datePosition,
+        hasDate
     } = useStampIntegration();
 
 
@@ -805,6 +813,14 @@ export default function SquareStamp() {
         }
     }, [design]);
 
+    useEffect(() => {
+        if (maxLines) {
+            setLines(
+                Array.from({ length: maxLines }, () => createEmptyLine())
+            );
+        }
+    }, [maxLines]);
+
     // ================= 1MM EDGE VALIDATION =================
 
     let isSquareInvalid = false;
@@ -869,23 +885,65 @@ export default function SquareStamp() {
         });
     }
 
+    let dateArea: { x: number; width: number } | null = null;
+
+    if (hasDate) {
+        const widthPx = getDateAreaWidth(stampWidthMM) * MM_TO_PX;
+
+        if (datePosition === "left") {
+            dateArea = { x: 0, width: widthPx };
+        }
+
+        if (datePosition === "right") {
+            dateArea = { x: STAMP_W - widthPx, width: widthPx };
+        }
+
+        if (datePosition === "center") {
+            dateArea = { x: (STAMP_W - widthPx) / 2, width: widthPx };
+        }
+    }
+
     return (
         <>
             <div className="">
                 <div className="mx-auto  lg:max-w-5xl xl:max-w-6xl md:max-w-3xl sm:px-3 px-3 md:px-4 lg:px-8 xl:px-8 py-[40px]">
-                    <h1 className="lg:text-[40px] md:text-[30px] text-[18px]
-                    font-medium text-blue-900 md:mb-4 mb-6">Wooden Stamps - Create Your Own Stamp
-                    </h1>
+                   <div className="flex justify-between items-center gap-0 mb-6">
+                <h1 className="lg:text-[40px] md:text-[30px] text-[18px]
+                    font-medium text-blue-900 md:mb-4  leading-[100%] w-[50%]">Wooden Stamps - Create Your Own Stamp
+                </h1>
+                <div className=" mt-3 md:mt-0  flex-col  gap-2 flex xl:flex-row h-fit">
+                                <button
+                                    onClick={handlePrintPDF}
+                                    className="bg-blue-900 text-white px-4 lg:py-2 md:py-2 py-1
+                                 lg:text-[16px] md:text-[14px] text-[12px] rounded-lg md:ml-0 w-fit">
+                                    Print Stamp (PDF)
+                                </button>
+                                <button
+                                    disabled={saving}
+                                    onClick={handleSaveAndReturn}
+                                    className="bg-green-700 text-white px-7 lg:py-2 md:py-2 py-1 rounded-lg md:ml-0
+                                flex items-center justify-center gap-2 lg:text-[16px] md:text-[14px] text-[12px]
+                                disabled:opacity-60 disabled:cursor-not-allowed w-fit">
+                                    {saving ? (
+                                        <>
+                                            <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
 
+                                        </>
+                                    ) : (
+                                        "Save & Finish"
+                                    )}
+                                </button>
+                            </div>
+                            </div>
 
 
 
 
                     <div className="flex lg:flex-row  flex-col gap-4 lg:gap-0 justify-between">
-                        <div className="relative w-fit md:px-0 lg:px-0 px-0  ">
+                        <div className="relative w-fit mmd:px-0 lg:px-0 px-6  ">
 
                             {/* TOP RULER */}
-                            <div className=" relative ml-3 overflow-hidden"
+                            <div className=" relative ml-3 "
                                 style={{ width: `${CANVAS_W * scale}px` }}>
 
 
@@ -906,7 +964,7 @@ export default function SquareStamp() {
                                                     }`}
                                             />
                                             {i % 10 === 0 && (
-                                                <div className="absolute top-0 left-0  text-xs">
+                                                <div className="absolute bottom-3 left-0  text-xs">
                                                     {i}
                                                 </div>
                                             )}
@@ -935,7 +993,7 @@ export default function SquareStamp() {
                                                             : "w-2 h-[1px]"
                                                         }`} />
                                                 {i % 10 === 0 && (
-                                                    <div className="absolute top-0 left-0  text-xs">
+                                                    <div className="absolute bottom-1 right-5  text-xs">
                                                         {i}
                                                     </div>
                                                 )}
@@ -997,6 +1055,33 @@ export default function SquareStamp() {
 
 
                                                 {/* TEXT CONTENT */}
+                                                {/* {hasDate && dateArea && (
+                                                    <g>
+                                                        
+                                                        <rect
+                                                            x={dateArea.x}
+                                                            y={0}
+                                                            width={dateArea.width}
+                                                            height={STAMP_H}
+                                                            fill="#f3f3f3"
+                                                            stroke="black"
+                                                            strokeWidth="0.1"
+                                                        />
+
+                                                        
+                                                        <text
+                                                            x={dateArea.x + dateArea.width / 2}
+                                                            y={STAMP_H / 2}
+                                                            textAnchor="middle"
+                                                            dominantBaseline="middle"
+                                                            fontSize={Math.min(5, STAMP_H * 0.4)}
+                                                            fontWeight="medium"
+                                                            fill="gray"
+                                                        >
+                                                            7/2/2025
+                                                        </text>
+                                                    </g>
+                                                )} */}
 
                                                 {mounted &&
                                                     (() => {
@@ -1181,31 +1266,7 @@ export default function SquareStamp() {
                             </div>
                         </div>
 
-                        <div className=" mt-3 md:mt-0  flex-col xl:gap-0 gap-2 flex xl:flex-row h-fit">
-                            <button
-                                onClick={handlePrintPDF}
-                                className="bg-blue-900 text-white px-4 lg:py-2 md:py-2 py-1
-                                 lg:text-[16px] md:text-[14px] text-[12px] rounded-lg md:ml-4 w-fit">
-                                Print Stamp (PDF)
-                            </button>
-                            <button
-                                disabled={saving}
-                                onClick={handleSaveAndReturn}
-                                className="bg-green-700 text-white px-7 lg:py-2 md:py-2 py-1 rounded-lg md:ml-4
-                                flex items-center justify-center gap-2 lg:text-[16px] md:text-[14px] text-[12px]
-                                disabled:opacity-60 disabled:cursor-not-allowed w-fit">
-                                {saving ? (
-                                    <>
-                                        <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-
-                                    </>
-                                ) : (
-                                    "Save & Finish"
-                                )}
-                            </button>
-
-
-                        </div>
+                      
 
                     </div>
 
@@ -1216,7 +1277,7 @@ export default function SquareStamp() {
                     )}
                     {/* </div> */}
 
-                    <div className="flex md:gap-4 gap-2 items-center lg:pl-10 mt-5   ">
+                    <div className="flex md:gap-4 gap-2 items-center lg:pl-10 mt-5  md:px-0 lg:px-0 px-6  ">
                         <button
                             onClick={() =>
                                 setZoom(z => Math.max(z - STEP, MIN_ZOOM))
@@ -1269,7 +1330,7 @@ export default function SquareStamp() {
 
                     </div>
 
-                    <div className="flex gap-3 mt-6  ">
+                    <div className="flex gap-3 mt-6 md:px-0 lg:px-0 px-6  ">
                         <button
                             onClick={() => setActiveTab("text")}
                             className={`${tabClass("text")} lg:w-[100px] md:w-[80px] w-[60px] `}
@@ -1298,7 +1359,7 @@ export default function SquareStamp() {
                             Clipart
                         </button>
                     </div>
-                    <div className="mt-4 md:h-[520px]">
+                    <div className="mt-4 md:h-[520px] md:px-0 lg:px-0 px-6 ">
                         {activeTab === "text" && (
                             <TextPanel lines={lines}
                                 setLines={setLines}
@@ -1812,7 +1873,7 @@ ${index !== 0 ? "md:border-t border-gray-300 mt-2" : ""}
                 ))}
 
                 {/* ADD LINE */}
-                <div
+                {/* <div
                     className="flex items-center gap-2 lg:px-3 lg:py-2 md:px-2 md:py-1 px-2 py-1 lg:text-[16px] md:text-[14px] text-[12px]
                     ml-2 my-4 text-white  cursor-pointer w-fit lg:rounded-[12px] md:rounded-[8px] rounded-[6px] bg-green-700"
                     onClick={() =>
@@ -1831,7 +1892,7 @@ ${index !== 0 ? "md:border-t border-gray-300 mt-2" : ""}
 
                 >
                     <span className="lg:text-[17px] md:text-[15px] text-[14px]">＋</span> Add line
-                </div>
+                </div> */}
             </div>
 
         </>
@@ -3444,3 +3505,4 @@ function SizeSlider({
         </div>
     );
 }
+

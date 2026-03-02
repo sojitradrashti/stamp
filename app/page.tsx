@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import SquareStamp from "./squareStamp/SquareStamp";
+import StampRouter from "./stamp/page";
 
 export default function Page() {
   return (
     <Suspense fallback={<div></div>}>
-      <SquareStamp />
+      <StampRouter/>
     </Suspense>
   );
 }

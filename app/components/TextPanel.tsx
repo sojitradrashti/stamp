@@ -345,129 +345,8 @@ text-sm
                         </div>
                     </div>
                 </div>
-
-                {lines.map((line, index) => (
-
-
-
-
-                    <div key={index} className=" border-t border-gray-300 text-sm">
-                        <h1 className={`p-2 flex md:hidden items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold
-                                ${index !== 0 ? "border-t border-gray-300 mt-2" : ""}`}>{index + 2}.</h1>
-                        <h1 className="p-2">Standard text</h1>
-                        <div className={`
-grid
-lg:grid-cols-[50px_1fr_120px_90px_150px_130px_90px_140px]
-md:grid-cols-[20px_1fr_100px_80px_100px_100px_70px_100px]
-grid-cols-3 sm:grid-cols-4
-items-center
-text-sm
-${index !== 0 ? "md:border-t border-gray-300 mt-2" : ""}
-`}>
-
-                            <div className="p-2 flex items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold md:flex hidden">{index + 2}.</div>
-
-                            <div className="p-2">
-                                <input
-                                    value={lines[index].text}
-                                    onChange={(e) => {
-                                        const copy = [...lines];
-                                        copy[index].text = e.target.value;
-                                        setLines(copy);
-                                    }}
-                                    className="w-full border border-gray-300 px-2 py-1 rounded-[3px] flex justify-between items-center text-sm bg-white" />
-                            </div>
-
-                            <div className="p-2">
-                                <FontDropdown
-                                    value={lines[index].font}
-                                    onChange={(font) => {
-                                        const copy = [...lines];
-                                        copy[index].font = font;
-                                        setLines(copy);
-                                    }}
-                                />
-                            </div>
-
-                            <div className="p-2">
-                                <FontSizeDropdown
-                                    value={lines[index].size}
-                                    onChange={(size) => {
-                                        const copy = [...lines];
-                                        copy[index].size = size;
-                                        setLines(copy);
-                                    }}
-                                />
-                            </div>
-
-                            <div className="p-2 flex gap-1">
-                                <IconBtn active={line.bold} onClick={() => { const copy = [...lines]; copy[index].bold = !copy[index].bold; setLines(copy); }}><FaBold /></IconBtn>
-                                <IconBtn active={line.italic} onClick={() => { const copy = [...lines]; copy[index].italic = !copy[index].italic; setLines(copy); }}><FaItalic /></IconBtn>
-                                <IconBtn active={line.underline} onClick={() => { const copy = [...lines]; copy[index].underline = !copy[index].underline; setLines(copy); }}><FaUnderline /></IconBtn>
-                                <IconBtn active={line.inverted} onClick={() => { const copy = [...lines]; copy[index].inverted = !copy[index].inverted; setLines(copy); }}><FaCopy /></IconBtn>
-                            </div>
-
-                            <div className="p-2 flex gap-1">
-                                <IconBtn active={line.align === "left"} onClick={() => { const copy = [...lines]; copy[index].align = "left"; setLines(copy); }}><MdFormatAlignLeft size={22} /></IconBtn>
-                                <IconBtn active={line.align === "center"} onClick={() => { const copy = [...lines]; copy[index].align = "center"; setLines(copy); }}><MdFormatAlignCenter size={22} /></IconBtn>
-                                <IconBtn active={line.align === "right"} onClick={() => { const copy = [...lines]; copy[index].align = "right"; setLines(copy); }}><MdFormatAlignRight size={22} /></IconBtn>
-                            </div>
-
-                            <div className="p-2 flex gap-1">
-                                <IconBtn onClick={() => { const copy = [...lines]; copy[index].letterSpacing -= 0.5; setLines(copy); }}>A-</IconBtn>
-                                <IconBtn onClick={() => { const copy = [...lines]; copy[index].letterSpacing += 0.5; setLines(copy); }}>A+</IconBtn>
-                            </div>
-
-                            <div className="p-2 flex gap-1">
-                                <IconBtn onClick={() => { setLines(prev => { const copy = [...prev]; copy[index] = moveLine(copy[index], -5, 0, CANVAS_W, STAMP_W, STAMP_H); return copy; }); }}>
-                                    <Image src="/assets/Linear/Arrows/left.svg" alt="left" width={9} height={9} />
-                                </IconBtn>
-
-                                <IconBtn onClick={() => { setLines(prev => { const copy = [...prev]; copy[index] = moveLine(copy[index], 5, 0, CANVAS_W, STAMP_W, STAMP_H); return copy; }); }}>
-                                    <Image src="/assets/Linear/Arrows/right.svg" alt="left" width={9} height={9} />
-                                </IconBtn>
-                                <IconBtn onClick={() => { setLines(prev => { const copy = [...prev]; copy[index] = moveLine(copy[index], 0, -5, CANVAS_W, STAMP_W, STAMP_H); return copy; }); }}>
-                                    <Image src="/assets/Linear/Arrows/top.svg" alt="left" width={15} height={15} />
-                                </IconBtn>
-                                <IconBtn onClick={() => { setLines(prev => { const copy = [...prev]; copy[index] = moveLine(copy[index], 0, 5, CANVAS_W, STAMP_W, STAMP_H); return copy; }); }}>
-                                    <Image src="/assets/Linear/Arrows/bottom.svg" alt="left" width={15} height={15} />
-                                </IconBtn>
-
-                                {line.inverted && (
-                                    <>
-                                        <IconBtn onClick={() => { const copy = [...lines]; copy[index].invertPadding = Math.max(MIN_INVERT_PADDING, copy[index].invertPadding - 1); setLines(copy); }}>-</IconBtn>
-                                        <IconBtn onClick={() => { const copy = [...lines]; copy[index].invertPadding = Math.min(MAX_INVERT_PADDING, copy[index].invertPadding + 1); setLines(copy); }}>+</IconBtn>
-                                    </>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                ))}
-
-                <div className="flex items-center gap-2 px-3 py-2 ml-2 my-4 text-white  cursor-pointer w-fit rounded-[12px] bg-green-700"
-                    onClick={() =>
-                        setLines(prev => {
-                            const newLine = createEmptyLine();
-
-                            if (stampImage) {
-                                newLine.align = "left";
-                                newLine.x = stampImage.width + 20;
-                            }
-
-                            const copy = [...prev];
-                            const insertIndex = Math.min(2, copy.length);
-                            copy.splice(insertIndex, 0, newLine);
-
-                            return copy;
-                        })
-                    }
-
-                >
-                    <span className="text-lg">＋</span> Add line
-                </div>
-
                 <div className=" border-t border-gray-300 text-sm">
-                    <h1 className={`p-2 flex md:hidden items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold`}>3</h1>
+                    <h1 className={`p-2 flex md:hidden items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold`}>2</h1>
                     <h1 className="p-2">bottom rounded</h1>
                     <div className={`
 grid
@@ -480,7 +359,7 @@ text-sm
 `}>
 
 
-                        <div className="p-2 flex items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold md:flex hidden">1.</div>
+                        <div className="p-2 flex items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold md:flex hidden">2.</div>
 
                         <div className="p-2">
                             <input
@@ -565,7 +444,7 @@ text-sm
                         </div>
 
                         <div className="p-2 flex gap-1">
-                             <IconBtn
+                            <IconBtn
                                 onClick={() =>
                                     setBottomRound(prev => ({
                                         ...prev,
@@ -611,6 +490,128 @@ text-sm
                         </div>
                     </div>
                 </div>
+
+                {lines.map((line, index) => (
+
+
+
+
+                    <div key={index} className=" border-t border-gray-300 text-sm">
+                        <h1 className={`p-2 flex md:hidden items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold
+                                ${index !== 0 ? "border-t border-gray-300 mt-2" : ""}`}>{index + 3}.</h1>
+                        <h1 className="p-2">Standard text</h1>
+                        <div className={`
+grid
+lg:grid-cols-[50px_1fr_120px_90px_150px_130px_90px_140px]
+md:grid-cols-[20px_1fr_100px_80px_100px_100px_70px_100px]
+grid-cols-3 sm:grid-cols-4
+items-center
+text-sm
+${index !== 0 ? "md:border-t border-gray-300 mt-2" : ""}
+`}>
+
+                            <div className="p-2 flex items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold md:flex hidden">{index + 3}.</div>
+
+                            <div className="p-2">
+                                <input
+                                    value={lines[index].text}
+                                    onChange={(e) => {
+                                        const copy = [...lines];
+                                        copy[index].text = e.target.value;
+                                        setLines(copy);
+                                    }}
+                                    className="w-full border border-gray-300 px-2 py-1 rounded-[3px] flex justify-between items-center text-sm bg-white" />
+                            </div>
+
+                            <div className="p-2">
+                                <FontDropdown
+                                    value={lines[index].font}
+                                    onChange={(font) => {
+                                        const copy = [...lines];
+                                        copy[index].font = font;
+                                        setLines(copy);
+                                    }}
+                                />
+                            </div>
+
+                            <div className="p-2">
+                                <FontSizeDropdown
+                                    value={lines[index].size}
+                                    onChange={(size) => {
+                                        const copy = [...lines];
+                                        copy[index].size = size;
+                                        setLines(copy);
+                                    }}
+                                />
+                            </div>
+
+                            <div className="p-2 flex gap-1">
+                                <IconBtn active={line.bold} onClick={() => { const copy = [...lines]; copy[index].bold = !copy[index].bold; setLines(copy); }}><FaBold /></IconBtn>
+                                <IconBtn active={line.italic} onClick={() => { const copy = [...lines]; copy[index].italic = !copy[index].italic; setLines(copy); }}><FaItalic /></IconBtn>
+                                <IconBtn active={line.underline} onClick={() => { const copy = [...lines]; copy[index].underline = !copy[index].underline; setLines(copy); }}><FaUnderline /></IconBtn>
+                                <IconBtn active={line.inverted} onClick={() => { const copy = [...lines]; copy[index].inverted = !copy[index].inverted; setLines(copy); }}><FaCopy /></IconBtn>
+                            </div>
+
+                            <div className="p-2 flex gap-1">
+                                <IconBtn active={line.align === "left"} onClick={() => { const copy = [...lines]; copy[index].align = "left"; setLines(copy); }}><MdFormatAlignLeft size={22} /></IconBtn>
+                                <IconBtn active={line.align === "center"} onClick={() => { const copy = [...lines]; copy[index].align = "center"; setLines(copy); }}><MdFormatAlignCenter size={22} /></IconBtn>
+                                <IconBtn active={line.align === "right"} onClick={() => { const copy = [...lines]; copy[index].align = "right"; setLines(copy); }}><MdFormatAlignRight size={22} /></IconBtn>
+                            </div>
+
+                            <div className="p-2 flex gap-1">
+                                <IconBtn onClick={() => { const copy = [...lines]; copy[index].letterSpacing -= 0.5; setLines(copy); }}>A-</IconBtn>
+                                <IconBtn onClick={() => { const copy = [...lines]; copy[index].letterSpacing += 0.5; setLines(copy); }}>A+</IconBtn>
+                            </div>
+
+                            <div className="p-2 flex gap-1">
+                                <IconBtn onClick={() => { setLines(prev => { const copy = [...prev]; copy[index] = moveLine(copy[index], -5, 0, CANVAS_W, STAMP_W, STAMP_H); return copy; }); }}>
+                                    <Image src="/assets/Linear/Arrows/left.svg" alt="left" width={9} height={9} />
+                                </IconBtn>
+
+                                <IconBtn onClick={() => { setLines(prev => { const copy = [...prev]; copy[index] = moveLine(copy[index], 5, 0, CANVAS_W, STAMP_W, STAMP_H); return copy; }); }}>
+                                    <Image src="/assets/Linear/Arrows/right.svg" alt="left" width={9} height={9} />
+                                </IconBtn>
+                                <IconBtn onClick={() => { setLines(prev => { const copy = [...prev]; copy[index] = moveLine(copy[index], 0, -5, CANVAS_W, STAMP_W, STAMP_H); return copy; }); }}>
+                                    <Image src="/assets/Linear/Arrows/top.svg" alt="left" width={15} height={15} />
+                                </IconBtn>
+                                <IconBtn onClick={() => { setLines(prev => { const copy = [...prev]; copy[index] = moveLine(copy[index], 0, 5, CANVAS_W, STAMP_W, STAMP_H); return copy; }); }}>
+                                    <Image src="/assets/Linear/Arrows/bottom.svg" alt="left" width={15} height={15} />
+                                </IconBtn>
+
+                                {line.inverted && (
+                                    <>
+                                        <IconBtn onClick={() => { const copy = [...lines]; copy[index].invertPadding = Math.max(MIN_INVERT_PADDING, copy[index].invertPadding - 1); setLines(copy); }}>-</IconBtn>
+                                        <IconBtn onClick={() => { const copy = [...lines]; copy[index].invertPadding = Math.min(MAX_INVERT_PADDING, copy[index].invertPadding + 1); setLines(copy); }}>+</IconBtn>
+                                    </>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                ))}
+
+                {/* <div className="flex items-center gap-2 px-3 py-2 ml-2 my-4 text-white  cursor-pointer w-fit rounded-[12px] bg-green-700"
+                    onClick={() =>
+                        setLines(prev => {
+                            const newLine = createEmptyLine();
+
+                            if (stampImage) {
+                                newLine.align = "left";
+                                newLine.x = stampImage.width + 20;
+                            }
+
+                            const copy = [...prev];
+                            const insertIndex = Math.min(2, copy.length);
+                            copy.splice(insertIndex, 0, newLine);
+
+                            return copy;
+                        })
+                    }
+
+                >
+                    <span className="text-lg">＋</span> Add line
+                </div> */}
+
+
             </div>
         </>
     )
