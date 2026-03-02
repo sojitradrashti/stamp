@@ -1,10 +1,5 @@
-import { Suspense } from "react";
-import StampRouter from "./stamp/page";
+import { redirect } from "next/navigation";
 
 export default function Page() {
-  return (
-    <Suspense fallback={<div></div>}>
-      <StampRouter/>
-    </Suspense>
-  );
+  redirect("/stamp");
 }

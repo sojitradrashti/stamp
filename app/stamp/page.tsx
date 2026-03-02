@@ -1,28 +1,12 @@
-"use client";
+export const dynamic = "force-dynamic";
 
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { useStampIntegration } from "../lib/useStampIntegration";
+import { Suspense } from "react";
+import StampRouter from "./StampRouter";
 
-export default function StampRouter() {
-  const router = useRouter();
-  const { shape, loading } = useStampIntegration();
-
-  useEffect(() => {
-    if (!loading && shape) {
-      if (shape === "rect") {
-        router.replace("/squareStamp");
-      }
-
-      if (shape === "round") {
-        router.replace("/roundedStamp");
-      }
-
-      if (shape === "oval") {
-        router.replace("/ovalStamp");
-      }
-    }
-  }, [shape, loading]);
-
-  return null;
+export default function Page() {
+  return (
+    <Suspense fallback={<div></div>}>
+      <StampRouter />
+    </Suspense>
+  );
 }
