@@ -24,5 +24,5 @@ export default function StampRouter() {
     }
   }, [shape, loading]);
 
-  return <div>Loading stamp...</div>;
+  return <div></div>;
 }
