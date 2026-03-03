@@ -467,7 +467,7 @@ text-sm
                                 onClick={() =>
                                     setBottomRound(prev => ({
                                         ...prev,
-                                        radiusOffset: (prev.radiusOffset || 0) + 1
+                                        radiusOffset: (prev.radiusOffset || 0) - 1
                                     }))
                                 }>
                                 <Image src="/assets/Linear/Arrows/top.svg" alt="left" width={15} height={15} />
@@ -475,7 +475,7 @@ text-sm
                             <IconBtn onClick={() =>
                                 setBottomRound(prev => ({
                                     ...prev,
-                                    radiusOffset: (prev.radiusOffset || 0) - 1
+                                    radiusOffset: (prev.radiusOffset || 0) + 1
                                 }))
                             }>
                                 <Image src="/assets/Linear/Arrows/bottom.svg" alt="left" width={15} height={15} />

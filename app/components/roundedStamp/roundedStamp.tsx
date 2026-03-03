@@ -9,7 +9,7 @@ import FramePanel from "../FramePanel";
 import GraphicPanel from "../GraphicPanel";
 import ClipartPanel from "../ClipartPanel";
 import StampFrame from "../StampFrame";
-import { useStampIntegration } from "../../lib/useStampIntegration";
+
 
 import {
     createEmptyLine,
@@ -32,6 +32,7 @@ import {
 import CircularText from "../CircularText";
 import { getFrameGeometry } from "../frameGeometry";
 import { log } from "node:console";
+import { useStampIntegration } from "@/app/lib/useStampIntegration";
 
 export const dynamic = "force-dynamic";
 
@@ -901,7 +902,7 @@ export default function RoundStampe() {
                                                                     y={dateArea.y}
                                                                     width={dateArea.w}
                                                                     height={dateArea.h}
-                                                                    fill="#EFE9E3"
+                                                                    fill="#CFCFD0"
                                                                   />
 
                                                                 <text
@@ -998,7 +999,7 @@ export default function RoundStampe() {
                                                                     const visibleLines = lines.filter(l => l.text?.trim());
                                                                     if (!visibleLines.length) return null;
 
-                                                                    const TEXT_VERTICAL_PADDING = 5;
+                                                                    const TEXT_VERTICAL_PADDING = 0;
 
                                                                     // 1️⃣ Calculate all heights first
                                                                     const fontSizes = visibleLines.map(line =>

@@ -954,7 +954,7 @@ export default function Ovalstamp() {
                                                                     y={dateArea.y}
                                                                     width={dateArea.w}
                                                                     height={dateArea.h}
-                                                                    fill="#EFE9E3"
+                                                                    fill="#CFCFD0"
                                                                     
                                                                 />
 

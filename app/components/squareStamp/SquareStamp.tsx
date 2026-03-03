@@ -1089,7 +1089,7 @@ export default function SquareStamp() {
                                                             y={0}
                                                             width={dateArea.width}
                                                             height={STAMP_H}
-                                                            fill="#EFE9E3" />
+                                                            fill="#CFCFD0" />
 
                                                         {/* SAMPLE DATE TEXT */}
                                                         <text
