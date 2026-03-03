@@ -12,7 +12,7 @@ export function useStampIntegration() {
 
 
   const designUUID = searchParams.get("designUUID");
-  const articleId = searchParams.get("articleId") ?? "1333"
+  const articleId = searchParams.get("articleId") ?? "898"
   const customerId = searchParams.get("customerId");
 
   const [sessionToken, setSessionToken] = useState<string | null>(null);

@@ -142,8 +142,12 @@ const FONTS: FontOption[] = [
 
 
 const FONT_SIZES = [
-    "Auto",
-    ...Array.from({ length: 141 }, (_, i) => `${i + 6}pt`),
+    // 6 to 12 (0.5 step)
+    ...Array.from({ length: 13 }, (_, i) => (6 + i * 0.5).toFixed(1))
+        .map(n => `${parseFloat(n)}pt`),
+
+    // 13 to 196 (1 step)
+    ...Array.from({ length: 184 }, (_, i) => `${13 + i}pt`)
 ];
 
 const CLIPART_DATA = {
@@ -252,7 +256,7 @@ type StampImage = {
 const createEmptyLine = (): Line => ({
     text: "",
     font: FONTS[0],
-    size: "6pt",
+    size: "12pt",
     bold: false,
     italic: false,
     underline: false,
@@ -304,6 +308,7 @@ export default function SquareStamp() {
     const [graphicImage, setGraphicImage] = useState<StampImage | null>(null);
     const [clipartImage, setClipartImage] = useState<StampImage | null>(null);
     const [initialDesign, setInitialDesign] = useState<any>(null);
+
     const dragRef = useRef<{
         type: "text" | "image";
         index?: number;
@@ -348,7 +353,6 @@ export default function SquareStamp() {
     const scaledH = BASE_H * scale;
     const TEXT_SAFE_PADDING = 2;
     const dateAreaWidthPx = getDateAreaWidth(stampWidthMM) * MM_TO_PX;
-
 
 
 
@@ -403,6 +407,24 @@ export default function SquareStamp() {
     } = useStampIntegration();
 
 
+
+    let dateArea: { x: number; width: number } | null = null;
+
+    if (hasDate) {
+        const widthPx = getDateAreaWidth(stampWidthMM) * MM_TO_PX;
+
+        if (datePosition === "left") {
+            dateArea = { x: 0, width: widthPx };
+        }
+
+        if (datePosition === "right") {
+            dateArea = { x: STAMP_W - widthPx, width: widthPx };
+        }
+
+        if (datePosition === "center") {
+            dateArea = { x: (STAMP_W - widthPx) / 2, width: widthPx };
+        }
+    }
     const startDragText = (e: React.MouseEvent, index: number) => {
         e.preventDefault();
 
@@ -790,7 +812,7 @@ export default function SquareStamp() {
                         size:
                             typeof l.size === "number"
                                 ? `${l.size}pt`
-                                : l.size || "6pt",
+                                : l.size || "12pt",
 
                         bold: l.bold,
                         italic: l.italic,
@@ -867,42 +889,72 @@ export default function SquareStamp() {
             const safeTop = safePadding;
             const safeBottom = STAMP_H - safePadding;
 
-            const x = STAMP_W / 2 + line.x;
-            const y = STAMP_H / 2 + line.y;
+            let textAreaStartX = 0;
+            let textAreaWidth = STAMP_W;
 
-            const left = x - textWidth / 2;
-            const right = x + textWidth / 2;
-            const top = y - textHeight / 2;
-            const bottom = y + textHeight / 2;
+            if (hasDate && dateArea) {
+                if (datePosition === "left") {
+                    textAreaStartX = dateArea.width;
+                    textAreaWidth = STAMP_W - dateArea.width;
+                }
+
+                if (datePosition === "right") {
+                    textAreaStartX = 0;
+                    textAreaWidth = STAMP_W - dateArea.width;
+                }
+
+                if (datePosition === "center") {
+                    textAreaStartX = 0;
+                    textAreaWidth = STAMP_W;
+                }
+            }
+
+            let xBase =
+                line.align === "left"
+                    ? textAreaStartX + ONE_MM_PX + line.x
+                    : line.align === "center"
+                        ? textAreaStartX + textAreaWidth / 2 + line.x
+                        : textAreaStartX + textAreaWidth + line.x;
+
+            let yBase;
+
+            switch (line.verticalAlign) {
+                case "top":
+                    yBase = ONE_MM_PX + line.y;
+                    break;
+
+                case "center":
+                    yBase = STAMP_H / 2 + line.y;
+                    break;
+
+                case "bottom":
+                    yBase = STAMP_H - ONE_MM_PX + line.y;
+                    break;
+            }
+
+            const textLeft =
+                line.align === "center"
+                    ? xBase - textWidth / 2
+                    : line.align === "right"
+                        ? xBase - textWidth
+                        : xBase;
+
+            const textRight = textLeft + textWidth;
+
+            const textTop = yBase - textHeight / 2;
+            const textBottom = yBase + textHeight / 2;
 
             if (
-                left < safeLeft ||
-                right > safeRight ||
-                top < safeTop ||
-                bottom > safeBottom
+                textLeft < safeLeft ||
+                textRight > safeRight ||
+                textTop < safeTop ||
+                textBottom > safeBottom
             ) {
                 isSquareInvalid = true;
             }
         });
     }
 
-    let dateArea: { x: number; width: number } | null = null;
-
-    if (hasDate) {
-        const widthPx = getDateAreaWidth(stampWidthMM) * MM_TO_PX;
-
-        if (datePosition === "left") {
-            dateArea = { x: 0, width: widthPx };
-        }
-
-        if (datePosition === "right") {
-            dateArea = { x: STAMP_W - widthPx, width: widthPx };
-        }
-
-        if (datePosition === "center") {
-            dateArea = { x: (STAMP_W - widthPx) / 2, width: widthPx };
-        }
-    }
     // ===== FRAME SAFE WIDTH CALCULATION =====
     let frameStartX = 0;
     let frameWidth = STAMP_W;
@@ -1196,17 +1248,36 @@ export default function SquareStamp() {
                                                                 const isInsideDate =
                                                                     textRight > dateLeft && textLeft < dateRight;
 
-                                                                if (isInsideDate) {
-                                                                    if (datePosition === "left") {
-                                                                        line.x += dateArea.width;
-                                                                    }
+                                                                let adjustedX = xBase;
 
-                                                                    if (datePosition === "right") {
-                                                                        line.x -= dateArea.width;
-                                                                    }
+                                                                if (hasDate && dateArea) {
+                                                                    const textLeft =
+                                                                        line.align === "center"
+                                                                            ? xBase - textWidth / 2
+                                                                            : line.align === "right"
+                                                                                ? xBase - textWidth
+                                                                                : xBase;
 
-                                                                    if (datePosition === "center") {
-                                                                        line.y += 20;
+                                                                    const textRight = textLeft + textWidth;
+
+                                                                    const dateLeft = dateArea.x;
+                                                                    const dateRight = dateArea.x + dateArea.width;
+
+                                                                    const isInsideDate =
+                                                                        textRight > dateLeft && textLeft < dateRight;
+
+                                                                    if (isInsideDate) {
+                                                                        if (datePosition === "left") {
+                                                                            adjustedX = xBase + dateArea.width;
+                                                                        }
+
+                                                                        if (datePosition === "right") {
+                                                                            adjustedX = xBase - dateArea.width;
+                                                                        }
+
+                                                                        if (datePosition === "center") {
+                                                                            // optional vertical adjust
+                                                                        }
                                                                     }
                                                                 }
                                                             }
@@ -1719,6 +1790,7 @@ ${index !== 0 ? "md:border-t border-gray-300 mt-2" : ""}
                                     onChange={(e) => {
                                         const copy = [...lines];
                                         copy[index].text = e.target.value;
+                                        copy[index].x = 0;
                                         setLines(copy);
                                     }}
                                     className="w-full border border-gray-300 px-2 py-1 rounded-[3px]
@@ -1747,6 +1819,7 @@ ${index !== 0 ? "md:border-t border-gray-300 mt-2" : ""}
                                     onChange={(size) => {
                                         const copy = [...lines];
                                         copy[index].size = size;
+                                        copy[index].x = 0;
                                         setLines(copy);
                                     }}
                                 />
@@ -3422,7 +3495,19 @@ function moveLine(
     STAMP_H: number,
     frame?: FrameConfig
 ) {
-    const TEXT_SAFE_PADDING = 2;
+    const ONE_MM_PX = 96 / 25.4;
+    const TEXT_SAFE_PADDING = ONE_MM_PX;
+    const frameThickness = frame?.enabled
+        ? frame.strength + (frame.type === "double" ? frame.strength + 1 : 0)
+        : 0;
+
+    // Always keep 2px padding from content
+    const safePadding = TEXT_SAFE_PADDING + frameThickness;
+
+    const safeLeft = safePadding;
+    const safeRight = STAMP_W - safePadding;
+    const safeTop = safePadding;
+    const safeBottom = STAMP_H - safePadding;
 
     const fontSizePx =
         line.size === "Auto"
@@ -3449,17 +3534,7 @@ function moveLine(
     const textHeight = metrics.ascent + metrics.descent;
     // always 2px left & right padding
     // ===== FRAME SAFE AREA =====
-    const frameThickness = frame?.enabled
-        ? frame.strength + (frame.type === "double" ? frame.strength + 1 : 0)
-        : 0;
 
-    // Always keep 2px padding from content
-    const safePadding = TEXT_SAFE_PADDING + frameThickness;
-
-    const safeLeft = safePadding;
-    const safeRight = STAMP_W - safePadding;
-    const safeTop = safePadding;
-    const safeBottom = STAMP_H - safePadding;
 
     let minX = 0;
     let maxX = 0;

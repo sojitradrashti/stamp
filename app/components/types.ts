@@ -199,8 +199,12 @@ export const FONTS: FontOption[] = [
 ];
 
 export const FONT_SIZES = [
-    "Auto",
-    ...Array.from({ length: 141 }, (_, i) => `${i + 6}pt`),
+    // 6 to 12 (0.5 step)
+    ...Array.from({ length: 13 }, (_, i) => (6 + i * 0.5).toFixed(1))
+        .map(n => `${parseFloat(n)}pt`),
+
+    // 13 to 196 (1 step)
+    ...Array.from({ length: 184 }, (_, i) => `${13 + i}pt`)
 ];
 
 export const CLIPART_DATA = {
@@ -261,7 +265,7 @@ export const LINE_GAP_PX = 4;
 export const createEmptyLine = (): Line => ({
     text: "",
     font: FONTS[0],
-    size: "Auto",
+    size: "12pt",
     bold: false,
     italic: false,
     underline: false,
