@@ -24,6 +24,8 @@ export function useStampIntegration() {
   const [hasDate, setHasDate] = useState(false);
   const [datePosition, setDatePosition] = useState<"left" | "center" | "right">("center");
   const [maxLines, setMaxLines] = useState<number>(0);
+  const [stampDateWidth, setStampDateWidth] = useState<number | null>(null);
+  const [stampDateHeight, setStampDateHeight] = useState<number | null>(null);
 
   // ✅ Generate sessionId once
   useEffect(() => {
@@ -58,9 +60,11 @@ export function useStampIntegration() {
             setWidth(Number(config.widthMM));
             setHeight(Number(config.heightMM));
             setShape(config.shape);
+            setMaxLines(config.maxLines);
             setHasDate(config.hasDate);
             setDatePosition(config.datePosition);
-            setMaxLines(config.maxLines);
+            setStampDateWidth(config.stampDateWidthMM);
+            setStampDateHeight(config.stampDateHeightMM);
           }
         }
         console.log("articleId:", articleId);
@@ -102,6 +106,8 @@ export function useStampIntegration() {
     hasDate,
     datePosition,
     maxLines,
+    stampDateWidth,
+    stampDateHeight
 
   };
 }

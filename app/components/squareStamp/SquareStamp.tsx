@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { FaBold, FaCaretDown, FaCopy, FaItalic, FaUnderline } from "react-icons/fa";
 import { MdFormatAlignCenter, MdFormatAlignLeft, MdFormatAlignRight } from "react-icons/md";
-import { useStampIntegration } from "../lib/useStampIntegration";
+import { useStampIntegration } from "../../lib/useStampIntegration";
 
 
 
@@ -398,7 +398,8 @@ export default function SquareStamp() {
         design,
         loading,
         datePosition,
-        hasDate
+        hasDate,
+
     } = useStampIntegration();
 
 
@@ -902,39 +903,59 @@ export default function SquareStamp() {
             dateArea = { x: (STAMP_W - widthPx) / 2, width: widthPx };
         }
     }
+    // ===== FRAME SAFE WIDTH CALCULATION =====
+    let frameStartX = 0;
+    let frameWidth = STAMP_W;
+
+    if (hasDate && dateArea) {
+        if (datePosition === "left") {
+            frameStartX = dateArea.width;
+            frameWidth = STAMP_W - dateArea.width;
+        }
+
+        if (datePosition === "right") {
+            frameStartX = 0;
+            frameWidth = STAMP_W - dateArea.width;
+        }
+
+        if (datePosition === "center") {
+            frameStartX = 0;
+            frameWidth = STAMP_W;
+        }
+    }
 
     return (
         <>
             <div className="">
                 <div className="mx-auto  lg:max-w-5xl xl:max-w-6xl md:max-w-3xl sm:px-3 px-3 md:px-4 lg:px-8 xl:px-8 py-[40px]">
-                   <div className="flex justify-between items-center gap-0 mb-6">
-                <h1 className="lg:text-[40px] md:text-[30px] text-[18px]
+                    <div className="flex justify-between items-center gap-0 mb-6">
+                        <h1 className="lg:text-[40px] md:text-[30px] text-[18px]
                     font-medium text-blue-900 md:mb-4  leading-[100%] w-[50%]">Wooden Stamps - Create Your Own Stamp
-                </h1>
-                <div className=" mt-3 md:mt-0  flex-col  gap-2 flex xl:flex-row h-fit">
-                                <button
-                                    onClick={handlePrintPDF}
-                                    className="bg-blue-900 text-white px-4 lg:py-2 md:py-2 py-1
+                        </h1>
+                        <div className=" mt-3 md:mt-0  flex-col  gap-2 flex xl:flex-row h-fit">
+                            <button
+                                onClick={handlePrintPDF}
+                                className="bg-blue-900 text-white px-4 lg:py-2 md:py-2 py-1
                                  lg:text-[16px] md:text-[14px] text-[12px] rounded-lg md:ml-0 w-fit">
-                                    Print Stamp (PDF)
-                                </button>
-                                <button
-                                    disabled={saving}
-                                    onClick={handleSaveAndReturn}
-                                    className="bg-green-700 text-white px-7 lg:py-2 md:py-2 py-1 rounded-lg md:ml-0
+                                Print Stamp (PDF)
+                            </button>
+                            <button
+                                disabled={saving}
+                                onClick={handleSaveAndReturn}
+                                className="bg-green-700 text-white px-7 lg:py-2 md:py-2 py-1 rounded-lg md:ml-0
                                 flex items-center justify-center gap-2 lg:text-[16px] md:text-[14px] text-[12px]
                                 disabled:opacity-60 disabled:cursor-not-allowed w-fit">
-                                    {saving ? (
-                                        <>
-                                            <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                                {saving ? (
+                                    <>
+                                        <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
 
-                                        </>
-                                    ) : (
-                                        "Save & Finish"
-                                    )}
-                                </button>
-                            </div>
-                            </div>
+                                    </>
+                                ) : (
+                                    "Save & Finish"
+                                )}
+                            </button>
+                        </div>
+                    </div>
 
 
 
@@ -1050,42 +1071,64 @@ export default function SquareStamp() {
 
                                             <g clipPath="url(#contentClip)">
                                                 {frame.enabled && (
-                                                    <StampFrame frame={frame} STAMP_W={STAMP_W}
-                                                        STAMP_H={STAMP_H} />)}
+                                                    <g transform={`translate(${frameStartX}, 0)`}>
+                                                        <StampFrame
+                                                            frame={frame}
+                                                            STAMP_W={frameWidth}
+                                                            STAMP_H={STAMP_H}
+                                                        />
+                                                    </g>)}
 
 
                                                 {/* TEXT CONTENT */}
-                                                {/* {hasDate && dateArea && (
+                                                {hasDate && dateArea && (
                                                     <g>
-                                                        
+                                                        {/* DATE AREA BACKGROUND */}
                                                         <rect
                                                             x={dateArea.x}
                                                             y={0}
                                                             width={dateArea.width}
                                                             height={STAMP_H}
-                                                            fill="#f3f3f3"
-                                                            stroke="black"
-                                                            strokeWidth="0.1"
-                                                        />
+                                                            fill="#EFE9E3" />
 
-                                                        
+                                                        {/* SAMPLE DATE TEXT */}
                                                         <text
                                                             x={dateArea.x + dateArea.width / 2}
                                                             y={STAMP_H / 2}
                                                             textAnchor="middle"
                                                             dominantBaseline="middle"
-                                                            fontSize={Math.min(5, STAMP_H * 0.4)}
+                                                            fontSize={Math.min(8, STAMP_H * 0.2)}
                                                             fontWeight="medium"
-                                                            fill="gray"
+                                                            fill="black"
                                                         >
-                                                            7/2/2025
+                                                            02.02.2025
                                                         </text>
                                                     </g>
-                                                )} */}
+                                                )}
 
                                                 {mounted &&
                                                     (() => {
                                                         const visibleLines = lines.filter(l => l.text.trim() !== "");
+                                                        let textAreaStartX = 0;
+                                                        let textAreaWidth = STAMP_W;
+
+                                                        if (hasDate && dateArea) {
+                                                            if (datePosition === "left") {
+                                                                textAreaStartX = dateArea.width;
+                                                                textAreaWidth = STAMP_W - dateArea.width;
+                                                            }
+
+                                                            if (datePosition === "right") {
+                                                                textAreaStartX = 0;
+                                                                textAreaWidth = STAMP_W - dateArea.width;
+                                                            }
+
+                                                            if (datePosition === "center") {
+                                                                textAreaStartX = 0;
+                                                                textAreaWidth = STAMP_W;
+                                                            }
+                                                        }
+
 
                                                         const fontSizes = visibleLines.map(l =>
                                                             l.size === "Auto"
@@ -1114,6 +1157,7 @@ export default function SquareStamp() {
 
                                                             const baseY = getBaseY(line, fontSizePx, totalTextHeight);
 
+
                                                             const baseWidth = measureTextWidth(
                                                                 line.text,
                                                                 fontSizePx,
@@ -1126,13 +1170,48 @@ export default function SquareStamp() {
                                                             const textWidth = baseWidth + letterSpacingExtra;
                                                             const textHeight = textHeights[i];
                                                             const padding = line.invertPadding + TEXT_SAFE_PADDING;
-
                                                             const xBase =
                                                                 line.align === "left"
-                                                                    ? TEXT_SAFE_PADDING + (frame.enabled ? frame.strength : 0) + line.x
+                                                                    ? textAreaStartX + TEXT_SAFE_PADDING + line.x
                                                                     : line.align === "center"
-                                                                        ? STAMP_W / 2 + line.x
-                                                                        : STAMP_W + line.x;
+                                                                        ? textAreaStartX + textAreaWidth / 2 + line.x
+                                                                        : textAreaStartX + textAreaWidth + line.x;
+                                                            let adjustedX = xBase;
+                                                            let adjustedY = line.y;
+                                                            // ===== DATE COLLISION CHECK =====
+                                                            if (hasDate && dateArea) {
+
+                                                                const textLeft =
+                                                                    line.align === "center"
+                                                                        ? xBase - textWidth / 2
+                                                                        : line.align === "right"
+                                                                            ? xBase - textWidth
+                                                                            : xBase;
+
+                                                                const textRight = textLeft + textWidth;
+
+                                                                const dateLeft = dateArea.x;
+                                                                const dateRight = dateArea.x + dateArea.width;
+
+                                                                const isInsideDate =
+                                                                    textRight > dateLeft && textLeft < dateRight;
+
+                                                                if (isInsideDate) {
+                                                                    if (datePosition === "left") {
+                                                                        line.x += dateArea.width;
+                                                                    }
+
+                                                                    if (datePosition === "right") {
+                                                                        line.x -= dateArea.width;
+                                                                    }
+
+                                                                    if (datePosition === "center") {
+                                                                        line.y += 20;
+                                                                    }
+                                                                }
+                                                            }
+
+
 
                                                             const metrics = textMetrics[i];
 
@@ -1266,7 +1345,7 @@ export default function SquareStamp() {
                             </div>
                         </div>
 
-                      
+
 
                     </div>
 
