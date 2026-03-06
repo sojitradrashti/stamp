@@ -1199,30 +1199,57 @@ export default function SquareStamp() {
 
                                                                 yTop -= metrics.height;
 
+                                                                const baseWidth = measureTextWidth(
+                                                                    line.text,
+                                                                    fontSizePx,
+                                                                    line.font.family
+                                                                );
+
+                                                                const letterSpacingExtra =
+                                                                    (line.text.length - 1) * line.letterSpacing;
+
+                                                                const textWidth = baseWidth + letterSpacingExtra;
+                                                                const textHeight = metrics.height;
+                                                                const padding = line.invertPadding + TEXT_SAFE_PADDING;
+
+                                                                const rectX = STAMP_W / 2 + line.x - textWidth / 2;
+                                                                const rectY = yTop + line.y - padding;
+
                                                                 elements.push(
-                                                                    <text
-                                                                        key={`top-${i}`}
-                                                                        x={STAMP_W / 2 + line.x}
-                                                                        y={yTop + metrics.ascent + line.y}
-                                                                        textAnchor="middle"
-                                                                        fontSize={fontSizePx}
-                                                                        fontWeight={line.bold ? "bold" : "normal"}
-                                                                        fontStyle={line.italic ? "italic" : "normal"}
-                                                                        fontFamily={line.font.family}
-                                                                        letterSpacing={line.letterSpacing}
-                                                                        fill={
-                                                                            invalidLines[i]
-                                                                                ? "red"
-                                                                                : line.inverted
-                                                                                    ? "#ffffff"
-                                                                                    : "#000000"
-                                                                        }
-                                                                        textDecoration={line.underline ? "underline" : "none"}
-                                                                        style={{ cursor: "move" }}
-                                                                        onMouseDown={(e) => startDragText(e, index)}
-                                                                    >
-                                                                        {line.text}
-                                                                    </text>
+                                                                    <g key={`top-${i}`}>
+                                                                        {line.inverted && (
+                                                                            <rect
+                                                                                x={rectX - padding}
+                                                                                y={rectY}
+                                                                                width={textWidth + padding * 2}
+                                                                                height={textHeight + padding * 2}
+                                                                                fill="#000000"
+                                                                            />
+                                                                        )}
+
+                                                                        <text
+                                                                            x={STAMP_W / 2 + line.x}
+                                                                            y={yTop + metrics.ascent + line.y}
+                                                                            textAnchor="middle"
+                                                                            fontSize={fontSizePx}
+                                                                            fontWeight={line.bold ? "bold" : "normal"}
+                                                                            fontStyle={line.italic ? "italic" : "normal"}
+                                                                            fontFamily={line.font.family}
+                                                                            letterSpacing={line.letterSpacing}
+                                                                            fill={
+                                                                                invalidLines[i]
+                                                                                    ? "red"
+                                                                                    : line.inverted
+                                                                                        ? "#ffffff"
+                                                                                        : "#000000"
+                                                                            }
+                                                                            textDecoration={line.underline ? "underline" : "none"}
+                                                                            style={{ cursor: "move" }}
+                                                                            onMouseDown={(e) => startDragText(e, index)}
+                                                                        >
+                                                                            {line.text}
+                                                                        </text>
+                                                                    </g>
                                                                 );
 
                                                                 yTop -= LINE_GAP_PX;
@@ -1245,30 +1272,57 @@ export default function SquareStamp() {
                                                                     line.font.family
                                                                 );
 
+                                                                const baseWidth = measureTextWidth(
+                                                                    line.text,
+                                                                    fontSizePx,
+                                                                    line.font.family
+                                                                );
+
+                                                                const letterSpacingExtra =
+                                                                    (line.text.length - 1) * line.letterSpacing;
+
+                                                                const textWidth = baseWidth + letterSpacingExtra;
+                                                                const textHeight = metrics.height;
+                                                                const padding = line.invertPadding + TEXT_SAFE_PADDING;
+
+                                                                const rectX = STAMP_W / 2 + line.x - textWidth / 2;
+                                                                const rectY = yBottom + line.y - padding;
+
                                                                 elements.push(
-                                                                    <text
-                                                                        key={`bottom-${i}`}
-                                                                        x={STAMP_W / 2 + line.x}
-                                                                        y={yBottom + metrics.ascent + line.y}
-                                                                        textAnchor="middle"
-                                                                        fontSize={fontSizePx}
-                                                                        fontWeight={line.bold ? "bold" : "normal"}
-                                                                        fontStyle={line.italic ? "italic" : "normal"}
-                                                                        fontFamily={line.font.family}
-                                                                        letterSpacing={line.letterSpacing}
-                                                                        fill={
-                                                                            invalidLines[i]
-                                                                                ? "red"
-                                                                                : line.inverted
-                                                                                    ? "#ffffff"
-                                                                                    : "#000000"
-                                                                        }
-                                                                        textDecoration={line.underline ? "underline" : "none"}
-                                                                        style={{ cursor: "move" }}
-                                                                        onMouseDown={(e) => startDragText(e, index)}
-                                                                    >
-                                                                        {line.text}
-                                                                    </text>
+                                                                    <g key={`bottom-${i}`}>
+                                                                        {line.inverted && (
+                                                                            <rect
+                                                                                x={rectX - padding}
+                                                                                y={rectY}
+                                                                                width={textWidth + padding * 2}
+                                                                                height={textHeight + padding * 2}
+                                                                                fill="#000000"
+                                                                            />
+                                                                        )}
+
+                                                                        <text
+                                                                            x={STAMP_W / 2 + line.x}
+                                                                            y={yBottom + metrics.ascent + line.y}
+                                                                            textAnchor="middle"
+                                                                            fontSize={fontSizePx}
+                                                                            fontWeight={line.bold ? "bold" : "normal"}
+                                                                            fontStyle={line.italic ? "italic" : "normal"}
+                                                                            fontFamily={line.font.family}
+                                                                            letterSpacing={line.letterSpacing}
+                                                                            fill={
+                                                                                invalidLines[i]
+                                                                                    ? "red"
+                                                                                    : line.inverted
+                                                                                        ? "#ffffff"
+                                                                                        : "#000000"
+                                                                            }
+                                                                            textDecoration={line.underline ? "underline" : "none"}
+                                                                            style={{ cursor: "move" }}
+                                                                            onMouseDown={(e) => startDragText(e, index)}
+                                                                        >
+                                                                            {line.text}
+                                                                        </text>
+                                                                    </g>
                                                                 );
 
                                                                 yBottom += metrics.height + LINE_GAP_PX;

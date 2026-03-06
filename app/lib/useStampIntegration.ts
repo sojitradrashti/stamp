@@ -30,7 +30,7 @@ export function useStampIntegration() {
   const [articleName, setArticleName] = useState<string | null>(null);
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
 
-  // ✅ Generate sessionId once
+  //  Generate sessionId once
   useEffect(() => {
     const existing = localStorage.getItem("stampSessionId");
 
