@@ -57,7 +57,9 @@ export default function Ovalstamp() {
         hasDate,
         datePosition,
         stampDateWidth,
-        stampDateHeight
+        stampDateHeight,
+        orderNumber,
+        articleName
     } = useStampIntegration();
     const [frame, setFrame] = useState<FrameConfig>({
         strength: 1,
@@ -188,35 +190,27 @@ export default function Ovalstamp() {
     const handlePrintPDF = () => {
         if (!svgRef.current) return;
 
-        const originalSvg = svgRef.current;
-
-        // Clone SVG so editor remains untouched
-        const clonedSvg = originalSvg.cloneNode(true) as SVGSVGElement;
-
-        // Remove outer border if exists
-        const outerRect = clonedSvg.querySelector("rect");
-        if (outerRect) {
-            outerRect.setAttribute("stroke", "none");
-        }
+        const svg = svgRef.current;
 
         const serializer = new XMLSerializer();
-        const svgString = serializer.serializeToString(clonedSvg);
+        const svgString = serializer.serializeToString(svg);
 
         const blob = new Blob([svgString], {
             type: "image/svg+xml;charset=utf-8",
         });
 
         const url = URL.createObjectURL(blob);
-
         const img = new window.Image();
 
         img.onload = () => {
 
+            /* ================= HIGH RESOLUTION RENDER ================= */
+
             const DPI = 300;
             const MM_TO_INCH = 1 / 25.4;
 
-            const stampWmm = stampMM.w;
-            const stampHmm = stampMM.h;
+            const stampWmm = width ?? 40;
+            const stampHmm = height ?? 20;
 
             const printWidthPx = stampWmm * MM_TO_INCH * DPI;
             const printHeightPx = stampHmm * MM_TO_INCH * DPI;
@@ -228,10 +222,10 @@ export default function Ovalstamp() {
             const ctx = canvas.getContext("2d");
             if (!ctx) return;
 
-            // 🔥 IMPORTANT — CLEAR CANVAS TRANSPARENT
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            // 🔥 CREATE CIRCULAR CLIPPING MASK
+            /* ===== SHAPE CLIPPING ===== */
+
             if (frame.shape === "round") {
                 ctx.beginPath();
                 ctx.arc(
@@ -260,18 +254,7 @@ export default function Ovalstamp() {
                 ctx.clip();
             }
 
-
-            // High resolution scaling
-            ctx.setTransform(
-                printWidthPx / BASE_W,
-                0,
-                0,
-                printHeightPx / BASE_H,
-                0,
-                0
-            );
-
-            ctx.drawImage(img, 0, 0);
+            ctx.drawImage(img, 0, 0, printWidthPx, printHeightPx);
 
             const imgData = canvas.toDataURL("image/png", 1.0);
 
@@ -279,58 +262,77 @@ export default function Ovalstamp() {
 
             const pdf = new jsPDF("p", "mm", "a4");
 
+            /* ===== HEADER ===== */
+
+            pdf.setFontSize(28);
+            pdf.setTextColor(132, 180, 0);
+            pdf.text("Stempel", 20, 20);
+
+            pdf.setTextColor(40, 60, 90);
+            pdf.text("direkt vom Hersteller", 55, 20);
+
+            pdf.setFontSize(10);
+            pdf.setTextColor(60, 60, 60);
+            pdf.text("Markenstempel von Trodat, Colop und modico", 20, 27);
+
+            pdf.setTextColor(132, 180, 0);
+            pdf.text("stempelfactory.de", 170, 20);
+
+            /* ===== TITLE ===== */
+
+            pdf.setFontSize(16);
+            pdf.setTextColor(0, 0, 0);
+            pdf.text("Korrekturabzug", 20, 45);
+
+            /* ===== PRODUCT INFO ===== */
+
+            pdf.setFontSize(11);
+
+            pdf.text(articleName ?? `Stamp ${articleId}`, 20, 65);
+
+            pdf.text(
+                `max. Abdruckgröße: ${width ?? "-"} x ${height ?? "-"} mm`,
+                20,
+                72
+            );
+
+            pdf.text(
+                `Art.Nr.: ${orderNumber ?? articleId}`,
+                20,
+                79
+            );
+
+            /* ===== STAMP PREVIEW ===== */
+
             const pageWidth = pdf.internal.pageSize.getWidth();
 
             const stampX = (pageWidth - stampWmm) / 2;
-            const stampY = 70;
+            const stampY = 110;
 
-            pdf.setFontSize(22);
-            pdf.text("Holzstempel", pageWidth / 2, 25, { align: "center" });
+            // pdf.setFillColor(170, 170, 170);
 
-            pdf.setFontSize(12);
-            pdf.text(
-                "Hier können Sie den Abdruck Ihres Stempels in Originalgröße ausdrucken.",
-                pageWidth / 2,
-                35,
-                { align: "center" }
-            );
+            // /* ===== GREY BACKGROUND SHAPE ===== */
 
-            /* ===== GREY ROUND BACKGROUND ===== */
+            // if (frame.shape === "round") {
+            //     pdf.circle(
+            //         stampX + stampWmm / 2,
+            //         stampY + stampHmm / 2,
+            //         stampWmm / 2 + 3,
+            //         "F"
+            //     );
+            // }
 
-            const margin = 3;
+            // if (frame.shape === "oval") {
+            //     pdf.ellipse(
+            //         stampX + stampWmm / 2,
+            //         stampY + stampHmm / 2,
+            //         stampWmm / 2 + 3,
+            //         stampHmm / 2 + 3,
+            //         "F"
+            //     );
+            // }
 
-            pdf.setFillColor(170, 170, 170);
-
-            if (frame.shape === "round") {
-                pdf.circle(
-                    stampX + stampWmm / 2,
-                    stampY + stampHmm / 2,
-                    stampWmm / 2 + margin,
-                    "F"
-                );
-            }
-
-            if (frame.shape === "oval") {
-                pdf.ellipse(
-                    stampX + stampWmm / 2,
-                    stampY + stampHmm / 2,
-                    stampWmm / 2 + margin,
-                    stampHmm / 2 + margin,
-                    "F"
-                );
-            }
-
-            if (frame.shape === "square") {
-                pdf.rect(
-                    stampX - margin,
-                    stampY - margin,
-                    stampWmm + margin * 2,
-                    stampHmm + margin * 2,
-                    "F"
-                );
-            }
-
-            /* ===== ADD ROUND PNG ===== */
+            /* ===== STAMP IMAGE ===== */
 
             pdf.addImage(
                 imgData,
@@ -341,11 +343,38 @@ export default function Ovalstamp() {
                 stampHmm
             );
 
-            pdf.save("stamp-preview.pdf");
+            /* ===== FOOTER ===== */
+
+            pdf.setFontSize(10);
+
+            pdf.text(
+                "Dieses Layout ist korrekt (Datum, Unterschrift): ______________________________",
+                20,
+                180
+            );
+
+            pdf.text(
+                `Erstellt am ${new Date().toLocaleString()}`,
+                20,
+                188
+            );
+
+            pdf.text(
+                `Benutzername: ${customerId ?? "guest"}`,
+                20,
+                198
+            );
+
+            pdf.text(
+                "Organisation: Stempelfactory",
+                20,
+                205
+            );
+
+            pdf.save("stamp-proof.pdf");
 
             URL.revokeObjectURL(url);
         };
-
 
         img.src = url;
     };
@@ -596,6 +625,7 @@ export default function Ovalstamp() {
 
     let isTopInvalid = false;
     let isBottomInvalid = false;
+    let hasInvalidStandardText = false;
 
     if (topRound.text) {
         const textRadius =
@@ -630,6 +660,7 @@ export default function Ovalstamp() {
             x = STAMP_W * 0.8 - DATE_W / 2;
         }
 
+
         return { x, y, w: DATE_W, h: DATE_H };
     };
 
@@ -655,6 +686,97 @@ export default function Ovalstamp() {
             top > dateArea.y + dateArea.h
         );
     };
+
+
+    const isStandardTextInvalid = (
+        textX: number,
+        textY: number,
+        textWidth: number,
+        textHeight: number
+    ) => {
+
+        const cx = STAMP_W / 2;
+        const cy = STAMP_H / 2;
+
+        // safe ellipse radius (1mm inside edge)
+        const rx = STAMP_W / 2 - ONE_MM_PX;
+        const ry = STAMP_H / 2 - ONE_MM_PX;
+
+        // check 4 corners of text box
+        const points = [
+            { x: textX - textWidth / 2, y: textY - textHeight },
+            { x: textX + textWidth / 2, y: textY - textHeight },
+            { x: textX - textWidth / 2, y: textY },
+            { x: textX + textWidth / 2, y: textY },
+        ];
+
+        for (const p of points) {
+
+            const dx = p.x - cx;
+            const dy = p.y - cy;
+
+            const ellipseValue = (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry);
+
+            if (ellipseValue > 1) {
+                return true;
+            }
+        }
+
+        return false;
+    };
+    const isAnyStandardTextInvalid = (() => {
+
+        const visibleLines = lines.filter(l => l.text?.trim());
+        if (!visibleLines.length) return false;
+
+        const TEXT_VERTICAL_PADDING = 5;
+
+        const fontSizes = visibleLines.map(line =>
+            line.size === "Auto"
+                ? getAutoFontSize(line.text, CANVAS_W)
+                : parseFloat(line.size)
+        );
+
+        const metricsList = visibleLines.map((line, i) =>
+            measureTextMetrics(line.text, fontSizes[i], line.font.family)
+        );
+
+        const heights = metricsList.map(m => m.ascent + m.descent);
+
+        const totalHeight =
+            heights.reduce((sum, h) => sum + h, 0) +
+            (visibleLines.length - 1) * TEXT_VERTICAL_PADDING;
+
+        const safeCenterY = STAMP_H / 2;
+        let currentY = safeCenterY - totalHeight / 2;
+
+        return visibleLines.some((line, i) => {
+
+            const fontSizePx = fontSizes[i];
+            const metrics = metricsList[i];
+            const textHeight = heights[i];
+
+            let y = currentY + metrics.ascent + line.y;
+
+            const textWidth = measureTextWidth(
+                line.text,
+                fontSizePx,
+                line.font.family
+            );
+
+            const textX =
+                line.align === "left"
+                    ? 0 + line.x
+                    : line.align === "center"
+                        ? STAMP_W / 2 + line.x
+                        : STAMP_W + line.x;
+
+            currentY += textHeight + TEXT_VERTICAL_PADDING;
+
+            return isStandardTextInvalid(textX, y, textWidth, textHeight);
+        });
+
+    })();
 
     return (
         <Suspense fallback={<div></div>}>
@@ -954,8 +1076,10 @@ export default function Ovalstamp() {
                                                                     y={dateArea.y}
                                                                     width={dateArea.w}
                                                                     height={dateArea.h}
-                                                                    fill="#CFCFD0"
-                                                                    
+                                                                    stroke="#FF0000"
+                                                                    strokeWidth="0.1"
+                                                                    fill="white"
+
                                                                 />
 
                                                                 <text
@@ -1166,7 +1290,15 @@ export default function Ovalstamp() {
                                                                         }
 
                                                                         currentY += textHeight + TEXT_VERTICAL_PADDING;
-
+                                                                        const isInvalid = isStandardTextInvalid(
+                                                                            textX,
+                                                                            y,
+                                                                            textWidth,
+                                                                            textHeight
+                                                                        );
+                                                                        if (isInvalid) {
+                                                                            hasInvalidStandardText = true;
+                                                                        }
                                                                         return (
                                                                             <text
                                                                                 key={i}
@@ -1184,7 +1316,7 @@ export default function Ovalstamp() {
                                                                                 fontStyle={line.italic ? "italic" : "normal"}
                                                                                 fontFamily={line.font.family}
                                                                                 letterSpacing={line.letterSpacing}
-                                                                                fill="#000"
+                                                                                fill={isInvalid ? "red" : "#000"}
                                                                                 style={{ cursor: "move" }}
                                                                                 onMouseDown={(e) => startDragText(e, i)}
                                                                             >
@@ -1220,7 +1352,7 @@ export default function Ovalstamp() {
                                         </div>
                                     </div>
                                 </div>
-                                {(isTopInvalid || isBottomInvalid) && (
+                                {(isTopInvalid || isBottomInvalid || isAnyStandardTextInvalid) && (
                                     <div className="text-red-600 mt-3 font-semibold text-center">
                                         Please keep at least 1mm distance from edge.
                                     </div>
@@ -1301,7 +1433,8 @@ export default function Ovalstamp() {
                                         CANVAS_W={CANVAS_W}
                                         STAMP_W={STAMP_W}
                                         STAMP_H={STAMP_H}
-                                        stampImage={graphicImage || clipartImage} />
+                                        stampImage={graphicImage || clipartImage} 
+                                        hasDate={hasDate}/>
                                 )}
 
                                 {activeTab === "frame" && <FramePanel frame={frame} setFrame={setFrame} />}

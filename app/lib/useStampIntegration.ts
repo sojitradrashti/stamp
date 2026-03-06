@@ -12,7 +12,7 @@ export function useStampIntegration() {
 
 
   const designUUID = searchParams.get("designUUID");
-  const articleId = searchParams.get("articleId") ?? "1333"
+  const articleId = searchParams.get("articleId") ?? "1610"
   const customerId = searchParams.get("customerId");
 
   const [sessionToken, setSessionToken] = useState<string | null>(null);
@@ -26,6 +26,8 @@ export function useStampIntegration() {
   const [maxLines, setMaxLines] = useState<number>(0);
   const [stampDateWidth, setStampDateWidth] = useState<number | null>(null);
   const [stampDateHeight, setStampDateHeight] = useState<number | null>(null);
+  const [articleName, setArticleName] = useState<string | null>(null);
+  const [orderNumber, setOrderNumber] = useState<string | null>(null);
 
   // ✅ Generate sessionId once
   useEffect(() => {
@@ -65,6 +67,8 @@ export function useStampIntegration() {
             setDatePosition(config.datePosition);
             setStampDateWidth(config.stampDateWidthMM);
             setStampDateHeight(config.stampDateHeightMM);
+            setArticleName(config.articleName);
+            setOrderNumber(config.orderNumber);
           }
         }
         console.log("articleId:", articleId);
@@ -107,7 +111,9 @@ export function useStampIntegration() {
     datePosition,
     maxLines,
     stampDateWidth,
-    stampDateHeight
+    stampDateHeight,
+    articleName,
+    orderNumber
 
   };
 }

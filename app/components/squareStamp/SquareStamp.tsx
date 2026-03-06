@@ -352,7 +352,8 @@ export default function SquareStamp() {
     const scaledW = BASE_W * scale;
     const scaledH = BASE_H * scale;
     const TEXT_SAFE_PADDING = 2;
-    const dateAreaWidthPx = getDateAreaWidth(stampWidthMM) * MM_TO_PX;
+
+
 
 
 
@@ -385,11 +386,7 @@ export default function SquareStamp() {
         }
     };
 
-    function getDateAreaWidth(stampWidthMM: number) {
-        if (stampWidthMM <= 40) return 12;
-        if (stampWidthMM <= 70) return 18;
-        return 24;
-    }
+
 
     const {
         designUUID,
@@ -403,28 +400,50 @@ export default function SquareStamp() {
         loading,
         datePosition,
         hasDate,
+        stampDateWidth,
+        stampDateHeight,
+        articleName,
+        orderNumber
 
     } = useStampIntegration();
 
+    const DATE_W = stampDateWidth
+        ? stampDateWidth * MM_TO_PX
+        : 0;
+
+    const DATE_H = stampDateHeight
+        ? stampDateHeight * MM_TO_PX
+        : 0;
+
+    const dateArea =
+        hasDate && DATE_W && DATE_H
+            ? (() => {
+                let x = 0;
+
+                if (datePosition === "left") {
+                    x = 0;
+                }
+
+                if (datePosition === "right") {
+                    x = STAMP_W - DATE_W;
+                }
+
+                if (datePosition === "center") {
+                    x = STAMP_W / 2 - DATE_W / 2;
+                }
+
+                const y = STAMP_H / 2 - DATE_H / 2;
+
+                return {
+                    x,
+                    y,
+                    width: DATE_W,
+                    height: DATE_H,
+                };
+            })()
+            : null;
 
 
-    let dateArea: { x: number; width: number } | null = null;
-
-    if (hasDate) {
-        const widthPx = getDateAreaWidth(stampWidthMM) * MM_TO_PX;
-
-        if (datePosition === "left") {
-            dateArea = { x: 0, width: widthPx };
-        }
-
-        if (datePosition === "right") {
-            dateArea = { x: STAMP_W - widthPx, width: widthPx };
-        }
-
-        if (datePosition === "center") {
-            dateArea = { x: (STAMP_W - widthPx) / 2, width: widthPx };
-        }
-    }
     const startDragText = (e: React.MouseEvent, index: number) => {
         e.preventDefault();
 
@@ -507,117 +526,104 @@ export default function SquareStamp() {
     };
 
     const handlePrintPDF = () => {
-        const svg = document.querySelector("svg");
+        const svg = svgRef.current;
         if (!svg) return;
 
-        // ---- Clone SVG so editor is not affected ----
-        const clonedSvg = svg.cloneNode(true) as SVGSVGElement;
-
-        // ---- Remove outer canvas border (first rect only) ----
-        const outerRect = clonedSvg.querySelector("rect");
-        if (outerRect) {
-            outerRect.setAttribute("stroke", "none");
-        }
-
         const serializer = new XMLSerializer();
-        const svgString = serializer.serializeToString(clonedSvg);
-
+        const svgString = serializer.serializeToString(svg);
+        const stampWidth = width ?? 70;
+        const stampHeight = height ?? 30;
         const canvas = document.createElement("canvas");
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
 
         const img = new window.Image();
-        const blob = new Blob([svgString], {
-            type: "image/svg+xml;charset=utf-8",
-        });
-
+        const blob = new Blob([svgString], { type: "image/svg+xml" });
         const url = URL.createObjectURL(blob);
 
         img.onload = () => {
-            const DPI = 300; // professional print DPI
-            const MM_TO_INCH = 1 / 25.4;
+            canvas.width = 800;
+            canvas.height = 400;
 
-            // Calculate required pixel size for true 300 DPI
-            const printWidthPx = stampWidthMM * MM_TO_INCH * DPI;
-            const printHeightPx = stampHeightMM * MM_TO_INCH * DPI;
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-            canvas.width = printWidthPx;
-            canvas.height = printHeightPx;
 
-            // Scale drawing to match new resolution
-            ctx.setTransform(
-                printWidthPx / BASE_W,
-                0,
-                0,
-                printHeightPx / BASE_H,
-                0,
-                0
-            );
-
-            ctx.drawImage(img, 0, 0);
-
-            const imgData = canvas.toDataURL("image/png", 1.0);
+            const imgData = canvas.toDataURL("image/png");
 
             const pdf = new jsPDF("p", "mm", "a4");
 
-            // ===== TITLE =====
-            pdf.setFontSize(24);
-            pdf.text("Holzstempel", 105, 25, { align: "center" });
+            // ================= HEADER =================
+            pdf.setFontSize(28);
+            pdf.setTextColor(132, 180, 0);
+            pdf.text("Stempel", 20, 20);
 
-            // ---- Stamp placement (REAL SIZE 50x30 mm) ----
-            const stampW = stampWidthMM;
-            const stampH = stampHeightMM;
-            const stampX = (210 - stampW) / 2;
-            const stampY = 65;
+            pdf.setTextColor(40, 60, 90);
+            pdf.text("direkt vom Hersteller", 55, 20);
 
-            // ---- Grey background only around frame ----
-            const margin = frame?.enabled
-                ? Math.max(4, frame.strength * 2)
-                : 4;
+            pdf.setFontSize(10);
+            pdf.setTextColor(60, 60, 60);
+            pdf.text("Markenstempel von Trodat, Colop und modico", 20, 27);
 
-            pdf.setFillColor(170, 170, 170);
-            pdf.rect(
-                stampX - margin,
-                stampY - margin,
-                stampW + margin * 2,
-                stampH + margin * 2,
-                "F"
+            pdf.setTextColor(132, 180, 0);
+            pdf.text("stempelfactory.de", 170, 20);
+
+            // ================= TITLE ================= 
+            pdf.setFontSize(16);
+            pdf.setTextColor(0, 0, 0);
+            pdf.text("Korrekturabzug", 20, 45);
+
+            // ================= PRODUCT INFO =================
+            pdf.setFontSize(11);
+
+            pdf.text(
+                `${articleName}`,
+                20,
+                65
             );
 
-            // ---- Add stamp (now high resolution) ----
+            pdf.text(
+                `max. Abdruckgröße: ${width} x ${height} mm, ${maxLines} Zeilen`,
+                20,
+                72
+            );
+
+            pdf.text(
+                `Art.Nr.: ${orderNumber}`,
+                20,
+                79
+            );
+
+            // ================= PRODUCT IMAGE =================
+            // pdf.addImage("/trodat.png", "PNG", 150, 60, 30, 40);
+
+            // ================= STAMP PREVIEW =================
             pdf.addImage(
                 imgData,
                 "PNG",
-                stampX,
-                stampY,
-                stampW,
-                stampH
+                70,
+                110,
+                stampWidth,
+                stampHeight
             );
 
-            // ===== FOOTER =====
-            pdf.setFontSize(16);
-            pdf.text(
-                `Abdruckfläche ${stampWidthMM}x${stampHeightMM} mm`,
-                105,
-                stampY + stampH + 25,
-                { align: "center" }
-            );
-
-
-
+            // ================= FOOTER =================
             pdf.setFontSize(10);
+
             pdf.text(
-                "(umlaufend benötigen wir 1mm freien Raum)",
-                105,
-                stampY + stampH + 32,
-                { align: "center" }
+                "Dieses Layout ist korrekt (Datum, Unterschrift): ______________________________",
+                20,
+                170
             );
 
-            pdf.save("stamp-preview.pdf");
+            pdf.text("Erstellt am 03.03.2026 14:00", 20, 178);
+
+            pdf.text("Benutzername: stempelfactory01_017mhihp", 20, 195);
+            pdf.text("Organisation: Stempelfactory", 20, 202);
+
+            pdf.save("stamp-proof.pdf");
 
             URL.revokeObjectURL(url);
         };
-
 
         img.src = url;
     };
@@ -844,28 +850,35 @@ export default function SquareStamp() {
         }
     }, [maxLines]);
 
-    // ================= 1MM EDGE VALIDATION =================
 
-    let isSquareInvalid = false;
+
+    // ================= 1MM EDGE VALIDATION =================
+    let invalidLines: boolean[] = [];
 
     if (mounted && lines.length > 0) {
 
         const visibleLines = lines.filter(l => l.text.trim() !== "");
 
-        visibleLines.forEach(line => {
+        const fontSizes = visibleLines.map(line =>
+            line.size === "Auto"
+                ? getAutoFontSize(line.text, CANVAS_W)
+                : parseFloat(line.size)
+        );
 
-            const fontSizePx =
-                line.size === "Auto"
-                    ? getAutoFontSize(line.text, CANVAS_W)
-                    : parseFloat(line.size);
+        const metrics = visibleLines.map((line, i) =>
+            measureTextMetrics(line.text, fontSizes[i], line.font.family)
+        );
 
-            const metrics = measureTextMetrics(
-                line.text,
-                fontSizePx,
-                line.font.family
-            );
+        const textHeights = metrics.map(m => m.height);
 
-            const textHeight = metrics.ascent + metrics.descent;
+        const totalTextHeight =
+            textHeights.reduce((s, h) => s + h, 0) +
+            Math.max(0, visibleLines.length - 1) * LINE_GAP_PX;
+
+        visibleLines.forEach((line, i) => {
+
+            const fontSizePx = fontSizes[i];
+            const m = metrics[i];
 
             const baseWidth = measureTextWidth(
                 line.text,
@@ -873,64 +886,44 @@ export default function SquareStamp() {
                 line.font.family
             );
 
-            const letterSpacingExtra =
-                (line.text.length - 1) * line.letterSpacing;
-
+            const letterSpacingExtra = (line.text.length - 1) * line.letterSpacing;
             const textWidth = baseWidth + letterSpacingExtra;
+            const textHeight = m.height;
 
-            const frameThickness = frame?.enabled
-                ? frame.strength + (frame.type === "double" ? frame.strength + 1 : 0)
-                : 0;
+            const prevLinesHeight = textHeights
+                .slice(0, i)
+                .reduce((sum, h) => sum + h + LINE_GAP_PX, 0);
 
-            const safePadding = ONE_MM_PX + frameThickness;
+            let yText;
 
-            const safeLeft = safePadding;
-            const safeRight = STAMP_W - safePadding;
-            const safeTop = safePadding;
-            const safeBottom = STAMP_H - safePadding;
+            switch (line.verticalAlign) {
+                case "top":
+                    yText = m.ascent + prevLinesHeight + line.y;
+                    break;
 
-            let textAreaStartX = 0;
-            let textAreaWidth = STAMP_W;
+                case "center":
+                    yText =
+                        (STAMP_H - totalTextHeight) / 2 +
+                        prevLinesHeight +
+                        m.ascent +
+                        line.y;
+                    break;
 
-            if (hasDate && dateArea) {
-                if (datePosition === "left") {
-                    textAreaStartX = dateArea.width;
-                    textAreaWidth = STAMP_W - dateArea.width;
-                }
-
-                if (datePosition === "right") {
-                    textAreaStartX = 0;
-                    textAreaWidth = STAMP_W - dateArea.width;
-                }
-
-                if (datePosition === "center") {
-                    textAreaStartX = 0;
-                    textAreaWidth = STAMP_W;
-                }
+                case "bottom":
+                    yText =
+                        STAMP_H - totalTextHeight +
+                        prevLinesHeight +
+                        m.ascent +
+                        line.y;
+                    break;
             }
 
             let xBase =
                 line.align === "left"
-                    ? textAreaStartX + ONE_MM_PX + line.x
+                    ? ONE_MM_PX + line.x
                     : line.align === "center"
-                        ? textAreaStartX + textAreaWidth / 2 + line.x
-                        : textAreaStartX + textAreaWidth + line.x;
-
-            let yBase;
-
-            switch (line.verticalAlign) {
-                case "top":
-                    yBase = ONE_MM_PX + line.y;
-                    break;
-
-                case "center":
-                    yBase = STAMP_H / 2 + line.y;
-                    break;
-
-                case "bottom":
-                    yBase = STAMP_H - ONE_MM_PX + line.y;
-                    break;
-            }
+                        ? STAMP_W / 2 + line.x
+                        : STAMP_W + line.x;
 
             const textLeft =
                 line.align === "center"
@@ -940,18 +933,26 @@ export default function SquareStamp() {
                         : xBase;
 
             const textRight = textLeft + textWidth;
+            const textTop = yText - m.ascent;
+            const textBottom = yText + m.descent;
 
-            const textTop = yBase - textHeight / 2;
-            const textBottom = yBase + textHeight / 2;
+            const frameThickness = frame?.enabled
+                ? frame.strength +
+                (frame.type === "double" ? frame.strength + 1 : 0)
+                : 0;
 
-            if (
+            const safePadding = ONE_MM_PX + frameThickness;
+
+            const safeLeft = safePadding;
+            const safeRight = STAMP_W - safePadding;
+            const safeTop = safePadding;
+            const safeBottom = STAMP_H - safePadding;
+
+            invalidLines[i] =
                 textLeft < safeLeft ||
                 textRight > safeRight ||
                 textTop < safeTop ||
-                textBottom > safeBottom
-            ) {
-                isSquareInvalid = true;
-            }
+                textBottom > safeBottom;
         });
     }
 
@@ -975,6 +976,8 @@ export default function SquareStamp() {
             frameWidth = STAMP_W;
         }
     }
+
+
 
     return (
         <>
@@ -1135,32 +1138,144 @@ export default function SquareStamp() {
                                                 {/* TEXT CONTENT */}
                                                 {hasDate && dateArea && (
                                                     <g>
-                                                        {/* DATE AREA BACKGROUND */}
+                                                        {/* DATE BOX */}
                                                         <rect
                                                             x={dateArea.x}
-                                                            y={0}
+                                                            y={dateArea.y}
                                                             width={dateArea.width}
-                                                            height={STAMP_H}
-                                                            fill="#CFCFD0" />
+                                                            height={dateArea.height}
+                                                            fill="white"
+                                                            stroke="#FF0000"
+                                                            strokeWidth="0.1"
+                                                        />
 
-                                                        {/* SAMPLE DATE TEXT */}
+                                                        {/* DATE TEXT */}
                                                         <text
                                                             x={dateArea.x + dateArea.width / 2}
-                                                            y={STAMP_H / 2}
+                                                            y={dateArea.y + dateArea.height / 2}
                                                             textAnchor="middle"
                                                             dominantBaseline="middle"
-                                                            fontSize={Math.min(8, STAMP_H * 0.2)}
-                                                            fontWeight="medium"
+                                                            fontSize={Math.min(dateArea.height * 0.6, 10)}
+                                                            fontWeight="500"
                                                             fill="black"
                                                         >
                                                             02.02.2025
                                                         </text>
                                                     </g>
                                                 )}
-
                                                 {mounted &&
                                                     (() => {
-                                                        const visibleLines = lines.filter(l => l.text.trim() !== "");
+                                                        const visibleLines = lines
+                                                            .map((line, index) => ({ line, index }))
+                                                            .filter(l => l.line.text.trim() !== "");
+
+                                                        const GAP = ONE_MM_PX; // 1mm gap
+
+                                                        if (hasDate && dateArea && datePosition === "center") {
+
+                                                            const topCount = Math.ceil(visibleLines.length / 2);
+                                                            const bottomCount = visibleLines.length - topCount;
+
+                                                            const topLines = visibleLines.slice(0, topCount);
+                                                            const bottomLines = visibleLines.slice(topCount);
+
+                                                            let elements: React.ReactNode[] = [];
+                                                            /* ---------- TOP LINES ---------- */
+
+                                                            let yTop = dateArea.y - GAP;
+
+                                                            [...topLines].reverse().forEach(({ line, index }, i) => {
+
+                                                                const fontSizePx =
+                                                                    line.size === "Auto"
+                                                                        ? getAutoFontSize(line.text, CANVAS_W)
+                                                                        : parseFloat(line.size);
+
+                                                                const metrics = measureTextMetrics(
+                                                                    line.text,
+                                                                    fontSizePx,
+                                                                    line.font.family
+                                                                );
+
+                                                                yTop -= metrics.height;
+
+                                                                elements.push(
+                                                                    <text
+                                                                        key={`top-${i}`}
+                                                                        x={STAMP_W / 2 + line.x}
+                                                                        y={yTop + metrics.ascent + line.y}
+                                                                        textAnchor="middle"
+                                                                        fontSize={fontSizePx}
+                                                                        fontWeight={line.bold ? "bold" : "normal"}
+                                                                        fontStyle={line.italic ? "italic" : "normal"}
+                                                                        fontFamily={line.font.family}
+                                                                        letterSpacing={line.letterSpacing}
+                                                                        fill={
+                                                                            invalidLines[i]
+                                                                                ? "red"
+                                                                                : line.inverted
+                                                                                    ? "#ffffff"
+                                                                                    : "#000000"
+                                                                        }
+                                                                        textDecoration={line.underline ? "underline" : "none"}
+                                                                        style={{ cursor: "move" }}
+                                                                        onMouseDown={(e) => startDragText(e, index)}
+                                                                    >
+                                                                        {line.text}
+                                                                    </text>
+                                                                );
+
+                                                                yTop -= LINE_GAP_PX;
+                                                            });
+
+                                                            /* ---------- BOTTOM LINES ---------- */
+
+                                                            let yBottom = dateArea.y + dateArea.height + GAP;
+
+                                                            bottomLines.forEach(({ line, index }, i) => {
+
+                                                                const fontSizePx =
+                                                                    line.size === "Auto"
+                                                                        ? getAutoFontSize(line.text, CANVAS_W)
+                                                                        : parseFloat(line.size);
+
+                                                                const metrics = measureTextMetrics(
+                                                                    line.text,
+                                                                    fontSizePx,
+                                                                    line.font.family
+                                                                );
+
+                                                                elements.push(
+                                                                    <text
+                                                                        key={`bottom-${i}`}
+                                                                        x={STAMP_W / 2 + line.x}
+                                                                        y={yBottom + metrics.ascent + line.y}
+                                                                        textAnchor="middle"
+                                                                        fontSize={fontSizePx}
+                                                                        fontWeight={line.bold ? "bold" : "normal"}
+                                                                        fontStyle={line.italic ? "italic" : "normal"}
+                                                                        fontFamily={line.font.family}
+                                                                        letterSpacing={line.letterSpacing}
+                                                                        fill={
+                                                                            invalidLines[i]
+                                                                                ? "red"
+                                                                                : line.inverted
+                                                                                    ? "#ffffff"
+                                                                                    : "#000000"
+                                                                        }
+                                                                        textDecoration={line.underline ? "underline" : "none"}
+                                                                        style={{ cursor: "move" }}
+                                                                        onMouseDown={(e) => startDragText(e, index)}
+                                                                    >
+                                                                        {line.text}
+                                                                    </text>
+                                                                );
+
+                                                                yBottom += metrics.height + LINE_GAP_PX;
+                                                            });
+
+                                                            return elements;
+                                                        }
                                                         let textAreaStartX = 0;
                                                         let textAreaWidth = STAMP_W;
 
@@ -1183,13 +1298,13 @@ export default function SquareStamp() {
 
 
                                                         const fontSizes = visibleLines.map(l =>
-                                                            l.size === "Auto"
-                                                                ? getAutoFontSize(l.text, CANVAS_W)
-                                                                : parseFloat(l.size)
+                                                            l.line.size === "Auto"
+                                                                ? getAutoFontSize(l.line.text, CANVAS_W)
+                                                                : parseFloat(l.line.size)
                                                         );
 
                                                         const textMetrics = visibleLines.map((l, i) =>
-                                                            measureTextMetrics(l.text, fontSizes[i], l.font.family)
+                                                            measureTextMetrics(l.line.text, fontSizes[i], l.line.font.family)
                                                         );
 
                                                         const textHeights = textMetrics.map(m => m.height);
@@ -1199,7 +1314,7 @@ export default function SquareStamp() {
                                                             textHeights.reduce((sum, h) => sum + h, 0) +
                                                             Math.max(0, visibleLines.length - 1) * LINE_GAP_PX;
 
-                                                        return visibleLines.map((line, i) => {
+                                                        return visibleLines.map(({ line, index }, i) => {
 
                                                             const fontSizePx = fontSizes[i];
 
@@ -1368,7 +1483,7 @@ export default function SquareStamp() {
                                                                         fontFamily={line.font.family}
                                                                         letterSpacing={line.letterSpacing}
                                                                         fill={
-                                                                            isSquareInvalid
+                                                                            invalidLines[i]
                                                                                 ? "red"
                                                                                 : line.inverted
                                                                                     ? "#ffffff"
@@ -1420,7 +1535,7 @@ export default function SquareStamp() {
 
                     </div>
 
-                    {isSquareInvalid && (
+                    {invalidLines.some(Boolean) && (
                         <div className="text-red-600 mt-3 font-semibold text-center">
                             Please keep at least 1mm distance from edge.
                         </div>
@@ -1597,32 +1712,78 @@ function TextPanel({
 
                     {/* Alignment */}
                     <div className="flex gap-3 items-center">
-                        <h1 className="lg:text-[16px] md:text-[14px] text-[14px] font-medium">Alignment:</h1>
+                        <h1 className="lg:text-[16px] md:text-[14px] text-[14px] font-medium">
+                            Alignment:
+                        </h1>
 
                         <div className="flex gap-3 items-center">
+
+                            {/* LEFT */}
                             <button
                                 onClick={() =>
-                                    updateAllLines(line => ({ ...line, align: "left" }))
+                                    setLines(prev =>
+                                        prev.map(line =>
+                                            moveLine(
+                                                { ...line, align: "left" },
+                                                0,
+                                                0,
+                                                CANVAS_W,
+                                                STAMP_W,
+                                                STAMP_H,
+                                                frame
+                                            )
+                                        )
+                                    )
                                 }
-                                className="border border-gray-300 rounded-[10px] lg:p-2 p-1 hover:bg-blue-900 hover:text-white transition">
-                                <MdFormatAlignLeft size={22} className="lg:w-[22px] w-[20px]" />
+                                className="border border-gray-300 rounded-[10px] lg:p-2 p-1 hover:bg-blue-900 hover:text-white transition"
+                            >
+                                <MdFormatAlignLeft size={22} />
                             </button>
 
+                            {/* CENTER */}
                             <button
                                 onClick={() =>
-                                    updateAllLines(line => ({ ...line, align: "center" }))
+                                    setLines(prev =>
+                                        prev.map(line =>
+                                            moveLine(
+                                                { ...line, align: "center" },
+                                                0,
+                                                0,
+                                                CANVAS_W,
+                                                STAMP_W,
+                                                STAMP_H,
+                                                frame
+                                            )
+                                        )
+                                    )
                                 }
-                                className="border border-gray-300 rounded-[10px] lg:p-2 p-1 hover:bg-blue-900 hover:text-white transition">
-                                <MdFormatAlignCenter size={22} className="lg:w-[22px] w-[20px]" />
+                                className="border border-gray-300 rounded-[10px] lg:p-2 p-1 hover:bg-blue-900 hover:text-white transition"
+                            >
+                                <MdFormatAlignCenter size={22} />
                             </button>
 
-                            <button className="border border-gray-300 rounded-[10px] lg:p-2 p-1 hover:bg-blue-900 hover:text-white transition">
-                                <MdFormatAlignRight
-                                    onClick={() =>
-                                        updateAllLines(line => ({ ...line, align: "right" }))
-                                    }
-                                    size={22} className="lg:w-[22px] w-[20px]" />
+                            {/* RIGHT */}
+                            <button
+                                onClick={() =>
+                                    setLines(prev =>
+                                        prev.map(line =>
+                                            moveLine(
+                                                { ...line, align: "right" },
+                                                0,
+                                                0,
+                                                CANVAS_W,
+                                                STAMP_W,
+                                                STAMP_H,
+                                                frame
+                                            )
+                                        )
+                                    )
+                                }
+                                className="border border-gray-300 rounded-[10px] lg:p-2 p-1 hover:bg-blue-900 hover:text-white transition"
+                            >
+                                <MdFormatAlignRight size={22} />
                             </button>
+
                         </div>
                     </div>
 
@@ -1637,11 +1798,17 @@ function TextPanel({
                             {/* Left */}
                             <button
                                 onClick={() =>
-                                    updateAllLines(line => ({
-                                        ...line,
-                                        align: "left",
-                                        x: 0,
-                                    }))
+                                    updateAllLines(line =>
+                                        moveLine(
+                                            { ...line, align: "left" },
+                                            -9999, // force to extreme left
+                                            0,
+                                            CANVAS_W,
+                                            STAMP_W,
+                                            STAMP_H,
+                                            frame
+                                        )
+                                    )
                                 }
                                 className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px] rounded-[5px] flex justify-center">
                                 <Image src="/assets/Linear/Arrows/left.svg"
@@ -1671,11 +1838,17 @@ function TextPanel({
                             {/* Right */}
                             <button
                                 onClick={() =>
-                                    updateAllLines(line => ({
-                                        ...line,
-                                        align: "right",
-                                        x: 0,
-                                    }))
+                                    updateAllLines(line =>
+                                        moveLine(
+                                            { ...line, align: "right" },
+                                            9999,
+                                            0,
+                                            CANVAS_W,
+                                            STAMP_W,
+                                            STAMP_H,
+                                            frame
+                                        )
+                                    )
                                 }
                                 className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
                                  rounded-[5px] flex justify-center">
@@ -1686,11 +1859,17 @@ function TextPanel({
                             {/* Up */}
                             <button
                                 onClick={() =>
-                                    updateAllLines(line => ({
-                                        ...line,
-                                        verticalAlign: "top",
-                                        y: 0,
-                                    }))
+                                    updateAllLines(line =>
+                                        moveLine(
+                                            { ...line, verticalAlign: "top" },
+                                            0,
+                                            -9999,
+                                            CANVAS_W,
+                                            STAMP_W,
+                                            STAMP_H,
+                                            frame
+                                        )
+                                    )
                                 }
                                 className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
                                  rounded-[5px] flex justify-center">
@@ -1721,11 +1900,17 @@ function TextPanel({
                             {/* Down */}
                             <button
                                 onClick={() =>
-                                    updateAllLines(line => ({
-                                        ...line,
-                                        verticalAlign: "bottom",
-                                        y: 0,
-                                    }))
+                                    updateAllLines(line =>
+                                        moveLine(
+                                            { ...line, verticalAlign: "bottom" },
+                                            0,
+                                            9999,
+                                            CANVAS_W,
+                                            STAMP_W,
+                                            STAMP_H,
+                                            frame
+                                        )
+                                    )
                                 }
                                 className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px] rounded-[5px] flex justify-center">
                                 <Image src="/assets/Linear/Arrows/bottom.svg"
@@ -1877,34 +2062,73 @@ ${index !== 0 ? "md:border-t border-gray-300 mt-2" : ""}
 
                             {/* ORIENTATION */}
                             <div className="p-2 flex gap-1">
+
+                                {/* LEFT */}
                                 <IconBtn
                                     active={line.align === "left"}
-                                    onClick={() => {
-                                        const copy = [...lines];
-                                        copy[index].align = "left";
-                                        setLines(copy);
-                                    }}
+                                    onClick={() =>
+                                        setLines(prev => {
+                                            const copy = [...prev];
+                                            copy[index] = moveLine(
+                                                { ...copy[index], align: "left" },
+                                                0,
+                                                0,
+                                                CANVAS_W,
+                                                STAMP_W,
+                                                STAMP_H,
+                                                frame
+                                            );
+                                            return copy;
+                                        })
+                                    }
                                 >
                                     <MdFormatAlignLeft size={22} />
                                 </IconBtn>
 
+                                {/* CENTER */}
                                 <IconBtn
                                     active={line.align === "center"}
-                                    onClick={() => {
-                                        const copy = [...lines];
-                                        copy[index].align = "center";
-                                        setLines(copy);
-                                    }}>
+                                    onClick={() =>
+                                        setLines(prev => {
+                                            const copy = [...prev];
+                                            copy[index] = moveLine(
+                                                { ...copy[index], align: "center" },
+                                                0,
+                                                0,
+                                                CANVAS_W,
+                                                STAMP_W,
+                                                STAMP_H,
+                                                frame
+                                            );
+                                            return copy;
+                                        })
+                                    }
+                                >
                                     <MdFormatAlignCenter size={22} />
                                 </IconBtn>
+
+                                {/* RIGHT */}
                                 <IconBtn
                                     active={line.align === "right"}
-                                    onClick={() => {
-                                        const copy = [...lines];
-                                        copy[index].align = "right";
-                                        setLines(copy);
-                                    }}><MdFormatAlignRight size={22} />
+                                    onClick={() =>
+                                        setLines(prev => {
+                                            const copy = [...prev];
+                                            copy[index] = moveLine(
+                                                { ...copy[index], align: "right" },
+                                                0,
+                                                0,
+                                                CANVAS_W,
+                                                STAMP_W,
+                                                STAMP_H,
+                                                frame
+                                            );
+                                            return copy;
+                                        })
+                                    }
+                                >
+                                    <MdFormatAlignRight size={22} />
                                 </IconBtn>
+
                             </div>
 
                             {/* WIDTH */}
@@ -3467,8 +3691,6 @@ function measureTextMetrics(
 }
 
 
-
-
 function measureTextWidth(
     text: string,
     fontSize: number,
@@ -3562,18 +3784,18 @@ function moveLine(
     let maxY = 0;
 
     if (line.verticalAlign === "top") {
-        minY = 0;
-        maxY = STAMP_H - textHeight;
+        minY = safeTop;
+        maxY = safeBottom - textHeight;
     }
 
     if (line.verticalAlign === "center") {
-        minY = - (STAMP_H / 2 - textHeight / 2);
-        maxY = STAMP_H / 2 - textHeight / 2;
+        minY = safeTop - STAMP_H / 2 + textHeight / 2;
+        maxY = safeBottom - STAMP_H / 2 - textHeight / 2;
     }
 
     if (line.verticalAlign === "bottom") {
-        minY = - (STAMP_H - textHeight);
-        maxY = 0;
+        minY = safeTop + textHeight - STAMP_H;
+        maxY = safeBottom - STAMP_H;
     }
 
 

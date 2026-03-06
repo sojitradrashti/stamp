@@ -23,6 +23,7 @@ export default function TextPanel({
     STAMP_W,
     STAMP_H,
     stampImage,
+    hasDate,
 }: {
     lines: Line[];
     setLines: React.Dispatch<React.SetStateAction<Line[]>>;
@@ -37,6 +38,7 @@ export default function TextPanel({
     STAMP_W: number;
     STAMP_H: number;
     stampImage: StampImage | null;
+    hasDate?: boolean
 }) {
     const HEADER = [
         "#",
@@ -52,6 +54,8 @@ export default function TextPanel({
     const updateAllLines = (updater: (line: Line) => Line) => {
         setLines(prev => prev.map(updater));
     };
+    const ONE_MM_PX = 96 / 25.4
+    const SAFE = ONE_MM_PX + 1;
     return (
         <>
             <div className="mt-4 flex md:flex-row flex-col gap-3 md:gap-0 
@@ -143,7 +147,7 @@ export default function TextPanel({
                                     updateAllLines(line => ({
                                         ...line,
                                         verticalAlign: "top",
-                                        y: 0,
+                                        y: ONE_MM_PX + 1
                                     }))
                                 }
                                 className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
@@ -176,7 +180,7 @@ export default function TextPanel({
                                     updateAllLines(line => ({
                                         ...line,
                                         verticalAlign: "bottom",
-                                        y: 0,
+                                        y: -(ONE_MM_PX + 1)
                                     }))
                                 }
                                 className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px] rounded-[5px] flex justify-center">
@@ -553,9 +557,38 @@ ${index !== 0 ? "md:border-t border-gray-300 mt-2" : ""}
                             </div>
 
                             <div className="p-2 flex gap-1">
-                                <IconBtn active={line.align === "left"} onClick={() => { const copy = [...lines]; copy[index].align = "left"; setLines(copy); }}><MdFormatAlignLeft size={22} /></IconBtn>
+                                <IconBtn
+                                    active={line.align === "left"}
+                                    onClick={() => {
+                                        setLines(prev => {
+                                            const copy = [...prev];
+                                            copy[index] = {
+                                                ...copy[index],
+                                                align: "left",
+                                                x: SAFE
+                                            };
+                                            return copy;
+                                        });
+                                    }}
+                                ><MdFormatAlignLeft size={22} /></IconBtn>
+
                                 <IconBtn active={line.align === "center"} onClick={() => { const copy = [...lines]; copy[index].align = "center"; setLines(copy); }}><MdFormatAlignCenter size={22} /></IconBtn>
-                                <IconBtn active={line.align === "right"} onClick={() => { const copy = [...lines]; copy[index].align = "right"; setLines(copy); }}><MdFormatAlignRight size={22} /></IconBtn>
+                                <IconBtn
+                                    active={line.align === "right"}
+                                    onClick={() => {
+                                        const SAFE = ONE_MM_PX + 1;
+
+                                        setLines(prev => {
+                                            const copy = [...prev];
+                                            copy[index] = {
+                                                ...copy[index],
+                                                align: "right",
+                                                x: -SAFE
+                                            };
+                                            return copy;
+                                        });
+                                    }}
+                                ><MdFormatAlignRight size={22} /></IconBtn>
                             </div>
 
                             <div className="p-2 flex gap-1">
