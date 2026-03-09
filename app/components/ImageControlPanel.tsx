@@ -33,7 +33,7 @@ export default function ImageControlPanel({
     ];
 
     return (
-        <div className="border border-blue-900 p-4 rounded-lg w-[400px]">
+        <div className="border border-blue-900 p-4 rounded-lg w-[400px] mx-auto">
             <div className="mb-4 flex items-center justify-center h-[120px]"><img src={stampImage.src} className="max-h-[100px] object-contain" /></div>
 
             <div className="flex justify-between">

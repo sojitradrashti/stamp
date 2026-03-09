@@ -46,8 +46,8 @@ export default function ClipartPanel({
                 </select>
             </div>
 
-            <div className="flex justify-between">
-                <div className=" border border-black w-[70%] mt-8 p-3">
+            <div className="flex lg:flex-row flex-col gap-6 justify-between">
+                <div className=" border border-black w-[100%] mt-8 p-3">
                     <div className="grid grid-cols-5 gap-4">
                         {CLIPART_DATA[selectedCategory].map((src, index) => (
                             <div key={index} onClick={() => handleSelect(src)} className="border border-black hover:bg-gray-100 transition p-1">

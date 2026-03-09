@@ -89,7 +89,7 @@ export default function GraphicPanel({
 
     return (
         <>
-            <div className="mt-6 flex justify-between gap-[50px]">
+            <div className="mt-6 flex md:flex-row flex-col justify-between gap-[50px]">
                 <div className="w-full h-[100px] py-[20px] border-2 border-dashed border-green-500 text-center rounded-xl cursor-pointer justify-center items-center" onClick={() => fileInputRef.current?.click()}>
                     <input ref={fileInputRef} type="file" accept="image/*" hidden onChange={handleFileChange} />
                     <button className="text-green-600 text-lg font-medium cursor-pointer">Select file</button>
@@ -97,7 +97,7 @@ export default function GraphicPanel({
                 </div>
 
                 {stampImage && (
-                    <div className="border border-blue-900 p-4 rounded-lg w-[400px]">
+                    <div className="border border-blue-900 p-4 rounded-lg w-[400px] mx-auto">
                         <div className="mb-4 flex items-center justify-center h-[120px]">
                             <img src={stampImage.src} className="max-h-[100px] object-contain" />
                         </div>

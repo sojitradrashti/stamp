@@ -20,7 +20,7 @@ export default function FramePanel({
             <div className="mt-6 flex gap-8">
 
                 {/* ================= OUTER FRAME ================= */}
-                <div className="flex flex-col gap-4"> 
+                <div className="flex flex-col  gap-4">
 
                     <h3 className="font-semibold">Round frame on the outside</h3>
 
@@ -364,20 +364,20 @@ export default function FramePanel({
 
 
                 </div>
-
-
-                {/* Info Box */}
-                <div className="bg-blue-50 border border-blue-200 rounded-[10px] p-4 w-[300px] h-[120px] text-sm text-blue-800 flex gap-3 mt-3">
-                    <div className="w-[20px] h-[20px] p-3 rounded-full bg-blue-700 text-white flex items-center justify-center font-bold">
-                        i
-                    </div>
-                    <p>
-                        Once you activate the frame, you can customize it as you wish.
-                        You can determine the thickness, line shape, and style of the frame.
-                    </p>
-                </div>
-
             </div>
+
+            {/* Info Box */}
+            <div className="bg-blue-50 border border-blue-200 rounded-[10px] p-4 w-[300px] h-[120px] text-sm text-blue-800 flex gap-3 mt-6">
+                <div className="w-[20px] h-[20px] p-3 rounded-full bg-blue-700 text-white flex items-center justify-center font-bold">
+                    i
+                </div>
+                <p>
+                    Once you activate the frame, you can customize it as you wish.
+                    You can determine the thickness, line shape, and style of the frame.
+                </p>
+            </div>
+
+
         </>
     );
 
