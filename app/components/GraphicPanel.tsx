@@ -90,7 +90,8 @@ export default function GraphicPanel({
     return (
         <>
             <div className="mt-6 flex md:flex-row flex-col justify-between gap-[50px]">
-                <div className="w-full h-[100px] py-[20px] border-2 border-dashed border-green-500 text-center rounded-xl cursor-pointer justify-center items-center" onClick={() => fileInputRef.current?.click()}>
+                <div className="w-full h-[100px] py-[20px] border-2 border-dashed border-green-500 text-center rounded-xl
+                 cursor-pointer justify-center items-center" onClick={() => fileInputRef.current?.click()}>
                     <input ref={fileInputRef} type="file" accept="image/*" hidden onChange={handleFileChange} />
                     <button className="text-green-600 text-lg font-medium cursor-pointer">Select file</button>
                     <p className="text-sm text-gray-500 mt-2">Or drag a file over this area</p>

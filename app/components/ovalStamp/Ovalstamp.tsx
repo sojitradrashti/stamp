@@ -256,6 +256,24 @@ export default function Ovalstamp() {
 
             ctx.drawImage(img, 0, 0, printWidthPx, printHeightPx);
 
+            /* ===== WATERMARK INSIDE CANVAS ===== */
+
+            ctx.save();
+
+            ctx.globalAlpha = 0.25; // transparency
+            ctx.fillStyle = "#999";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            ctx.font = `${printWidthPx / 5}px Arial`;
+
+            ctx.translate(printWidthPx / 2, printHeightPx / 2);
+            ctx.rotate(-Math.PI / 0);
+
+            ctx.fillText("PREVIEW", 0, 0);
+
+            ctx.restore();
+
             const imgData = canvas.toDataURL("image/png", 1.0);
 
             /* ================= PDF ================= */
@@ -288,7 +306,7 @@ export default function Ovalstamp() {
 
             pdf.setFontSize(11);
 
-            pdf.text(articleName ?? `Stamp ${articleId}`, 20, 65);
+            pdf.text(articleName || "", 20, 65);
 
             pdf.text(
                 `max. Abdruckgröße: ${width ?? "-"} x ${height ?? "-"} mm`,
@@ -296,11 +314,7 @@ export default function Ovalstamp() {
                 72
             );
 
-            pdf.text(
-                `Art.Nr.: ${orderNumber ?? articleId}`,
-                20,
-                79
-            );
+            pdf.text(`Art.Nr.: ${orderNumber || ""}`, 20, 79);
 
             /* ===== STAMP PREVIEW ===== */
 
@@ -333,7 +347,7 @@ export default function Ovalstamp() {
             // }
 
             /* ===== STAMP IMAGE ===== */
-
+            
             pdf.addImage(
                 imgData,
                 "PNG",
@@ -344,7 +358,9 @@ export default function Ovalstamp() {
             );
 
             /* ===== FOOTER ===== */
-
+            pdf.setTextColor(0, 0, 0);
+            pdf.setFontSize(10);
+            pdf.setFontSize(10);
             pdf.setFontSize(10);
 
             pdf.text(
@@ -359,11 +375,11 @@ export default function Ovalstamp() {
                 188
             );
 
-            pdf.text(
-                `Benutzername: ${customerId ?? "guest"}`,
-                20,
-                198
-            );
+            // pdf.text(
+            //     `Benutzername: ${customerId ?? "guest"}`,
+            //     20,
+            //     198
+            // );
 
             pdf.text(
                 "Organisation: Stempelfactory",
@@ -515,6 +531,7 @@ export default function Ovalstamp() {
             const result = await response.json();
 
             console.log("Saved successfully:", result);
+            window.location.href = "https://stage5610.stempelfactory.de/checkout/cart";
 
             // Optional: redirect or return
             // router.push("/cart");
@@ -1433,8 +1450,8 @@ export default function Ovalstamp() {
                                         CANVAS_W={CANVAS_W}
                                         STAMP_W={STAMP_W}
                                         STAMP_H={STAMP_H}
-                                        stampImage={graphicImage || clipartImage} 
-                                        hasDate={hasDate}/>
+                                        stampImage={graphicImage || clipartImage}
+                                        hasDate={hasDate} />
                                 )}
 
                                 {activeTab === "frame" && <FramePanel frame={frame} setFrame={setFrame} />}

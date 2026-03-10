@@ -526,33 +526,71 @@ export default function SquareStamp() {
     };
 
     const handlePrintPDF = () => {
+
+        if (!svgRef.current) return;
+
         const svg = svgRef.current;
-        if (!svg) return;
 
         const serializer = new XMLSerializer();
         const svgString = serializer.serializeToString(svg);
-        const stampWidth = width ?? 70;
-        const stampHeight = height ?? 30;
-        const canvas = document.createElement("canvas");
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return;
 
-        const img = new window.Image();
-        const blob = new Blob([svgString], { type: "image/svg+xml" });
+        const blob = new Blob([svgString], {
+            type: "image/svg+xml;charset=utf-8",
+        });
+
         const url = URL.createObjectURL(blob);
+        const img = new window.Image();
 
         img.onload = () => {
-            canvas.width = 800;
-            canvas.height = 400;
 
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            /* ================= HIGH RESOLUTION RENDER ================= */
 
+            const DPI = 300;
+            const MM_TO_INCH = 1 / 25.4;
 
-            const imgData = canvas.toDataURL("image/png");
+            const stampWmm = width ?? 70;
+            const stampHmm = height ?? 30;
+
+            const printWidthPx = stampWmm * MM_TO_INCH * DPI;
+            const printHeightPx = stampHmm * MM_TO_INCH * DPI;
+
+            const canvas = document.createElement("canvas");
+            canvas.width = printWidthPx;
+            canvas.height = printHeightPx;
+
+            const ctx = canvas.getContext("2d");
+            if (!ctx) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.drawImage(img, 0, 0, printWidthPx, printHeightPx);
+
+            /* ===== WATERMARK INSIDE CANVAS ===== */
+
+            ctx.save();
+
+            ctx.globalAlpha = 0.25; // transparency
+            ctx.fillStyle = "#999";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            ctx.font = `${printWidthPx / 7}px Arial`;
+
+            ctx.translate(printWidthPx / 2, printHeightPx / 2);
+            ctx.rotate(-Math.PI / 0);
+
+            ctx.fillText("PREVIEW", 0, 0);
+
+            ctx.restore();
+
+            const imgData = canvas.toDataURL("image/png", 1.0);
+
+            /* ================= PDF ================= */
 
             const pdf = new jsPDF("p", "mm", "a4");
 
-            // ================= HEADER =================
+            /* ===== HEADER ===== */
+
             pdf.setFontSize(28);
             pdf.setTextColor(132, 180, 0);
             pdf.text("Stempel", 20, 20);
@@ -567,58 +605,79 @@ export default function SquareStamp() {
             pdf.setTextColor(132, 180, 0);
             pdf.text("stempelfactory.de", 170, 20);
 
-            // ================= TITLE ================= 
+            /* ===== TITLE ===== */
+
             pdf.setFontSize(16);
             pdf.setTextColor(0, 0, 0);
             pdf.text("Korrekturabzug", 20, 45);
 
-            // ================= PRODUCT INFO =================
+            /* ===== PRODUCT INFO ===== */
+
             pdf.setFontSize(11);
 
-            pdf.text(
-                `${articleName}`,
-                20,
-                65
-            );
+            pdf.text(articleName || "", 20, 65);
 
             pdf.text(
-                `max. Abdruckgröße: ${width} x ${height} mm, ${maxLines} Zeilen`,
+                `max. Abdruckgröße: ${width ?? "-"} x ${height ?? "-"} mm, ${maxLines ?? ""} Zeilen`,
                 20,
                 72
             );
 
-            pdf.text(
-                `Art.Nr.: ${orderNumber}`,
-                20,
-                79
-            );
+            pdf.text(`Art.Nr.: ${orderNumber || ""}`, 20, 79);
 
-            // ================= PRODUCT IMAGE =================
-            // pdf.addImage("/trodat.png", "PNG", 150, 60, 30, 40);
+            /* ===== STAMP PREVIEW ===== */
 
-            // ================= STAMP PREVIEW =================
+            const pageWidth = pdf.internal.pageSize.getWidth();
+
+            const stampX = (pageWidth - stampWmm) / 2;
+            const stampY = 110;
+
+            /* ===== WATERMARK ===== */
+
+            // pdf.setFontSize(60);
+            // pdf.setTextColor(200, 200, 200);
+
+            // pdf.text(
+            //     "PREVIEW",
+            //     pageWidth / 2,
+            //     pdf.internal.pageSize.getHeight() / 2,
+            //     {
+            //         align: "center",
+            //         angle: 45
+            //     }
+            // );
+
             pdf.addImage(
                 imgData,
                 "PNG",
-                70,
-                110,
-                stampWidth,
-                stampHeight
+                stampX,
+                stampY,
+                stampWmm,
+                stampHmm
             );
 
-            // ================= FOOTER =================
+            /* ===== FOOTER ===== */
+
+            pdf.setTextColor(0, 0, 0);
             pdf.setFontSize(10);
 
             pdf.text(
                 "Dieses Layout ist korrekt (Datum, Unterschrift): ______________________________",
                 20,
-                170
+                180
             );
 
-            pdf.text("Erstellt am 03.03.2026 14:00", 20, 178);
+            pdf.text(
+                `Erstellt am ${new Date().toLocaleString()}`,
+                20,
+                188
+            );
 
-            pdf.text("Benutzername: stempelfactory01_017mhihp", 20, 195);
-            pdf.text("Organisation: Stempelfactory", 20, 202);
+            pdf.text(
+                "Organisation: Stempelfactory",
+                20,
+                205
+            );
 
             pdf.save("stamp-proof.pdf");
 
@@ -776,6 +835,7 @@ export default function SquareStamp() {
             }
 
             console.log("Saved successfully:", data);
+            window.location.href = "https://stage5610.stempelfactory.de/checkout/cart";
 
             // Optional redirect
             // window.location.href = `${process.env.NEXT_PUBLIC_SHOP_URL}/detail/${articleId}`;
@@ -977,7 +1037,7 @@ export default function SquareStamp() {
         }
     }
 
-
+    const BORDER = 0.4;
 
     return (
         <>
@@ -1112,16 +1172,17 @@ export default function SquareStamp() {
 
                                             {/* BACKGROUND + BORDER */}
 
+
+
                                             <rect
-                                                x="0"
-                                                y="0"
-                                                width={STAMP_W}
-                                                height={STAMP_H}
+                                                x={BORDER / 2}
+                                                y={BORDER / 2}
+                                                width={STAMP_W - BORDER}
+                                                height={STAMP_H - BORDER}
                                                 fill="white"
                                                 stroke="black"
-                                                strokeWidth="0.1"
+                                                strokeWidth={BORDER}
                                                 shapeRendering="crispEdges"
-
                                             />
 
                                             <g clipPath="url(#contentClip)">

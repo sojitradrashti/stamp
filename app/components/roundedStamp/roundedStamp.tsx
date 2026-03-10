@@ -164,6 +164,8 @@ export default function RoundStampe() {
     useEffect(() => { /* placeholder for mount logic */ }, []);
 
     const handlePrintPDF = () => {
+        console.log("orderNumber:", orderNumber);
+        console.log("articleName:", articleName);
         if (!svgRef.current) return;
 
         const svg = svgRef.current;
@@ -216,6 +218,24 @@ export default function RoundStampe() {
 
             ctx.drawImage(img, 0, 0, printWidthPx, printHeightPx);
 
+            /* ===== WATERMARK INSIDE CANVAS ===== */
+
+            ctx.save();
+
+            ctx.globalAlpha = 0.25; // transparency
+            ctx.fillStyle = "#999";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            ctx.font = `${printWidthPx / 5}px Arial`;
+
+            ctx.translate(printWidthPx / 2, printHeightPx / 2);
+            ctx.rotate(-Math.PI / 0);
+
+            ctx.fillText("PREVIEW", 0, 0);
+
+            ctx.restore();
+
             const imgData = canvas.toDataURL("image/png", 1.0);
 
             /* ================= PDF ================= */
@@ -248,9 +268,9 @@ export default function RoundStampe() {
 
             pdf.setFontSize(11);
 
-            pdf.text(articleName ?? `Stamp ${articleId}`, 20, 65);
+            pdf.text(articleName || "", 20, 65);
             pdf.text(`max. Abdruckgröße: ${width ?? "-"} x ${height ?? "-"} mm`, 20, 72);
-            pdf.text(`Art.Nr.: ${orderNumber ?? articleId}`, 20, 79);
+            pdf.text(`Art.Nr.: ${orderNumber || ""}`, 20, 79);
 
             /* ===== PRODUCT IMAGE ===== */
 
@@ -264,15 +284,8 @@ export default function RoundStampe() {
             const stampX = (pageWidth - stampWmm) / 2;
             const stampY = 110;
 
-            // grey background
-            // pdf.setFillColor(170, 170, 170);
 
-            // pdf.circle(
-            //     stampX + stampWmm / 2,
-            //     stampY + stampHmm / 2,
-            //     stampWmm / 2 + 3,
-            //     "F"
-            // );
+            /* ===== STAMP IMAGE ===== */
 
             pdf.addImage(
                 imgData,
@@ -283,8 +296,27 @@ export default function RoundStampe() {
                 stampHmm
             );
 
-            /* ===== FOOTER ===== */
+            /* ===== WATERMARK (TOP LAYER) ===== */
 
+            // const watermarkX = stampX + stampWmm / 2;
+            // const watermarkY = stampY + stampHmm / 2;
+
+            // pdf.setFontSize(60);
+            // pdf.setTextColor(200, 200, 200);
+
+            // pdf.text(
+            //     "PREVIEW",
+            //     watermarkX,
+            //     watermarkY,
+            //     {
+            //         align: "center",
+            //         angle: 0
+            //     }
+            // );
+
+            /* ===== FOOTER ===== */
+            pdf.setTextColor(0, 0, 0);
+            pdf.setFontSize(10);
             pdf.setFontSize(10);
 
             pdf.text(
@@ -299,11 +331,11 @@ export default function RoundStampe() {
                 188
             );
 
-            pdf.text(
-                `Benutzername: ${customerId ?? "guest"}`,
-                20,
-                198
-            );
+            // pdf.text(
+            //     `Benutzername: ${customerId ?? "guest"}`,
+            //     20,
+            //     198
+            // );
 
             pdf.text(
                 "Organisation: Stempelfactory",
@@ -456,6 +488,7 @@ export default function RoundStampe() {
             const result = await response.json();
 
             console.log("Saved successfully:", result);
+            window.location.href = "https://stage5610.stempelfactory.de/checkout/cart";
 
             // Optional: redirect or return
             // router.push("/cart");

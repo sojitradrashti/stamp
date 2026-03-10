@@ -12,7 +12,7 @@ export function useStampIntegration() {
 
 
   const designUUID = searchParams.get("designUUID");
-  const articleId = searchParams.get("articleId") 
+  const articleId = searchParams.get("articleId")
   // ?? "1610"
   const customerId = searchParams.get("customerId");
 
@@ -59,6 +59,7 @@ export function useStampIntegration() {
 
           if (dimData.success && dimData.stampConfig) {
             const config = dimData.stampConfig;
+            const article = dimData.article;
 
             setWidth(Number(config.widthMM));
             setHeight(Number(config.heightMM));
@@ -68,8 +69,8 @@ export function useStampIntegration() {
             setDatePosition(config.datePosition);
             setStampDateWidth(config.stampDateWidthMM);
             setStampDateHeight(config.stampDateHeightMM);
-            setArticleName(config.articleName);
-            setOrderNumber(config.orderNumber);
+            setArticleName(article?.name || null);
+            setOrderNumber(article?.orderNumber ?? null);
           }
         }
         console.log("articleId:", articleId);
