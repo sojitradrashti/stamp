@@ -26,7 +26,9 @@ export function useStampIntegration() {
   const [loading, setLoading] = useState(true);
   const [shape, setShape] = useState<string | null>(null);
   const [hasDate, setHasDate] = useState(false);
-  const [datePosition, setDatePosition] = useState<"left" | "center" | "right">("center");
+  const [datePosition, setDatePosition] = useState<
+    "left" | "center" | "right" | "top" | "bottom"
+  >("center");
   const [maxLines, setMaxLines] = useState<number>(0);
   const [stampDateWidth, setStampDateWidth] = useState<number | null>(null);
   const [stampDateHeight, setStampDateHeight] = useState<number | null>(null);

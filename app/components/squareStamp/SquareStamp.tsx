@@ -225,7 +225,7 @@ type Line = {
     underline: boolean;
     inverted: boolean;
     invertPadding: number;
-    align: "left" | "center" | "right";
+    align: "left" | "center" | "right" | "top" | "bottom";
     verticalAlign: "top" | "center" | "bottom";
     letterSpacing: number; // WIDTH control
     x: number; // horizontal position
@@ -370,17 +370,19 @@ export default function SquareStamp() {
     const getBaseY = (
         line: Line,
         fontSize: number,
-        totalTextHeight: number
+        totalTextHeight: number,
+        textAreaStartY: number,
+        textAreaHeight: number
     ) => {
         switch (line.verticalAlign) {
             case "top":
-                return 0;
+                return textAreaStartY;
 
             case "center":
-                return (STAMP_H - totalTextHeight) / 2;
+                return textAreaStartY + (textAreaHeight - totalTextHeight) / 2;
 
             case "bottom":
-                return STAMP_H - totalTextHeight;
+                return textAreaStartY + textAreaHeight - totalTextHeight;
 
             default:
                 return 0;
@@ -422,20 +424,32 @@ export default function SquareStamp() {
         hasDate && DATE_W && DATE_H
             ? (() => {
                 let x = 0;
+                let y = 0;
 
                 if (datePosition === "left") {
                     x = 0;
+                    y = STAMP_H / 2 - DATE_H / 2;
                 }
 
                 if (datePosition === "right") {
                     x = STAMP_W - DATE_W;
+                    y = STAMP_H / 2 - DATE_H / 2;
                 }
 
                 if (datePosition === "center") {
                     x = STAMP_W / 2 - DATE_W / 2;
+                    y = STAMP_H / 2 - DATE_H / 2;
                 }
 
-                const y = STAMP_H / 2 - DATE_H / 2;
+                if (datePosition === "bottom") {
+                    x = STAMP_W / 2 - DATE_W / 2;
+                    y = STAMP_H - DATE_H - 2;
+                }
+
+                if (datePosition === "top") {
+                    x = STAMP_W / 2 - DATE_W / 2;
+                    y = 2;
+                }
 
                 return {
                     x,
@@ -462,7 +476,7 @@ export default function SquareStamp() {
         }
     };
     const inkLabel = getColorLabel(inkColor);
-    const housingLabel = getColorLabel(housingColor); 
+    const housingLabel = getColorLabel(housingColor);
 
     const startDragText = (e: React.MouseEvent, index: number) => {
         e.preventDefault();
@@ -857,7 +871,7 @@ export default function SquareStamp() {
             }
 
             console.log("Saved successfully:", data);
-            window.location.href = "https://stage5610.stempelfactory.de/checkout/cart";
+            // window.location.href = "https://stage5610.stempelfactory.de/checkout/cart";
 
             // Optional redirect
             // window.location.href = `${process.env.NEXT_PUBLIC_SHOP_URL}/detail/${articleId}`;
@@ -1040,7 +1054,10 @@ export default function SquareStamp() {
 
     // ===== FRAME SAFE WIDTH CALCULATION =====
     let frameStartX = 0;
+    let frameStartY = 0;
     let frameWidth = STAMP_W;
+    let frameHeight = STAMP_H
+    const GAP = 1.2;
 
     if (hasDate && dateArea) {
         if (datePosition === "left") {
@@ -1053,9 +1070,14 @@ export default function SquareStamp() {
             frameWidth = STAMP_W - dateArea.width;
         }
 
-        if (datePosition === "center") {
-            frameStartX = 0;
-            frameWidth = STAMP_W;
+        if (datePosition === "top") {
+            frameStartY = dateArea.height + GAP;
+            frameHeight = STAMP_H - dateArea.height - GAP;
+        }
+
+        if (datePosition === "bottom") {
+            frameStartY = 0;
+            frameHeight = STAMP_H - dateArea.height - GAP;
         }
     }
 
@@ -1237,11 +1259,11 @@ export default function SquareStamp() {
 
                                             <g clipPath="url(#contentClip)">
                                                 {frame.enabled && (
-                                                    <g transform={`translate(${frameStartX}, 0)`}>
+                                                    <g transform={`translate(${frameStartX}, ${frameStartY})`}>
                                                         <StampFrame
                                                             frame={frame}
                                                             STAMP_W={frameWidth}
-                                                            STAMP_H={STAMP_H}
+                                                            STAMP_H={frameHeight}
                                                             color={frame.frameColor || STAMP_COLOR}
                                                         />
                                                     </g>)}
@@ -1444,8 +1466,10 @@ export default function SquareStamp() {
                                                         }
                                                         let textAreaStartX = 0;
                                                         let textAreaWidth = STAMP_W;
-
+                                                        let textAreaStartY = 0;
+                                                        let textAreaHeight = STAMP_H;
                                                         if (hasDate && dateArea) {
+
                                                             if (datePosition === "left") {
                                                                 textAreaStartX = dateArea.width;
                                                                 textAreaWidth = STAMP_W - dateArea.width;
@@ -1456,12 +1480,21 @@ export default function SquareStamp() {
                                                                 textAreaWidth = STAMP_W - dateArea.width;
                                                             }
 
+                                                            if (datePosition === "top") {
+                                                                textAreaStartY = dateArea.height;
+                                                                textAreaHeight = STAMP_H - dateArea.height;
+                                                            }
+
+                                                            if (datePosition === "bottom") {
+                                                                textAreaStartY = 0;
+                                                                textAreaHeight = STAMP_H - dateArea.height;
+                                                            }
+
                                                             if (datePosition === "center") {
                                                                 textAreaStartX = 0;
                                                                 textAreaWidth = STAMP_W;
                                                             }
                                                         }
-
 
                                                         const fontSizes = visibleLines.map(l =>
                                                             l.line.size === "Auto"
@@ -1488,7 +1521,11 @@ export default function SquareStamp() {
                                                                 .slice(0, i)
                                                                 .reduce((sum, h) => sum + h + LINE_GAP_PX, 0);
 
-                                                            const baseY = getBaseY(line, fontSizePx, totalTextHeight);
+                                                            const baseY = getBaseY(line,
+                                                                fontSizePx,
+                                                                totalTextHeight,
+                                                                textAreaStartY,
+                                                                textAreaHeight);
 
 
                                                             const baseWidth = measureTextWidth(
@@ -1567,41 +1604,45 @@ export default function SquareStamp() {
 
                                                             const metrics = textMetrics[i];
 
-                                                            let yText;
 
-                                                            switch (line.verticalAlign) {
-                                                                case "top":
-                                                                    yText =
-                                                                        metrics.ascent +
-                                                                        prevLinesHeight +
-                                                                        line.y;
-                                                                    break;
 
-                                                                case "center":
-                                                                    yText =
-                                                                        (STAMP_H - totalTextHeight) / 2 +
-                                                                        prevLinesHeight +
-                                                                        metrics.ascent +
-                                                                        line.y;
-                                                                    break;
+                                                            // switch (line.verticalAlign) {
+                                                            //     case "top":
+                                                            //         yText =
+                                                            //             metrics.ascent +
+                                                            //             prevLinesHeight +
+                                                            //             line.y;
+                                                            //         break;
 
-                                                                case "bottom":
-                                                                    yText =
-                                                                        STAMP_H -
-                                                                        totalTextHeight +
-                                                                        prevLinesHeight +
-                                                                        metrics.ascent +
-                                                                        line.y;
-                                                                    break;
+                                                            //     case "center":
+                                                            //         yText =
+                                                            //             (STAMP_H - totalTextHeight) / 2 +
+                                                            //             prevLinesHeight +
+                                                            //             metrics.ascent +
+                                                            //             line.y;
+                                                            //         break;
 
-                                                                default:
-                                                                    yText =
-                                                                        (STAMP_H - totalTextHeight) / 2 +
-                                                                        prevLinesHeight +
-                                                                        metrics.ascent +
-                                                                        line.y;
-                                                            }
+                                                            //     case "bottom":
+                                                            //         yText =
+                                                            //             STAMP_H -
+                                                            //             totalTextHeight +
+                                                            //             prevLinesHeight +
+                                                            //             metrics.ascent +
+                                                            //             line.y;
+                                                            //         break;
 
+                                                            //     default:
+                                                            //         yText =
+                                                            //             (STAMP_H - totalTextHeight) / 2 +
+                                                            //             prevLinesHeight +
+                                                            //             metrics.ascent +
+                                                            //             line.y;
+                                                            // }
+                                                            const yText =
+                                                                baseY +
+                                                                prevLinesHeight +
+                                                                metrics.ascent +
+                                                                line.y;
 
 
                                                             const yRect = yText - metrics.ascent - padding;
