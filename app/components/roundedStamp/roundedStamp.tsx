@@ -265,11 +265,24 @@ export default function RoundStampe() {
             /* ===== HEADER ===== */
 
             pdf.setFontSize(28);
-            pdf.setTextColor(132, 180, 0);
-            pdf.text("Stempel", 20, 20);
 
+            // First text
+            pdf.setTextColor(132, 180, 0);
+            const text1 = "Stempel";
+            const x1 = 20;
+            const y = 20;
+
+            pdf.text(text1, x1, y);
+
+            // Calculate width
+            const textWidth = pdf.getTextWidth(text1);
+
+            // Space between texts
+            const gap = 3;
+
+            // Second text
             pdf.setTextColor(40, 60, 90);
-            pdf.text("direkt vom Hersteller", 55, 20);
+            pdf.text("direkt vom Hersteller", x1 + textWidth + gap, y);
 
             pdf.setFontSize(10);
             pdf.setTextColor(60, 60, 60);
@@ -957,14 +970,15 @@ export default function RoundStampe() {
             <div className="mx-auto  lg:max-w-5xl xl:max-w-6xl md:max-w-3xl sm:px-3 px-3 md:px-4 lg:px-8 xl:px-8 py-[40px] ">
                 <div className="flex justify-between items-center gap-0 mb-6">
                     <h1 className="lg:text-[40px] md:text-[30px] text-[18px]
-                    font-medium text-blue-900 md:mb-4  leading-[100%] w-[50%]">Wooden Stamps - Create Your Own Stamp
+                    font-medium text-blue-900 md:mb-4  leading-[100%] w-[50%]">Holzstempel – Gestalten Sie Ihren eigenen Stempel
                     </h1>
                     <div className=" mt-3 md:mt-0  flex-col  gap-2 flex xl:flex-row h-fit">
                         <button
                             onClick={handlePrintPDF}
                             className="bg-blue-900 text-white px-4 lg:py-2 md:py-2 py-1
                                  lg:text-[16px] md:text-[14px] text-[12px] rounded-lg md:ml-0 w-fit">
-                            Print Stamp (PDF)
+
+                            Stempel drucken (PDF)
                         </button>
                         <button
                             disabled={saving}
@@ -978,7 +992,7 @@ export default function RoundStampe() {
 
                                 </>
                             ) : (
-                                "Save & Finish"
+                                "Speichern und beenden"
                             )}
                         </button>
                     </div>
@@ -1503,7 +1517,7 @@ export default function RoundStampe() {
                                 </div>
                                 {hasBoundaryError && (
                                     <div className="text-red-600 mt-3 font-semibold text-center">
-                                        Please keep at least 1mm distance from edge.
+                                        Bitte halten Sie mindestens 1 mm Abstand zum Rand ein.
                                     </div>
                                 )}
                             </div>
@@ -1567,9 +1581,9 @@ export default function RoundStampe() {
                                 <button onClick={() => setActiveTab("text")}
                                     className={`${tabClass("text")} lg:w-[100px] md:w-[80px] w-[60px] `}>Text</button>
                                 <button onClick={() => setActiveTab("frame")}
-                                    className={`${tabClass("frame")} lg:w-[150px] md:w-[120px] w-[60px]`}>Frame</button>
+                                    className={`${tabClass("frame")} lg:w-[150px] md:w-[120px] w-[60px]`}>Rahmen</button>
                                 <button onClick={() => setActiveTab("graphic")}
-                                    className={`${tabClass("graphic")} lg:w-[150px] md:w-[120px] w-[100px]`}>Graphic / Logo</button>
+                                    className={`${tabClass("graphic")} lg:w-[150px] md:w-[120px] w-[100px]`}> Grafik / Logo</button>
                                 <button onClick={() => setActiveTab("clipart")}
                                     className={`${tabClass("clipart")} lg:w-[150px] md:w-[120px] w-[60px]`}>Clipart</button>
                             </div>

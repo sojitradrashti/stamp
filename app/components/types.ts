@@ -209,7 +209,7 @@ export const FONT_SIZES = [
 ];
 
 export const CLIPART_DATA = {
-    Flowers: [
+    Blumen: [
         "/assets/clipart/flowers-1.svg",
         "/assets/clipart/flowers-2.svg",
         "/assets/clipart/flowers-3.svg",
@@ -217,7 +217,7 @@ export const CLIPART_DATA = {
         "/assets/clipart/flowers-5.svg",
         "/assets/clipart/flowers-6.svg",
     ],
-    Comic: [
+    Komisch: [
         "/assets/clipart/comic-1.svg",
         "/assets/clipart/comic-2.svg",
         "/assets/clipart/comic-3.svg",
@@ -229,7 +229,7 @@ export const CLIPART_DATA = {
         "/assets/clipart/comic-9.svg",
         "/assets/clipart/comic-10.svg",
     ],
-    Unicorn: [
+    Einhorn: [
         "/assets/clipart/unicorn-1.svg",
         "/assets/clipart/unicorn-2.svg",
         "/assets/clipart/unicorn-3.svg",
@@ -239,7 +239,7 @@ export const CLIPART_DATA = {
         "/assets/clipart/halloween-2.svg",
         "/assets/clipart/halloween-3.svg",
     ],
-    Bookplate: [
+    Exlibris: [
         "/assets/clipart/bookplate-1.svg",
         "/assets/clipart/bookplate-2.svg",
         "/assets/clipart/bookplate-3.svg",

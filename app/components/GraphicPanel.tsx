@@ -110,8 +110,8 @@ export default function GraphicPanel({
                 <div className="w-full h-[100px] py-[20px] border-2 border-dashed border-green-500 text-center rounded-xl
                  cursor-pointer justify-center items-center" onClick={() => fileInputRef.current?.click()}>
                     <input ref={fileInputRef} type="file" accept="image/*" hidden onChange={handleFileChange} />
-                    <button className="text-green-600 text-lg font-medium cursor-pointer">Select file</button>
-                    <p className="text-sm text-gray-500 mt-2">Or drag a file over this area</p>
+                    <button className="text-green-600 text-lg font-medium cursor-pointer">Datei auswählen</button>
+                    <p className="text-sm text-gray-500 mt-2">Oder ziehen Sie eine Datei in diesen Bereich.</p>
                 </div>
 
                 {stampImage && (
@@ -184,7 +184,7 @@ export default function GraphicPanel({
                             </button>
                         </div>
 
-                        <button onClick={() => setStampImage(null)} className="bg-blue-900 text-white w-full py-2 rounded">Remove image</button>
+                        <button onClick={() => setStampImage(null)} className="bg-blue-900 text-white w-full py-2 rounded">Bild entfernen</button>
                     </div>
                 )}
             </div>
@@ -192,7 +192,7 @@ export default function GraphicPanel({
             {open && (
                 <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
                     <div className="bg-white p-6 rounded-xl w-[600px]">
-                        <h2 className="text-lg font-semibold mb-4">Select Stamp Version</h2>
+                        <h2 className="text-lg font-semibold mb-4">Wählen Sie Stempelversion</h2>
                         <div className="grid grid-cols-5 gap-4">
                             {previews.map((src, index) => (
                                 <button key={index} onClick={() => {
@@ -211,7 +211,7 @@ export default function GraphicPanel({
                                 </button>
                             ))}
                         </div>
-                        <button onClick={() => setOpen(false)} className="mt-6 bg-gray-200 px-4 py-2 rounded">Cancel</button>
+                        <button onClick={() => setOpen(false)} className="mt-6 bg-gray-200 px-4 py-2 rounded">Abbrechen</button>
                     </div>
                 </div>
             )}

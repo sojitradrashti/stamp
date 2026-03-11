@@ -22,24 +22,24 @@ export default function FramePanel({
                 {/* ================= OUTER FRAME ================= */}
                 <div className="flex flex-col  gap-4">
 
-                    <h3 className="font-semibold">Round frame on the outside</h3>
+                    <h3 className="font-semibold">Runder Rahmen außen</h3>
 
-                    <Row label="Activated:">
+                    <Row label="Aktiviert:">
                         <ToggleBtn
                             active={frame.outerEnabled}
                             onClick={() => setFrame(f => ({ ...f, outerEnabled: true }))}
                         >
-                            Yes
+                            ja
                         </ToggleBtn>
                         <ToggleBtn
                             active={!frame.outerEnabled}
                             onClick={() => setFrame(f => ({ ...f, outerEnabled: false }))}
                         >
-                            No
+                           Nein
                         </ToggleBtn>
                     </Row>
 
-                    <Row label="Strength:">
+                    <Row label="Stärke:">
                         <>
                             <IconSquare
                                 disabled={!frame.outerEnabled}
@@ -75,7 +75,7 @@ export default function FramePanel({
 
 
 
-                    <Row label="Type:">
+                    <Row label="Typ:">
                         {(["single", "double", "outline-thick", "inline-thick"] as const).map(t => {
                             const active = frame.outerType === t;
                             const isEnabled = frame.outerEnabled;
@@ -124,7 +124,7 @@ export default function FramePanel({
 
 
 
-                    <Row label="Style:">
+                    <Row label="Stil:">
                         {/* ROUND */}
                         <IconSquare
                             active={frame.outerStyle === "round"}
@@ -194,26 +194,26 @@ export default function FramePanel({
                 {/* ================= INNER FRAME ================= */}
                 <div className="flex flex-col gap-4">
 
-                    <h3 className="font-semibold">Round frame inside</h3>
+                    <h3 className="font-semibold">Runder Rahmen innen</h3>
 
-                    <Row label="Activated:">
+                    <Row label="Aktiviert:">
                         <ToggleBtn
                             active={frame.innerEnabled}
                             onClick={() => setFrame(f => ({ ...f, innerEnabled: true }))}
                         >
-                            Yes
+                            ja
                         </ToggleBtn>
                         <ToggleBtn
                             active={!frame.innerEnabled}
                             onClick={() => setFrame(f => ({ ...f, innerEnabled: false }))}
                         >
-                            No
+                            Nein
                         </ToggleBtn>
                     </Row>
 
 
 
-                    <Row label="Strength:">
+                    <Row label="Stärke:">
                         <>
                             <IconSquare
                                 disabled={!frame.innerEnabled}
@@ -248,7 +248,7 @@ export default function FramePanel({
                     </Row>
 
 
-                    <Row label="Type:">
+                    <Row label="Typ:">
                         {(["single", "double", "outline-thick", "inline-thick"] as const).map(t => {
                             const active = frame.innerType === t;
                             const isEnabled = frame.innerEnabled;
@@ -296,7 +296,7 @@ export default function FramePanel({
                     </Row>
 
 
-                    <Row label="Style:">
+                    <Row label="Stil:">
                         {/* ROUND */}
                         <IconSquare
                             active={frame.innerStyle === "round"}
@@ -367,13 +367,13 @@ export default function FramePanel({
             </div>
 
             {/* Info Box */}
-            <div className="bg-blue-50 border border-blue-200 rounded-[10px] p-4 w-[300px] h-[120px] text-sm text-blue-800 flex gap-3 mt-6">
+            <div className="bg-blue-50 border border-blue-200 rounded-[10px] p-4 w-[300px] h-fit text-sm text-blue-800 flex gap-3 mt-6">
                 <div className="w-[20px] h-[20px] p-3 rounded-full bg-blue-700 text-white flex items-center justify-center font-bold">
                     i
                 </div>
                 <p>
-                    Once you activate the frame, you can customize it as you wish.
-                    You can determine the thickness, line shape, and style of the frame.
+                    Sobald Sie den Rahmen aktiviert haben, können Sie ihn nach Ihren Wünschen anpassen.
+                    Sie können die Dicke, die Linienform und den Stil des Rahmens bestimmen.
                 </p>
             </div>
 

@@ -85,7 +85,7 @@ export default function ImageControlPanel({
 
             <SizeSlider stampImage={stampImage} setStampImage={setStampImage} />
 
-            <button onClick={() => setStampImage(null)} className="bg-blue-900 text-white w-full py-2 rounded">Remove image</button>
+            <button onClick={() => setStampImage(null)} className="bg-blue-900 text-white w-full py-2 rounded">Bild entfernen</button>
         </div>
     );
 }

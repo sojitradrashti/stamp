@@ -68,7 +68,7 @@ export default function ClipartPanel({
 
     return (
         <div className="mt-6 w-full">
-            <div className="w-[250px]"><label className="text-sm font-medium mb-2 block">Select Category</label>
+            <div className="w-[250px]"><label className="text-sm font-medium mb-2 block">Kategorie auswählen</label>
                 <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value as ClipartCategory)}
                     className="w-full border border-gray-300 px-2 py-2 rounded outline-none">
                     {categories.map((cat) => (<option key={cat} value={cat}>{cat}</option>))}

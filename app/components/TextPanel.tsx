@@ -41,13 +41,13 @@ export default function TextPanel({
     hasDate?: boolean
 }) {
     const HEADER = [
-        "#",
-        "Content",
-        "Font",
-        "Size",
-        "Options",
-        "Alignment:",
-        "Width",
+         "#",
+        "Inhalt",
+        "Schriftart",
+        "Größe",
+        "Optionen",
+        "Ausrichtung",
+        "Breite",
         "Position",
     ];
 
@@ -62,7 +62,7 @@ export default function TextPanel({
             lg:justify-between border border-gray-200 rounded-[12px] md:p-2 p-4 md:items-center">
                 <div className=" flex md:flex-row flex-col  md:gap-[20px] gap-3 md:items-center">
                     <div className="flex gap-3 items-center">
-                        <h1 className="lg:text-[16px] md:text-[14px] text-[14px] font-medium">Alignment:</h1>
+                        <h1 className="lg:text-[16px] md:text-[14px] text-[14px] font-medium"> Ausrichtung:</h1>
 
                         <div className="flex gap-3 items-center">
                             <button

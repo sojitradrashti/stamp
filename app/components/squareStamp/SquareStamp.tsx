@@ -151,7 +151,7 @@ const FONT_SIZES = [
 ];
 
 const CLIPART_DATA = {
-    Flowers: [
+    Blumen: [
         "/assets/clipart/flowers-1.svg",
         "/assets/clipart/flowers-2.svg",
         "/assets/clipart/flowers-3.svg",
@@ -159,7 +159,7 @@ const CLIPART_DATA = {
         "/assets/clipart/flowers-5.svg",
         "/assets/clipart/flowers-6.svg",
     ],
-    Comic: [
+    Komisch: [
         "/assets/clipart/comic-1.svg",
         "/assets/clipart/comic-2.svg",
         "/assets/clipart/comic-3.svg",
@@ -173,7 +173,7 @@ const CLIPART_DATA = {
 
 
     ],
-    Unicorn: [
+    Einhorn: [
         "/assets/clipart/unicorn-1.svg",
         "/assets/clipart/unicorn-2.svg",
         "/assets/clipart/unicorn-3.svg",
@@ -183,7 +183,7 @@ const CLIPART_DATA = {
         "/assets/clipart/halloween-2.svg",
         "/assets/clipart/halloween-3.svg",
     ],
-    Bookplate: [
+    Exlibris: [
         "/assets/clipart/bookplate-1.svg",
         "/assets/clipart/bookplate-2.svg",
         "/assets/clipart/bookplate-3.svg",
@@ -626,11 +626,24 @@ export default function SquareStamp() {
             /* ===== HEADER ===== */
 
             pdf.setFontSize(28);
-            pdf.setTextColor(132, 180, 0);
-            pdf.text("Stempel", 20, 20);
 
+            // First text
+            pdf.setTextColor(132, 180, 0);
+            const text1 = "Stempel";
+            const x1 = 20;
+            const y = 20;
+
+            pdf.text(text1, x1, y);
+
+            // Calculate width
+            const textWidth = pdf.getTextWidth(text1);
+
+            // Space between texts
+            const gap = 3;
+
+            // Second text
             pdf.setTextColor(40, 60, 90);
-            pdf.text("direkt vom Hersteller", 55, 20);
+            pdf.text("direkt vom Hersteller", x1 + textWidth + gap, y);
 
             pdf.setFontSize(10);
             pdf.setTextColor(60, 60, 60);
@@ -1117,14 +1130,15 @@ export default function SquareStamp() {
                 <div className="mx-auto  lg:max-w-5xl xl:max-w-6xl md:max-w-3xl sm:px-3 px-3 md:px-4 lg:px-8 xl:px-8 py-[40px]">
                     <div className="flex justify-between items-center gap-0 mb-6">
                         <h1 className="lg:text-[40px] md:text-[30px] text-[18px]
-                    font-medium text-blue-900 md:mb-4  leading-[100%] w-[50%]">Wooden Stamps - Create Your Own Stamp
+                    font-medium text-blue-900 md:mb-4  leading-[100%] w-[50%]">Holzstempel – Gestalten Sie Ihren eigenen Stempel
                         </h1>
                         <div className=" mt-3 md:mt-0  flex-col  gap-2 flex xl:flex-row h-fit">
                             <button
                                 onClick={handlePrintPDF}
                                 className="bg-blue-900 text-white px-4 lg:py-2 md:py-2 py-1
                                  lg:text-[16px] md:text-[14px] text-[12px] rounded-lg md:ml-0 w-fit">
-                                Print Stamp (PDF)
+
+                                Stempel drucken (PDF)
                             </button>
                             <button
                                 disabled={saving}
@@ -1138,7 +1152,7 @@ export default function SquareStamp() {
 
                                     </>
                                 ) : (
-                                    "Save & Finish"
+                                    "Speichern und beenden"
                                 )}
                             </button>
                         </div>
@@ -1744,7 +1758,7 @@ export default function SquareStamp() {
 
                     {invalidLines.some(Boolean) && (
                         <div className="text-red-600 mt-3 font-semibold text-center">
-                            Please keep at least 1mm distance from edge.
+                            Bitte halten Sie mindestens 1 mm Abstand zum Rand ein.
                         </div>
                     )}
                     {/* </div> */}
@@ -1814,14 +1828,14 @@ export default function SquareStamp() {
                             onClick={() => setActiveTab("frame")}
                             className={`${tabClass("frame")} lg:w-[150px] md:w-[120px] w-[60px]`}
                         >
-                            Frame
+                            Rahmen
                         </button>
 
                         <button
                             onClick={() => setActiveTab("graphic")}
                             className={`${tabClass("graphic")} lg:w-[150px] md:w-[120px] w-[100px]`}
                         >
-                            Graphic / Logo
+                            Grafik / Logo
                         </button>
 
                         <button
@@ -1900,12 +1914,12 @@ function TextPanel({
 }) {
     const HEADER = [
         "#",
-        "Content",
-        "Font",
-        "Size",
-        "Options",
-        "Alignment:",
-        "Width",
+        "Inhalt",
+        "Schriftart",
+        "Größe",
+        "Optionen",
+        "Ausrichtung",
+        "Breite",
         "Position",
     ];
 
@@ -1922,7 +1936,7 @@ function TextPanel({
                     {/* Alignment */}
                     <div className="flex gap-3 items-center">
                         <h1 className="lg:text-[16px] md:text-[14px] text-[14px] font-medium">
-                            Alignment:
+                            Ausrichtung:
                         </h1>
 
                         <div className="flex gap-3 items-center">
@@ -2511,13 +2525,13 @@ function FramePanel({
                     {/* Activated */}
                     <Row label="Activated:">
                         <ToggleBtn active={frame.enabled}
-                            onClick={() => setFrame(f => ({ ...f, enabled: true }))}>Yes</ToggleBtn>
+                            onClick={() => setFrame(f => ({ ...f, enabled: true }))}>Ja</ToggleBtn>
                         <ToggleBtn active={!frame.enabled}
-                            onClick={() => setFrame(f => ({ ...f, enabled: false }))}>No</ToggleBtn>
+                            onClick={() => setFrame(f => ({ ...f, enabled: false }))}>Nein</ToggleBtn>
                     </Row>
 
                     {/* Strength */}
-                    <Row label="Strength:">
+                    <Row label="Stärke:">
                         <IconSquare
                             disabled={!frame.enabled}
                             onClick={() =>
@@ -2544,7 +2558,7 @@ function FramePanel({
                     </Row>
 
                     {/* Pages */}
-                    <Row label="Pages:">
+                    <Row label="Seiten:">
                         <IconSquare
                             disabled={!frame.enabled}
                             active={frame.pages === "single"}
@@ -2577,7 +2591,7 @@ function FramePanel({
                     </Row>
 
                     {/* Type */}
-                    <Row label="Type:">
+                    <Row label="Typ:">
 
                         {/* Single */}
                         <IconSquare
@@ -2628,7 +2642,7 @@ function FramePanel({
 
 
                     {/* Style */}
-                    <Row label="Style:">
+                    <Row label="Stil:">
                         <IconSquare
                             active={frame.style === "round"}
                             disabled={!frame.enabled}
@@ -2679,7 +2693,7 @@ function FramePanel({
 
 
                     {/* Shape */}
-                    <Row label="Shape:">
+                    <Row label="Form:">
 
                         <IconSquare
                             active={frame.shape === "square"}
@@ -2730,13 +2744,14 @@ function FramePanel({
 
 
                 </div>
-                <div className="bg-blue-50 border border-blue-200 rounded-[10px] p-4 w-[300px] h-[120px]   text-sm text-blue-800 flex gap-3 mt-3">
+                <div className="bg-blue-50 border border-blue-200 rounded-[10px] p-4 w-[300px] h-fit  text-sm text-blue-800 flex gap-3 mt-3">
                     <div className="w-[20px] h-[20px] p-3 rounded-full bg-blue-700 text-white flex items-center justify-center font-bold">
                         i
                     </div>
                     <p>
-                        Once you activate the frame, you can customize it as you wish.
-                        You can determine the thickness, line shape, and style of the frame.
+
+                        Sobald Sie den Rahmen aktiviert haben, können Sie ihn nach Ihren Wünschen anpassen.
+                        Sie können die Dicke, die Linienform und den Stil des Rahmens bestimmen.
                     </p>
 
                 </div>
@@ -3081,11 +3096,11 @@ function GraphicPanel({
 
                         className="text-green-600 text-lg font-medium cursor-pointer"
                     >
-                        Select file
+                        Datei auswählen
                     </button>
 
                     <p className="text-sm text-gray-500 mt-2">
-                        Or drag a file over this area
+                        Oder ziehen Sie eine Datei in diesen Bereich.
                     </p>
                 </div>
 
@@ -3280,7 +3295,7 @@ function GraphicPanel({
                             onClick={() => setStampImage(null)}
                             className="bg-blue-900 text-white w-full py-2 rounded"
                         >
-                            Remove image
+                            Bild entfernen
                         </button>
                     </div>
                 )}
@@ -3290,7 +3305,7 @@ function GraphicPanel({
                 <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
                     <div className="bg-white p-6 rounded-xl w-[600px]">
                         <h2 className="text-lg font-semibold mb-4">
-                            Select Stamp Version
+                            Wählen Sie Stempelversion
                         </h2>
 
                         <div className="grid grid-cols-5 gap-4">
@@ -3343,7 +3358,7 @@ function GraphicPanel({
                             onClick={() => setOpen(false)}
                             className="mt-6 bg-gray-200 px-4 py-2 rounded"
                         >
-                            Cancel
+                            Abbrechen
                         </button>
                     </div>
                 </div>
@@ -3505,7 +3520,7 @@ function ImageControlPanel({
                 onClick={() => setStampImage(null)}
                 className="bg-blue-900 text-white w-full py-2 rounded"
             >
-                Remove image
+                Bild entfernen
             </button>
         </div>
     );
@@ -3584,7 +3599,7 @@ function ClipartPanel({
             {/* LEFT - Category */}
             <div className="w-[250px]">
                 <label className="text-sm font-medium mb-2 block">
-                    Select Category
+                    Kategorie auswählen
                 </label>
 
                 <select
