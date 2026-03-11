@@ -1173,7 +1173,7 @@ export default function Ovalstamp() {
                                                                     fontSize={dateArea.h * 0.2}
                                                                     fontFamily="Arial"
                                                                     fontWeight="medium"
-                                                                    fill="black"
+                                                                    fill={STAMP_COLOR}
                                                                 >
                                                                     02/02/2025
                                                                 </text>
