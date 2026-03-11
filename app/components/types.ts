@@ -55,6 +55,7 @@ export type FrameConfig = {
     radius?: number;
     rx?: number;
     ry?: number;
+    frameColor?: string;
 
 };
 

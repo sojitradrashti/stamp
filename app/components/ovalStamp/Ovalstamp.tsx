@@ -59,7 +59,9 @@ export default function Ovalstamp() {
         stampDateWidth,
         stampDateHeight,
         orderNumber,
-        articleName
+        articleName,
+        inkColor,
+        housingColor
     } = useStampIntegration();
     const [frame, setFrame] = useState<FrameConfig>({
         strength: 1,
@@ -186,6 +188,25 @@ export default function Ovalstamp() {
     }
 
     useEffect(() => { /* placeholder for mount logic */ }, []);
+
+    const getColorLabel = (color?: string | null) => {
+        switch (color) {
+            case "blau":
+                return "Blau";
+            case "rot":
+                return "Rot";
+            case "grün":
+                return "Grün";
+            case "violett":
+                return "Violett";
+            case "schwarz":
+                return "Schwarz";
+            default:
+                return "-";
+        }
+    };
+    const inkLabel = getColorLabel(inkColor);
+    const housingLabel = getColorLabel(housingColor);
 
     const handlePrintPDF = () => {
         if (!svgRef.current) return;
@@ -315,6 +336,8 @@ export default function Ovalstamp() {
             );
 
             pdf.text(`Art.Nr.: ${orderNumber || ""}`, 20, 79);
+            pdf.text(`Produktfarbe: ${housingLabel}`, 20, 86);
+            pdf.text(`Abdruckfarbe: ${inkLabel}`, 20, 93);
 
             /* ===== STAMP PREVIEW ===== */
 
@@ -347,7 +370,7 @@ export default function Ovalstamp() {
             // }
 
             /* ===== STAMP IMAGE ===== */
-            
+
             pdf.addImage(
                 imgData,
                 "PNG",
@@ -795,6 +818,34 @@ export default function Ovalstamp() {
 
     })();
 
+    const getInkColor = (color?: string | null) => {
+        switch (color) {
+            case "grün":
+                return "#009A85";
+            case "blau":
+                return "#0000FF";
+            case "rot":
+                return "#FF0000";
+            case "violett":
+                return "#CC66CC";
+            case "schwarz":
+                return "#000000";
+            default:
+                return "#000000";
+        }
+    };
+
+    const STAMP_COLOR = getInkColor(inkColor);
+    useEffect(() => {
+        if (!STAMP_COLOR) return;
+
+        setFrame(prev => ({
+            ...prev,
+            frameColor: prev.frameColor ?? STAMP_COLOR
+        }));
+
+    }, [STAMP_COLOR]);
+
     return (
         <Suspense fallback={<div></div>}>
             <div className="mx-auto  lg:max-w-5xl xl:max-w-6xl md:max-w-3xl sm:px-3 px-3 md:px-4 lg:px-8 xl:px-8 py-[40px]">
@@ -1045,7 +1096,7 @@ export default function Ovalstamp() {
                                                                 cy={STAMP_H / 2}
                                                                 r={Math.min(STAMP_W, STAMP_H) / 2}
                                                                 fill="white"
-                                                                stroke="black"
+                                                                stroke={STAMP_COLOR}
                                                                 strokeWidth={0.1}
                                                             />
                                                         )}
@@ -1057,7 +1108,7 @@ export default function Ovalstamp() {
                                                                 rx={safeRx}
                                                                 ry={safeRy}
                                                                 fill="white"
-                                                                stroke="black"
+                                                                stroke={STAMP_COLOR}
                                                                 strokeWidth={stroke}
                                                             />
                                                         )}
@@ -1069,7 +1120,7 @@ export default function Ovalstamp() {
                                                                 width={STAMP_W}
                                                                 height={STAMP_H}
                                                                 fill="white"
-                                                                stroke="black"
+                                                                stroke={STAMP_COLOR}
                                                                 strokeWidth={0.1}
                                                             />
                                                         )}
@@ -1083,6 +1134,7 @@ export default function Ovalstamp() {
                                                             STAMP_W={STAMP_W}
                                                             STAMP_H={STAMP_H}
                                                             textHeight={circularTextHeight}
+                                                            color={frame.frameColor || STAMP_COLOR}
                                                         />
 
 
@@ -1164,7 +1216,7 @@ export default function Ovalstamp() {
                                                                             align={topRound.align}
                                                                             angleOffset={topRound.angleOffset || 0}
                                                                             radiusOffset={topRound.radiusOffset || 0}
-                                                                            fill={isTopInvalid ? "red" : "black"}
+                                                                            fill={isTopInvalid ? "red" : STAMP_COLOR}
                                                                         />
 
 
@@ -1219,7 +1271,7 @@ export default function Ovalstamp() {
                                                                             align={bottomRound.align}
                                                                             angleOffset={bottomRound.angleOffset || 0}
                                                                             radiusOffset={bottomRound.radiusOffset || 0}
-                                                                            fill={isBottomInvalid ? "red" : "black"}
+                                                                            fill={isBottomInvalid ? "red" : STAMP_COLOR}
                                                                         />
                                                                     );
                                                                 })()}
@@ -1317,28 +1369,46 @@ export default function Ovalstamp() {
                                                                             hasInvalidStandardText = true;
                                                                         }
                                                                         return (
-                                                                            <text
-                                                                                key={i}
-                                                                                x={textX}
-                                                                                y={y}
-                                                                                textAnchor={
-                                                                                    line.align === "left"
-                                                                                        ? "start"
-                                                                                        : line.align === "center"
-                                                                                            ? "middle"
-                                                                                            : "end"
-                                                                                }
-                                                                                fontSize={fontSizePx}
-                                                                                fontWeight={line.bold ? "bold" : "normal"}
-                                                                                fontStyle={line.italic ? "italic" : "normal"}
-                                                                                fontFamily={line.font.family}
-                                                                                letterSpacing={line.letterSpacing}
-                                                                                fill={isInvalid ? "red" : "#000"}
-                                                                                style={{ cursor: "move" }}
-                                                                                onMouseDown={(e) => startDragText(e, i)}
-                                                                            >
-                                                                                {line.text}
-                                                                            </text>
+                                                                            <g key={i} onMouseDown={(e) => startDragText(e, i)}>
+
+                                                                                {line.inverted && (
+                                                                                    <rect
+                                                                                        x={textX - textWidth / 2 - line.invertPadding}
+                                                                                        y={y - textHeight - line.invertPadding}
+                                                                                        width={textWidth + line.invertPadding * 2}
+                                                                                        height={textHeight + line.invertPadding * 2}
+                                                                                        fill={STAMP_COLOR}
+                                                                                    />
+                                                                                )}
+
+                                                                                <text
+                                                                                    x={textX}
+                                                                                    y={y}
+                                                                                    textAnchor={
+                                                                                        line.align === "left"
+                                                                                            ? "start"
+                                                                                            : line.align === "center"
+                                                                                                ? "middle"
+                                                                                                : "end"
+                                                                                    }
+                                                                                    fontSize={fontSizePx}
+                                                                                    fontWeight={line.bold ? "bold" : "normal"}
+                                                                                    fontStyle={line.italic ? "italic" : "normal"}
+                                                                                    fontFamily={line.font.family}
+                                                                                    letterSpacing={line.letterSpacing}
+                                                                                    textDecoration={line.underline ? "underline" : "none"}
+                                                                                    fill={
+                                                                                        line.inverted
+                                                                                            ? "white"
+                                                                                            : isInvalid
+                                                                                                ? "red"
+                                                                                                : STAMP_COLOR
+                                                                                    }
+                                                                                >
+                                                                                    {line.text}
+                                                                                </text>
+
+                                                                            </g>
                                                                         );
                                                                     });
                                                                 })()}
@@ -1465,6 +1535,7 @@ export default function Ovalstamp() {
                                         STAMP_W={STAMP_W}
                                         STAMP_H={STAMP_H}
                                         frame={frame}
+                                        stampColor={STAMP_COLOR}
                                     />
                                 )}
 
@@ -1476,6 +1547,7 @@ export default function Ovalstamp() {
                                         STAMP_W={STAMP_W}
                                         STAMP_H={STAMP_H}
                                         frame={frame}
+                                        stampColor={STAMP_COLOR}
                                     />
                                 )}
                             </div>

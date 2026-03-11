@@ -12,6 +12,7 @@ export default function GraphicPanel({
     STAMP_H,
     frame,
     lines,
+    stampColor
 }: {
     stampImage: StampImage | null;
     setStampImage: React.Dispatch<React.SetStateAction<StampImage | null>>;
@@ -20,6 +21,7 @@ export default function GraphicPanel({
     STAMP_H: number;
     frame: FrameConfig;
     lines: Line[];
+    stampColor: string;
 }) {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [previews, setPreviews] = useState<string[]>([]);
@@ -61,10 +63,16 @@ export default function GraphicPanel({
 
             for (let i = 0; i < data.length; i += 4) {
                 const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-                const value = gray > threshold ? 255 : 0;
-                data[i] = value;
-                data[i + 1] = value;
-                data[i + 2] = value;
+                const rgb = hexToRgb(stampColor);
+
+                if (gray > threshold) {
+                    data[i + 3] = 0; // transparent background
+                } else {
+                    data[i] = rgb.r;
+                    data[i + 1] = rgb.g;
+                    data[i + 2] = rgb.b;
+                    data[i + 3] = 255;
+                }
             }
 
             ctx.putImageData(imageData, 0, 0);
@@ -87,6 +95,15 @@ export default function GraphicPanel({
         "/assets/bottom-right.svg",
     ];
 
+    const hexToRgb = (hex: string) => {
+        const bigint = parseInt(hex.replace("#", ""), 16);
+        return {
+            r: (bigint >> 16) & 255,
+            g: (bigint >> 8) & 255,
+            b: bigint & 255
+        };
+    };
+
     return (
         <>
             <div className="mt-6 flex md:flex-row flex-col justify-between gap-[50px]">
@@ -98,7 +115,7 @@ export default function GraphicPanel({
                 </div>
 
                 {stampImage && (
-                    <div className="border border-blue-900 p-4 rounded-lg w-[400px] mx-auto">
+                    <div className="border border-blue-900 p-4 rounded-lg md:p-4 p-0 mx-auto">
                         <div className="mb-4 flex items-center justify-center h-[120px]">
                             <img src={stampImage.src} className="max-h-[100px] object-contain" />
                         </div>

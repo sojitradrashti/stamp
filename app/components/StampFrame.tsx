@@ -8,12 +8,15 @@ export default function StampFrame({
     STAMP_H,
     textSafeRadius,
     textHeight = 0,
+    color = "black",
+
 }: {
     frame: FrameConfig;
     STAMP_W: number;
     STAMP_H: number;
     textSafeRadius?: number | null;
     textHeight?: number;
+    color?: string;
 }) {
     if (frame.shape !== "round" && frame.shape !== "oval") return null;
     if (!frame.outerEnabled && !frame.innerEnabled) return null;
@@ -156,7 +159,7 @@ export default function StampFrame({
                             cy={cy}
                             r={outerRadius}
                             fill="none"
-                            stroke="black"
+                            stroke={color}
                             strokeWidth={outerPair.outer}
                             strokeDasharray={styleMap[frame.outerStyle as FrameStyle]}
                             strokeLinecap="butt"
@@ -168,7 +171,7 @@ export default function StampFrame({
                             rx={outerRx}
                             ry={outerRy}
                             fill="none"
-                            stroke="black"
+                            stroke={color}
                             strokeWidth={outerPair.outer}
                             strokeDasharray={styleMap[frame.outerStyle as FrameStyle]}
                             strokeLinecap="butt"
@@ -188,7 +191,7 @@ export default function StampFrame({
                                     outerPair.inner / 2
                                 }
                                 fill="none"
-                                stroke="black"
+                                stroke={color}
                                 strokeWidth={outerPair.inner}
                                 strokeDasharray={styleMap[frame.outerStyle as FrameStyle]}
                             />
@@ -209,7 +212,7 @@ export default function StampFrame({
                                     outerPair.inner / 2
                                 }
                                 fill="none"
-                                stroke="black"
+                                stroke={color}
                                 strokeWidth={outerPair.inner}
                                 strokeDasharray={styleMap[frame.outerStyle as FrameStyle]}
                             />
@@ -227,7 +230,7 @@ export default function StampFrame({
                             cy={cy}
                             r={innerRadius}
                             fill="none"
-                            stroke="black"
+                            stroke={color}
                             strokeWidth={innerPair.outer}
                             strokeDasharray={styleMap[frame.innerStyle as FrameStyle]}
                         />
@@ -238,7 +241,7 @@ export default function StampFrame({
                             rx={innerRx}
                             ry={innerRy}
                             fill="none"
-                            stroke="black"
+                            stroke={color}
                             strokeWidth={innerPair.outer}
                             strokeDasharray={styleMap[frame.innerStyle as FrameStyle]}
                         />
@@ -257,7 +260,7 @@ export default function StampFrame({
                                     innerPair.inner / 2
                                 }
                                 fill="none"
-                                stroke="black"
+                                stroke={color}
                                 strokeWidth={innerPair.inner}
                                 strokeDasharray={styleMap[frame.innerStyle as FrameStyle]}
                             />
@@ -278,7 +281,7 @@ export default function StampFrame({
                                     innerPair.inner / 2
                                 }
                                 fill="none"
-                                stroke="black"
+                                stroke={color}
                                 strokeWidth={innerPair.inner}
                                 strokeDasharray={styleMap[frame.innerStyle as FrameStyle]}
                             />

@@ -74,7 +74,9 @@ export default function RoundStampe() {
         hasDate,
         datePosition,
         articleName,
-        orderNumber
+        orderNumber,
+        inkColor,
+        housingColor
 
     } = useStampIntegration();
 
@@ -162,6 +164,24 @@ export default function RoundStampe() {
                 : "bg-white text-blue-900 "}`;
     }
     useEffect(() => { /* placeholder for mount logic */ }, []);
+    const getColorLabel = (color?: string | null) => {
+        switch (color) {
+            case "blau":
+                return "Blau";
+            case "rot":
+                return "Rot";
+            case "grün":
+                return "Grün";
+            case "violett":
+                return "Violett";
+            case "schwarz":
+                return "Schwarz";
+            default:
+                return "-";
+        }
+    };
+    const inkLabel = getColorLabel(inkColor);
+    const housingLabel = getColorLabel(housingColor); // replace with housing if you have it
 
     const handlePrintPDF = () => {
         console.log("orderNumber:", orderNumber);
@@ -271,6 +291,8 @@ export default function RoundStampe() {
             pdf.text(articleName || "", 20, 65);
             pdf.text(`max. Abdruckgröße: ${width ?? "-"} x ${height ?? "-"} mm`, 20, 72);
             pdf.text(`Art.Nr.: ${orderNumber || ""}`, 20, 79);
+            pdf.text(`Produktfarbe: ${housingLabel}`, 20, 86);
+            pdf.text(`Abdruckfarbe: ${inkLabel}`, 20, 93);
 
             /* ===== PRODUCT IMAGE ===== */
 
@@ -350,6 +372,8 @@ export default function RoundStampe() {
 
         img.src = url;
     };
+
+
 
 
     const handleSaveAndReturn = async () => {
@@ -900,11 +924,37 @@ export default function RoundStampe() {
             y: centerY + Math.sin(angle) * limit
         };
     }
+    const getInkColor = (color?: string | null) => {
+        switch (color) {
+            case "grün":
+                return "#009A85";
+            case "blau":
+                return "#0000FF";
+            case "rot":
+                return "#FF0000";
+            case "violett":
+                return "#CC66CC";
+            case "schwarz":
+                return "#000000";
+            default:
+                return "#000000";
+        }
+    };
 
+    const STAMP_COLOR = getInkColor(inkColor);
+    useEffect(() => {
+        if (!STAMP_COLOR) return;
+
+        setFrame(prev => ({
+            ...prev,
+            frameColor: prev.frameColor ?? STAMP_COLOR
+        }));
+
+    }, [STAMP_COLOR]);
 
     return (
         <Suspense fallback={<div></div>}>
-            <div className="mx-auto  lg:max-w-5xl xl:max-w-6xl md:max-w-3xl sm:px-3 px-3 md:px-4 lg:px-8 xl:px-8 py-[40px]">
+            <div className="mx-auto  lg:max-w-5xl xl:max-w-6xl md:max-w-3xl sm:px-3 px-3 md:px-4 lg:px-8 xl:px-8 py-[40px] ">
                 <div className="flex justify-between items-center gap-0 mb-6">
                     <h1 className="lg:text-[40px] md:text-[30px] text-[18px]
                     font-medium text-blue-900 md:mb-4  leading-[100%] w-[50%]">Wooden Stamps - Create Your Own Stamp
@@ -962,7 +1012,7 @@ export default function RoundStampe() {
 
 
                 <div className="items-start gap-4 ">
-                    <div className="relative w-fit md:px-0 lg:px-0 px-6  ">
+                    <div className="relative w-full md:px-0 lg:px-0 px-6  ">
                         <div className="flex md:flex-row  flex-col gap-4 lg:gap-0 justify-between">
                             <div className="relative">
                                 {/* Top ruler */}
@@ -1111,7 +1161,7 @@ export default function RoundStampe() {
                                                                 cy={STAMP_H / 2}
                                                                 r={radius}
                                                                 fill="white"
-                                                                stroke="black"
+                                                                stroke={STAMP_COLOR}
                                                                 strokeWidth={stroke}
                                                             />
 
@@ -1122,7 +1172,7 @@ export default function RoundStampe() {
                                                                 width={STAMP_W}
                                                                 height={STAMP_H}
                                                                 fill="white"
-                                                                stroke="black"
+                                                                stroke={STAMP_COLOR}
                                                                 strokeWidth={0.1}
                                                             />
                                                         )}
@@ -1135,6 +1185,7 @@ export default function RoundStampe() {
                                                             STAMP_W={STAMP_W}
                                                             STAMP_H={STAMP_H}
                                                             textSafeRadius={textSafeRadius}
+                                                            color={frame.frameColor || STAMP_COLOR}
                                                         />
 
 
@@ -1158,7 +1209,7 @@ export default function RoundStampe() {
                                                                     fontSize={dateArea.h * 0.2}
                                                                     fontFamily="Arial"
                                                                     fontWeight="medium"
-                                                                    fill="black"
+                                                                    fill={STAMP_COLOR}
                                                                 >
                                                                     02/02/2025
                                                                 </text>
@@ -1197,7 +1248,7 @@ export default function RoundStampe() {
                                                                             align={topRound.align}
                                                                             angleOffset={topRound.angleOffset}
                                                                             radiusOffset={topRound.radiusOffset}
-                                                                            fill={isTopInvalid ? "red" : "black"}
+                                                                            fill={isTopInvalid ? "red" : STAMP_COLOR}
                                                                         />
                                                                     );
                                                                 })()}
@@ -1232,7 +1283,7 @@ export default function RoundStampe() {
                                                                             align={bottomRound.align}
                                                                             angleOffset={bottomRound.angleOffset}
                                                                             radiusOffset={bottomRound.radiusOffset}
-                                                                            fill={isBottomInvalid ? "red" : "black"}
+                                                                            fill={isBottomInvalid ? "red" : STAMP_COLOR}
                                                                         />
                                                                     );
                                                                 })()}
@@ -1384,7 +1435,7 @@ export default function RoundStampe() {
                                                                                             y={y - textHeight - line.invertPadding}
                                                                                             width={textWidth + line.invertPadding * 2}
                                                                                             height={textHeight + line.invertPadding * 2}
-                                                                                            fill="black"
+                                                                                            fill={STAMP_COLOR}
                                                                                         />
                                                                                     )}
 
@@ -1404,7 +1455,7 @@ export default function RoundStampe() {
                                                                                         fontFamily={line.font.family}
                                                                                         letterSpacing={line.letterSpacing}
                                                                                         textDecoration={line.underline ? "underline" : "none"}
-                                                                                        fill={line.inverted ? "white" : isInvalid ? "red" : "black"}
+                                                                                        fill={line.inverted ? "white" : isInvalid ? "red" : STAMP_COLOR}
                                                                                     >
                                                                                         {line.text}
                                                                                     </text>
@@ -1511,7 +1562,7 @@ export default function RoundStampe() {
 
                         </div>
 
-                        <div className="mt-[40px]">
+                        <div className="mt-[40px] ">
                             <div className="flex gap-3">
                                 <button onClick={() => setActiveTab("text")}
                                     className={`${tabClass("text")} lg:w-[100px] md:w-[80px] w-[60px] `}>Text</button>
@@ -1550,6 +1601,7 @@ export default function RoundStampe() {
                                         STAMP_W={STAMP_W}
                                         STAMP_H={STAMP_H}
                                         frame={frame}
+                                        stampColor={STAMP_COLOR}
                                     />
                                 )}
 
@@ -1561,6 +1613,7 @@ export default function RoundStampe() {
                                         STAMP_W={STAMP_W}
                                         STAMP_H={STAMP_H}
                                         frame={frame}
+                                        stampColor={STAMP_COLOR}
                                     />
                                 )}
                             </div>

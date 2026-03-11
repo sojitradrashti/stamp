@@ -240,6 +240,7 @@ type FrameConfig = {
     shape: "square" | "round";
     pages: "single" | "double" | "all";
     radius: number;
+    frameColor?: string;
 };
 
 
@@ -403,7 +404,9 @@ export default function SquareStamp() {
         stampDateWidth,
         stampDateHeight,
         articleName,
-        orderNumber
+        orderNumber,
+        inkColor,
+        housingColor
 
     } = useStampIntegration();
 
@@ -442,7 +445,24 @@ export default function SquareStamp() {
                 };
             })()
             : null;
-
+    const getColorLabel = (color?: string | null) => {
+        switch (color) {
+            case "blau":
+                return "Blau";
+            case "rot":
+                return "Rot";
+            case "grün":
+                return "Grün";
+            case "violett":
+                return "Violett";
+            case "schwarz":
+                return "Schwarz";
+            default:
+                return "-";
+        }
+    };
+    const inkLabel = getColorLabel(inkColor);
+    const housingLabel = getColorLabel(housingColor); 
 
     const startDragText = (e: React.MouseEvent, index: number) => {
         e.preventDefault();
@@ -624,6 +644,8 @@ export default function SquareStamp() {
             );
 
             pdf.text(`Art.Nr.: ${orderNumber || ""}`, 20, 79);
+            pdf.text(`Produktfarbe: ${housingLabel}`, 20, 86);
+            pdf.text(`Abdruckfarbe: ${inkLabel}`, 20, 93);
 
             /* ===== STAMP PREVIEW ===== */
 
@@ -1039,6 +1061,34 @@ export default function SquareStamp() {
 
     const BORDER = 0.4;
 
+    const getInkColor = (color?: string | null) => {
+        switch (color) {
+            case "grün":
+                return "#009A85";
+            case "blau":
+                return "#0000FF";
+            case "rot":
+                return "#FF0000";
+            case "violett":
+                return "#CC66CC";
+            case "schwarz":
+                return "#000000";
+            default:
+                return "#000000";
+        }
+    };
+
+    const STAMP_COLOR = getInkColor(inkColor);
+    useEffect(() => {
+        if (!STAMP_COLOR) return;
+
+        setFrame(prev => ({
+            ...prev,
+            frameColor: prev.frameColor ?? STAMP_COLOR
+        }));
+
+    }, [STAMP_COLOR]);
+
     return (
         <>
             <div className="">
@@ -1180,7 +1230,7 @@ export default function SquareStamp() {
                                                 width={STAMP_W - BORDER}
                                                 height={STAMP_H - BORDER}
                                                 fill="white"
-                                                stroke="black"
+                                                stroke={STAMP_COLOR}
                                                 strokeWidth={BORDER}
                                                 shapeRendering="crispEdges"
                                             />
@@ -1192,6 +1242,7 @@ export default function SquareStamp() {
                                                             frame={frame}
                                                             STAMP_W={frameWidth}
                                                             STAMP_H={STAMP_H}
+                                                            color={frame.frameColor || STAMP_COLOR}
                                                         />
                                                     </g>)}
 
@@ -1218,7 +1269,7 @@ export default function SquareStamp() {
                                                             dominantBaseline="middle"
                                                             fontSize={Math.min(dateArea.height * 0.6, 10)}
                                                             fontWeight="500"
-                                                            fill="black"
+                                                            fill={STAMP_COLOR}
                                                         >
                                                             02.02.2025
                                                         </text>
@@ -1284,7 +1335,7 @@ export default function SquareStamp() {
                                                                                 y={rectY}
                                                                                 width={textWidth + padding * 2}
                                                                                 height={textHeight + padding * 2}
-                                                                                fill="#000000"
+                                                                                fill={STAMP_COLOR}
                                                                             />
                                                                         )}
 
@@ -1302,7 +1353,7 @@ export default function SquareStamp() {
                                                                                     ? "red"
                                                                                     : line.inverted
                                                                                         ? "#ffffff"
-                                                                                        : "#000000"
+                                                                                        : STAMP_COLOR
                                                                             }
                                                                             textDecoration={line.underline ? "underline" : "none"}
                                                                             style={{ cursor: "move" }}
@@ -1357,7 +1408,7 @@ export default function SquareStamp() {
                                                                                 y={rectY}
                                                                                 width={textWidth + padding * 2}
                                                                                 height={textHeight + padding * 2}
-                                                                                fill="#000000"
+                                                                                fill={STAMP_COLOR}
                                                                             />
                                                                         )}
 
@@ -1375,7 +1426,7 @@ export default function SquareStamp() {
                                                                                     ? "red"
                                                                                     : line.inverted
                                                                                         ? "#ffffff"
-                                                                                        : "#000000"
+                                                                                        : STAMP_COLOR
                                                                             }
                                                                             textDecoration={line.underline ? "underline" : "none"}
                                                                             style={{ cursor: "move" }}
@@ -1577,7 +1628,7 @@ export default function SquareStamp() {
                                                                                 y={yRect}
                                                                                 width={textWidth + padding * 2}
                                                                                 height={textHeight + padding * 2}
-                                                                                fill="#000000"
+                                                                                fill={STAMP_COLOR}
                                                                             />
                                                                         );
                                                                     })()}
@@ -1602,11 +1653,11 @@ export default function SquareStamp() {
                                                                                 ? "red"
                                                                                 : line.inverted
                                                                                     ? "#ffffff"
-                                                                                    : "#000000"
+                                                                                    : STAMP_COLOR
                                                                         }
                                                                         textDecoration={line.underline ? "underline" : "none"}
                                                                         style={{
-                                                                            textDecorationColor: line.inverted ? "#ffffff" : "#000000",
+                                                                            textDecorationColor: line.inverted ? "#ffffff" : STAMP_COLOR,
                                                                             cursor: "move"
                                                                         }}
                                                                         onMouseDown={(e) => startDragText(e, i)}
@@ -1764,6 +1815,7 @@ export default function SquareStamp() {
                                 STAMP_W={STAMP_W}
                                 STAMP_H={STAMP_H}
                                 frame={frame}
+                                stampColor={STAMP_COLOR}
                             />
                         )}
 
@@ -1776,6 +1828,7 @@ export default function SquareStamp() {
                             STAMP_W={STAMP_W}
                             STAMP_H={STAMP_H}
                             frame={frame}
+                            stampColor={STAMP_COLOR}
                         />}
                     </div>
 
@@ -2658,10 +2711,12 @@ function StampFrame({
     frame,
     STAMP_W,
     STAMP_H,
+    color = "black",
 }: {
     frame: FrameConfig;
     STAMP_W: number;
     STAMP_H: number;
+    color?: string;
 }) {
     const GAP = 1; // fixed gap between double borders
 
@@ -2702,7 +2757,7 @@ function StampFrame({
             : 0;
 
     const commonStroke = {
-        stroke: "black",
+        stroke: color,
         strokeDasharray: dashArray,
         fill: "none",
         strokeLinecap: "round" as const,
@@ -2868,6 +2923,7 @@ function GraphicPanel({
     STAMP_H,
     frame,
     lines,
+    stampColor
 }: {
     stampImage: StampImage | null;
     setStampImage: React.Dispatch<React.SetStateAction<StampImage | null>>;
@@ -2876,6 +2932,7 @@ function GraphicPanel({
     STAMP_H: number;
     frame: FrameConfig;
     lines: Line[];
+    stampColor: string;
 
 }) {
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -2924,11 +2981,16 @@ function GraphicPanel({
                     0.587 * data[i + 1] +
                     0.114 * data[i + 2];
 
-                const value = gray > threshold ? 255 : 0;
+                const rgb = hexToRgb(stampColor);
 
-                data[i] = value;
-                data[i + 1] = value;
-                data[i + 2] = value;
+                if (gray > threshold) {
+                    data[i + 3] = 0;
+                } else {
+                    data[i] = rgb.r;
+                    data[i + 1] = rgb.g;
+                    data[i + 2] = rgb.b;
+                    data[i + 3] = 255;
+                }
             }
 
             ctx.putImageData(imageData, 0, 0);
@@ -2950,7 +3012,14 @@ function GraphicPanel({
         "/assets/bottom-center.svg",
         "/assets/bottom-right.svg",
     ];
-
+    const hexToRgb = (hex: string) => {
+        const bigint = parseInt(hex.replace("#", ""), 16);
+        return {
+            r: (bigint >> 16) & 255,
+            g: (bigint >> 8) & 255,
+            b: bigint & 255
+        };
+    };
 
     return (
         <>
@@ -2981,7 +3050,7 @@ function GraphicPanel({
 
                 {/* RIGHT - Controls */}
                 {stampImage && (
-                    <div className="border border-blue-900 p-4 rounded-lg md:w-[400px]">
+                    <div className="border border-blue-900 md:p-4 p-3 rounded-lg md:w-[400px] mx-auto">
 
                         {/* Preview */}
                         <div className="mb-4 flex items-center justify-center h-[120px]">
@@ -3410,6 +3479,7 @@ function ClipartPanel({
     STAMP_W,
     STAMP_H,
     frame,
+    stampColor
 }: {
     stampImage: StampImage | null;
     setStampImage: React.Dispatch<React.SetStateAction<StampImage | null>>;
@@ -3417,38 +3487,53 @@ function ClipartPanel({
     STAMP_W: number;
     STAMP_H: number;
     frame: FrameConfig;
+    stampColor: string;
 }) {
 
 
     const categories = Object.keys(CLIPART_DATA) as ClipartCategory[];
 
-    const [selectedCategory, setSelectedCategory] =
-        useState<ClipartCategory>(categories[0]);
-
+    const [selectedCategory, setSelectedCategory] = useState<ClipartCategory>(categories[0]);
 
     const handleSelect = async (src: string) => {
-        const defaultSize = 2;
-
-        clearGraphic();
-
-        // Convert to base64
         const response = await fetch(src);
-        const blob = await response.blob();
+        let svg = await response.text();
 
+        svg = svg.replace(/fill="[^"]*"/g, `fill="${stampColor}"`);
+        svg = svg.replace(/stroke="[^"]*"/g, `stroke="${stampColor}"`);
+
+        const blob = new Blob([svg], { type: "image/svg+xml" });
         const reader = new FileReader();
 
         reader.onloadend = () => {
             setStampImage({
                 src: reader.result as string,
-                width: defaultSize,
-                height: defaultSize,
-                x: (STAMP_W - defaultSize) / 2,
-                y: (STAMP_H - defaultSize) / 2,
+                width: 20,
+                height: 20,
+                x: (STAMP_W - 20) / 2,
+                y: (STAMP_H - 20) / 2
             });
         };
 
         reader.readAsDataURL(blob);
     };
+
+    const getColorFolder = (color: string) => {
+        switch (color) {
+            case "#0000FF":
+                return "blue";
+            case "#FF0000":
+                return "red";
+            case "#009A85":
+                return "green";
+            case "#CC66CC":
+                return "violet";
+            default:
+                return "black";
+        }
+    };
+    const colorFolder = getColorFolder(stampColor);
+
 
 
 
@@ -3484,13 +3569,15 @@ function ClipartPanel({
                         {CLIPART_DATA[selectedCategory].map((src, index) => (
                             <div
                                 key={index}
-                                onClick={() => handleSelect(src)}
+                                onClick={() =>
+                                    handleSelect(`/assets/clipart/${colorFolder}/${src.split("/").pop()}`)
+                                }
                                 className="border border-black  hover:bg-gray-100 transition p-1"
                             >
                                 <div className="border border-gray-400 flex justify-center py-3">
 
                                     <Image
-                                        src={src}
+                                        src={`/assets/clipart/${colorFolder}/${src.split("/").pop()}`}
                                         alt="clipart"
                                         width={70}
                                         height={70}

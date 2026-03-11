@@ -13,9 +13,12 @@ export function useStampIntegration() {
 
   const designUUID = searchParams.get("designUUID");
   const articleId = searchParams.get("articleId")
+
   // ?? "1610"
   const customerId = searchParams.get("customerId");
-
+  const orderNumberParam = searchParams.get("orderNumber");
+  const inkColor = searchParams.get("ink");
+  const housingColor = searchParams.get("housing");
   const [sessionToken, setSessionToken] = useState<string | null>(null);
   const [width, setWidth] = useState<number | null>(null);
   const [height, setHeight] = useState<number | null>(null);
@@ -115,7 +118,10 @@ export function useStampIntegration() {
     stampDateWidth,
     stampDateHeight,
     articleName,
-    orderNumber
+    orderNumber,
+    orderNumberParam,
+    inkColor,
+    housingColor,
 
   };
 }
