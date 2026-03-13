@@ -476,6 +476,27 @@ export default function RoundStampe() {
 
             const previewFile = base64ToFile(previewBase64, "preview.png");
 
+
+            /* ================= GENERATE PDF FILE ================= */
+
+            const pdf = new jsPDF("p", "mm", [stampMM.w, stampMM.h]);
+
+            pdf.addImage(
+                previewBase64,
+                "PNG",
+                0,
+                0,
+                stampMM.w,
+                stampMM.h
+            );
+
+            const pdfBlob = pdf.output("blob");
+
+            const designFile = new File(
+                [pdfBlob],
+                "design.pdf",
+                { type: "application/pdf" }
+            );
             /* ================= DESIGN DATA ================= */
 
             const designData = {
@@ -512,6 +533,7 @@ export default function RoundStampe() {
 
             formData.append("designData", JSON.stringify(designData));
             formData.append("previewImage", previewFile);
+            formData.append("designFile", designFile);
 
             /* ================= API CALL ================= */
 

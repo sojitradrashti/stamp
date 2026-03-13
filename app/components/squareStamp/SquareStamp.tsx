@@ -829,10 +829,27 @@ export default function SquareStamp() {
 
             /* ================= DESIGN FILE (SVG) ================= */
 
+            /* ================= GENERATE PDF FILE ================= */
+
+            const imgData = canvas.toDataURL("image/png", 1.0);
+
+            const pdf = new jsPDF("p", "mm", [stampWidthMM, stampHeightMM]);
+
+            pdf.addImage(
+                imgData,
+                "PNG",
+                0,
+                0,
+                stampWidthMM,
+                stampHeightMM
+            );
+
+            const pdfBlob = pdf.output("blob");
+
             const designFile = new File(
-                [svgString],
-                "design.svg",
-                { type: "image/svg+xml" }
+                [pdfBlob],
+                "design.pdf",
+                { type: "application/pdf" }
             );
 
             /* ================= DESIGN DATA ================= */
