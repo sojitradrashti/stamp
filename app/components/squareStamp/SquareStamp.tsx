@@ -1266,8 +1266,8 @@ export default function SquareStamp() {
                                             <rect
                                                 x={BORDER / 2}
                                                 y={BORDER / 2}
-                                                width={STAMP_W - BORDER}
-                                                height={STAMP_H - BORDER}
+                                                width={Math.max(0, STAMP_W - BORDER)}
+                                                height={Math.max(0, STAMP_H - BORDER)}
                                                 fill="white"
                                                 stroke={STAMP_COLOR}
                                                 strokeWidth={BORDER}
@@ -3558,7 +3558,7 @@ function ClipartPanel({
         const response = await fetch(src);
         let svg = await response.text();
 
-     
+
         const blob = new Blob([svg], { type: "image/svg+xml" });
         const reader = new FileReader();
 
