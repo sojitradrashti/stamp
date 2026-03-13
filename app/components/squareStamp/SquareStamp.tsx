@@ -396,6 +396,7 @@ export default function SquareStamp() {
         sessionToken,
         customerId,
         articleId,
+        variant,
         width,
         height,
         maxLines,
@@ -858,6 +859,7 @@ export default function SquareStamp() {
             formData.append("designUUID", designUUID || crypto.randomUUID());
             formData.append("sessionToken", sessionToken);
             formData.append("articleId", String(articleId));
+            formData.append("variantId", String(variant));
             formData.append("shapeId", "rectangle");
             formData.append("customerId", String(customerId || ""));
 
@@ -885,7 +887,7 @@ export default function SquareStamp() {
             }
 
             console.log("Saved successfully:", data);
-            // window.location.href = "https://stage5610.stempelfactory.de/checkout/cart";
+            window.location.href = "https://stage5610.stempelfactory.de/checkout/cart";
 
             // Optional redirect
             // window.location.href = `${process.env.NEXT_PUBLIC_SHOP_URL}/detail/${articleId}`;

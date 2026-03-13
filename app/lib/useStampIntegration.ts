@@ -8,16 +8,19 @@ function generateSessionId() {
 }
 
 export function useStampIntegration() {
-  const searchParams = useSearchParams();
+  
+ const searchParams = useSearchParams();
+
+  const articleId = searchParams.get("articleId");
 
 
   const designUUID = searchParams.get("designUUID");
-  const articleId = searchParams.get("articleId")
+
 
   // ?? "1610"
   const customerId = searchParams.get("customerId");
   const orderNumberParam = searchParams.get("orderNumber");
-  const inkColor = searchParams.get("ink");
+  // const inkColor = searchParams.get("ink");
   const housingColor = searchParams.get("housing");
   const [sessionToken, setSessionToken] = useState<string | null>(null);
   const [width, setWidth] = useState<number | null>(null);
@@ -34,6 +37,8 @@ export function useStampIntegration() {
   const [stampDateHeight, setStampDateHeight] = useState<number | null>(null);
   const [articleName, setArticleName] = useState<string | null>(null);
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
+  const [variant, setVariant] = useState<number | null>(null);
+  const [inkColor, setInkColor] = useState<string | null>(null);
 
   //  Generate sessionId once
   useEffect(() => {
@@ -51,7 +56,7 @@ export function useStampIntegration() {
 
   useEffect(() => {
     const init = async () => {
-      try {
+      try { 
         const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 
         //  Load stamp dimensions
@@ -76,6 +81,21 @@ export function useStampIntegration() {
             setStampDateHeight(config.stampDateHeightMM);
             setArticleName(article?.name || null);
             setOrderNumber(article?.orderNumber ?? null);
+          }
+
+          if (dimData.success && dimData.variants) {
+
+            const variants = dimData.variants;
+
+            const matchedVariant = variants.find(
+              (v: any) => v.orderNumber === orderNumberParam
+            );
+
+            if (matchedVariant) {
+              setVariant(matchedVariant.id);
+              setInkColor(matchedVariant.color);  
+            }
+
           }
         }
         console.log("articleId:", articleId);
@@ -104,11 +124,14 @@ export function useStampIntegration() {
     init();
   }, [articleId, designUUID]);
 
+
+
   return {
     designUUID,
     sessionToken,
     customerId,
     articleId,
+    variant,
     width,
     height,
     design,

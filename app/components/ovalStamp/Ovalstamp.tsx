@@ -49,6 +49,7 @@ export default function Ovalstamp() {
         sessionToken,
         customerId,
         articleId,
+        variant,
         width,
         height,
         design,
@@ -540,6 +541,7 @@ export default function Ovalstamp() {
             formData.append("designUUID", designUUID || crypto.randomUUID());
             formData.append("sessionToken", sessionToken);
             formData.append("articleId", String(articleId));
+            formData.append("variantId", String(variant));
             formData.append("shapeId", frame.shape); // dynamic shape
             formData.append("customerId", String(customerId || ""));
             formData.append(
