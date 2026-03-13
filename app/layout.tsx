@@ -22,6 +22,7 @@ export default function RootLayout({
           name="viewport"
           content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
         />
+        <link rel="icon" href="/assets/og/og-image.svg" />
       </head>
       <body style={{ minHeight: "auto" }}>
         {/* <div className='flex justify-start gap-5 pt-6 mx-auto  lg:max-w-5xl xl:max-w-6xl md:max-w-3xl sm:px-3 px-3 md:px-4 lg:px-8 xl:px-8'>
