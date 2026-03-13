@@ -31,9 +31,7 @@ export default function ClipartPanel({
         const response = await fetch(src);
         let svg = await response.text();
 
-        svg = svg.replace(/fill="[^"]*"/g, `fill="${stampColor}"`);
-        svg = svg.replace(/stroke="[^"]*"/g, `stroke="${stampColor}"`);
-
+       
         const blob = new Blob([svg], { type: "image/svg+xml" });
         const reader = new FileReader();
 
