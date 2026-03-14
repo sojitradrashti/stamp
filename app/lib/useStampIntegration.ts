@@ -8,8 +8,8 @@ function generateSessionId() {
 }
 
 export function useStampIntegration() {
-  
- const searchParams = useSearchParams();
+
+  const searchParams = useSearchParams();
 
   const articleId = searchParams.get("articleId");
 
@@ -21,7 +21,6 @@ export function useStampIntegration() {
   const customerId = searchParams.get("customerId");
   const orderNumberParam = searchParams.get("orderNumber");
   // const inkColor = searchParams.get("ink");
-  const housingColor = searchParams.get("housing");
   const [sessionToken, setSessionToken] = useState<string | null>(null);
   const [width, setWidth] = useState<number | null>(null);
   const [height, setHeight] = useState<number | null>(null);
@@ -39,6 +38,7 @@ export function useStampIntegration() {
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
   const [variant, setVariant] = useState<number | null>(null);
   const [inkColor, setInkColor] = useState<string | null>(null);
+  const [housingColor, setHousingColor] = useState<string | null>(null);
 
   //  Generate sessionId once
   useEffect(() => {
@@ -56,7 +56,7 @@ export function useStampIntegration() {
 
   useEffect(() => {
     const init = async () => {
-      try { 
+      try {
         const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 
         //  Load stamp dimensions
@@ -93,7 +93,8 @@ export function useStampIntegration() {
 
             if (matchedVariant) {
               setVariant(matchedVariant.id);
-              setInkColor(matchedVariant.color);  
+              setInkColor(matchedVariant.inkColor);
+              setHousingColor(matchedVariant.housingColor);
             }
 
           }
@@ -146,7 +147,7 @@ export function useStampIntegration() {
     orderNumber,
     orderNumberParam,
     inkColor,
-    housingColor,
+    housingColor
 
   };
 }

@@ -904,7 +904,7 @@ export default function SquareStamp() {
             }
 
             console.log("Saved successfully:", data);
-            window.location.href = "https://stage5610.stempelfactory.de/checkout/cart";
+            // window.location.href = "https://stage5610.stempelfactory.de/checkout/cart";
 
             // Optional redirect
             // window.location.href = `${process.env.NEXT_PUBLIC_SHOP_URL}/detail/${articleId}`;
@@ -1118,22 +1118,33 @@ export default function SquareStamp() {
 
     const getInkColor = (color?: string | null) => {
         switch (color) {
-            case "grün":
-                return "#009A85";
+            case "blau/rot":
+                return {
+                    main: "#0000FF", // blue
+                    date: "#FF0000"  // red
+                };
+
             case "blau":
-                return "#0000FF";
+                return { main: "#0000FF", date: "#0000FF" };
+
             case "rot":
-                return "#FF0000";
+                return { main: "#FF0000", date: "#FF0000" };
+
+            case "grün":
+                return { main: "#009A85", date: "#009A85" };
+
             case "violett":
-                return "#CC66CC";
+                return { main: "#CC66CC", date: "#CC66CC" };
+
             case "schwarz":
-                return "#000000";
+                return { main: "#000000", date: "#000000" };
+
             default:
-                return "#000000";
+                return { main: "#000000", date: "#000000" };
         }
     };
 
-    const STAMP_COLOR = getInkColor(inkColor);
+    const { main: STAMP_COLOR, date: DATE_COLOR } = getInkColor(inkColor);
     useEffect(() => {
         if (!STAMP_COLOR) return;
 
@@ -1313,7 +1324,7 @@ export default function SquareStamp() {
                                                             width={dateArea.width}
                                                             height={dateArea.height}
                                                             fill="white"
-                                                            stroke="#FF0000"
+                                                            stroke={DATE_COLOR}
                                                             strokeWidth="0.1"
                                                         />
 
@@ -1325,7 +1336,7 @@ export default function SquareStamp() {
                                                             dominantBaseline="middle"
                                                             fontSize={Math.min(dateArea.height * 0.6, 10)}
                                                             fontWeight="500"
-                                                            fill={STAMP_COLOR}
+                                                            fill={DATE_COLOR}
                                                         >
                                                             02.02.2025
                                                         </text>
