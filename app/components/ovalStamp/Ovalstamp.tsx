@@ -519,7 +519,7 @@ export default function Ovalstamp() {
             const previewFile = base64ToFile(previewBase64, "preview.png");
 
 
-            const pdf = new jsPDF("p", "mm", [stampMM.w, stampMM.h]);
+            const pdf = new jsPDF("l", "mm", [stampMM.w, stampMM.h]);
 
             pdf.addImage(
                 previewBase64,

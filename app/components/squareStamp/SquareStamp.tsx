@@ -833,7 +833,7 @@ export default function SquareStamp() {
 
             const imgData = canvas.toDataURL("image/png", 1.0);
 
-            const pdf = new jsPDF("p", "mm", [stampWidthMM, stampHeightMM]);
+            const pdf = new jsPDF("l", "mm", [stampWidthMM, stampHeightMM]);
 
             pdf.addImage(
                 imgData,
@@ -904,7 +904,7 @@ export default function SquareStamp() {
             }
 
             console.log("Saved successfully:", data);
-            // window.location.href = "https://stage5610.stempelfactory.de/checkout/cart";
+            window.location.href = "https://stage5610.stempelfactory.de/checkout/cart";
 
             // Optional redirect
             // window.location.href = `${process.env.NEXT_PUBLIC_SHOP_URL}/detail/${articleId}`;

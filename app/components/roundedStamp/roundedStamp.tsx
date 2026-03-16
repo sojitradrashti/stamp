@@ -479,7 +479,7 @@ export default function RoundStampe() {
 
             /* ================= GENERATE PDF FILE ================= */
 
-            const pdf = new jsPDF("p", "mm", [stampMM.w, stampMM.h]);
+            const pdf = new jsPDF("l", "mm", [stampMM.w, stampMM.h]);
 
             pdf.addImage(
                 previewBase64,
@@ -549,7 +549,7 @@ export default function RoundStampe() {
             const result = await response.json();
 
             console.log("Saved successfully:", result);
-            window.location.href = "https://stage5610.stempelfactory.de/checkout/cart";
+            // window.location.href = "https://stage5610.stempelfactory.de/checkout/cart";
 
             // Optional: redirect or return
             // router.push("/cart");
