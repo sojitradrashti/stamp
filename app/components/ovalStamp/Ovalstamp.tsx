@@ -1145,7 +1145,7 @@ export default function Ovalstamp() {
                                                                 cy={STAMP_H / 2}
                                                                 r={Math.min(STAMP_W, STAMP_H) / 2}
                                                                 fill="white"
-                                                                stroke={STAMP_COLOR}
+                                                                stroke="#FF0000"
                                                                 strokeWidth={0.1}
                                                             />
                                                         )}
@@ -1157,7 +1157,7 @@ export default function Ovalstamp() {
                                                                 rx={safeRx}
                                                                 ry={safeRy}
                                                                 fill="white"
-                                                                stroke={STAMP_COLOR}
+                                                                stroke="#FF0000"
                                                                 strokeWidth={stroke}
                                                             />
                                                         )}
@@ -1169,7 +1169,7 @@ export default function Ovalstamp() {
                                                                 width={STAMP_W}
                                                                 height={STAMP_H}
                                                                 fill="white"
-                                                                stroke={STAMP_COLOR}
+                                                                stroke="#FF0000"
                                                                 strokeWidth={0.1}
                                                             />
                                                         )}
@@ -1194,7 +1194,7 @@ export default function Ovalstamp() {
                                                                     y={dateArea.y}
                                                                     width={dateArea.w}
                                                                     height={dateArea.h}
-                                                                    stroke={DATE_COLOR}
+                                                                    stroke="#FF0000"
                                                                     strokeWidth="0.1"
                                                                     fill="white"
 

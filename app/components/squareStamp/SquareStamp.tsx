@@ -1297,7 +1297,7 @@ export default function SquareStamp() {
                                                 width={Math.max(0, STAMP_W - BORDER)}
                                                 height={Math.max(0, STAMP_H - BORDER)}
                                                 fill="white"
-                                                stroke={STAMP_COLOR}
+                                                stroke="#FF0000"
                                                 strokeWidth={BORDER}
                                                 shapeRendering="crispEdges"
                                             />

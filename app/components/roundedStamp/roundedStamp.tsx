@@ -549,7 +549,7 @@ export default function RoundStampe() {
             const result = await response.json();
 
             console.log("Saved successfully:", result);
-            // window.location.href = "https://stage5610.stempelfactory.de/checkout/cart";
+            window.location.href = "https://stage5610.stempelfactory.de/checkout/cart";
 
             // Optional: redirect or return
             // router.push("/cart");
@@ -1210,7 +1210,7 @@ export default function RoundStampe() {
                                                                 cy={STAMP_H / 2}
                                                                 r={radius}
                                                                 fill="white"
-                                                                stroke={STAMP_COLOR}
+                                                                stroke="#FF0000"
                                                                 strokeWidth={stroke}
                                                             />
 
@@ -1221,7 +1221,7 @@ export default function RoundStampe() {
                                                                 width={STAMP_W}
                                                                 height={STAMP_H}
                                                                 fill="white"
-                                                                stroke={STAMP_COLOR}
+                                                                stroke="#FF0000"
                                                                 strokeWidth={0.1}
                                                             />
                                                         )}
@@ -1246,7 +1246,7 @@ export default function RoundStampe() {
                                                                     width={dateArea.w}
                                                                     height={dateArea.h}
                                                                     fill="white"
-                                                                    stroke={DATE_COLOR}
+                                                                    stroke="#FF0000"
                                                                     strokeWidth="0.1"
                                                                 />
 
