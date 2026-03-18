@@ -978,7 +978,7 @@ export default function Ovalstamp() {
 
 
                 <div className=" items-start gap-4 ">
-                    <div className="relative w-fit md:px-0 lg:px-0 px-6 ">
+                    <div className="relative w-full md:px-0 lg:px-0 px-6 ">
                         <div className="flex md:flex-row  flex-col gap-4 lg:gap-0 justify-between px-3">
                             <div className="relative">
                                 {/* Top ruler */}
@@ -1549,7 +1549,7 @@ export default function Ovalstamp() {
 
                         </div>
 
-                        <div className="mt-[40px]">
+                        <div className="mt-[40px] ">
                             <div className="flex gap-3">
                                 <button onClick={() => setActiveTab("text")} className={`${tabClass("text")} w-[100px]`}>Text</button>
                                 <button onClick={() => setActiveTab("frame")} className={`${tabClass("frame")} w-[150px]`}>Rahmen</button>

@@ -3032,6 +3032,51 @@ function GraphicPanel({
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
+        if (file.type === "image/svg+xml") {
+            const reader = new FileReader();
+
+            reader.onload = async () => {
+                const svgText = await file.text();
+
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(svgText, "image/svg+xml");
+
+                // 🔥 COLOR CONVERSION
+                doc.querySelectorAll("*").forEach(el => {
+                    const fill = el.getAttribute("fill");
+                    const stroke = el.getAttribute("stroke");
+
+                    // replace only visible colors
+                    if (fill && fill !== "none") {
+                        el.setAttribute("fill", stampColor);
+                    }
+
+                    if (stroke && stroke !== "none") {
+                        el.setAttribute("stroke", stampColor);
+                    }
+
+                    // optional cleanup (very important for stamps)
+                    el.removeAttribute("style");
+                    el.removeAttribute("opacity");
+                });
+
+                const serializer = new XMLSerializer();
+                const newSvg = serializer.serializeToString(doc);
+
+                const base64 = `data:image/svg+xml;base64,${btoa(newSvg)}`;
+
+                onSelect({
+                    src: base64,
+                    width: 20,
+                    height: 20,
+                    x: (STAMP_W - 20) / 2,
+                    y: (STAMP_H - 20) / 2,
+                });
+            };
+
+            reader.readAsText(file); // 🔥 IMPORTANT (not DataURL)
+            return;
+        }
 
         const reader = new FileReader();
 
@@ -3583,6 +3628,7 @@ function ClipartPanel({
     const [selectedCategory, setSelectedCategory] = useState<ClipartCategory>(categories[0]);
 
     const handleSelect = async (src: string) => {
+        clearGraphic();
         const response = await fetch(src);
         let svg = await response.text();
 

@@ -28,6 +28,7 @@ export default function ClipartPanel({
     const [selectedCategory, setSelectedCategory] = useState<ClipartCategory>(categories[0]);
 
     const handleSelect = async (src: string) => {
+        clearGraphic();
         const response = await fetch(src);
         let svg = await response.text();
 
