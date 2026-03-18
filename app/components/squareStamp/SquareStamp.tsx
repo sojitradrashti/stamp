@@ -1150,7 +1150,7 @@ export default function SquareStamp() {
 
         setFrame(prev => ({
             ...prev,
-            frameColor: prev.frameColor ?? STAMP_COLOR
+            frameColor: STAMP_COLOR
         }));
 
     }, [STAMP_COLOR]);
@@ -1309,7 +1309,7 @@ export default function SquareStamp() {
                                                             frame={frame}
                                                             STAMP_W={frameWidth}
                                                             STAMP_H={frameHeight}
-                                                            color={frame.frameColor || STAMP_COLOR}
+                                                            color={STAMP_COLOR}
                                                         />
                                                     </g>)}
 

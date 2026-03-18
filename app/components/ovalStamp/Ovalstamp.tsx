@@ -889,7 +889,7 @@ export default function Ovalstamp() {
 
         setFrame(prev => ({
             ...prev,
-            frameColor: prev.frameColor ?? STAMP_COLOR
+            frameColor:STAMP_COLOR
         }));
 
     }, [STAMP_COLOR]);
@@ -1183,7 +1183,7 @@ export default function Ovalstamp() {
                                                             STAMP_W={STAMP_W}
                                                             STAMP_H={STAMP_H}
                                                             textHeight={circularTextHeight}
-                                                            color={frame.frameColor || STAMP_COLOR}
+                                                            color={STAMP_COLOR}
                                                         />
 
 

@@ -995,7 +995,7 @@ export default function RoundStampe() {
 
         setFrame(prev => ({
             ...prev,
-            frameColor: prev.frameColor ?? STAMP_COLOR
+            frameColor:STAMP_COLOR
         }));
 
     }, [STAMP_COLOR]);
@@ -1234,7 +1234,7 @@ export default function RoundStampe() {
                                                             STAMP_W={STAMP_W}
                                                             STAMP_H={STAMP_H}
                                                             textSafeRadius={textSafeRadius}
-                                                            color={frame.frameColor || STAMP_COLOR}
+                                                            color={STAMP_COLOR}
                                                         />
 
 
