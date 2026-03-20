@@ -269,7 +269,7 @@ text-sm
                                     }))
                                 }><FaItalic /></IconBtn>
                             <IconBtn disabled><FaUnderline /></IconBtn>
-                            <IconBtn disabled><FaCopy /></IconBtn>
+                            {/* <IconBtn disabled><FaCopy /></IconBtn> */}
                         </div>
 
                         <div className="p-2 flex gap-1">
@@ -415,7 +415,7 @@ text-sm
                                     }))
                                 }><FaItalic /></IconBtn>
                             <IconBtn disabled><FaUnderline /></IconBtn>
-                            <IconBtn disabled><FaCopy /></IconBtn>
+                            {/* <IconBtn disabled><FaCopy /></IconBtn> */}
                         </div>
                         <div className="p-2 flex gap-1">
                             <IconBtn active={bottomRound.align === "left"}
@@ -553,7 +553,7 @@ ${index !== 0 ? "md:border-t border-gray-300 mt-2" : ""}
                                 <IconBtn active={line.bold} onClick={() => { const copy = [...lines]; copy[index].bold = !copy[index].bold; setLines(copy); }}><FaBold /></IconBtn>
                                 <IconBtn active={line.italic} onClick={() => { const copy = [...lines]; copy[index].italic = !copy[index].italic; setLines(copy); }}><FaItalic /></IconBtn>
                                 <IconBtn active={line.underline} onClick={() => { const copy = [...lines]; copy[index].underline = !copy[index].underline; setLines(copy); }}><FaUnderline /></IconBtn>
-                                <IconBtn active={line.inverted} onClick={() => { const copy = [...lines]; copy[index].inverted = !copy[index].inverted; setLines(copy); }}><FaCopy /></IconBtn>
+                                {/* <IconBtn active={line.inverted} onClick={() => { const copy = [...lines]; copy[index].inverted = !copy[index].inverted; setLines(copy); }}><FaCopy /></IconBtn> */}
                             </div>
 
                             <div className="p-2 flex gap-1">

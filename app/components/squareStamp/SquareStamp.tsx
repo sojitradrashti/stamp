@@ -2385,7 +2385,7 @@ ${index !== 0 ? "md:border-t border-gray-300 mt-2" : ""}
                                     <FaUnderline />
                                 </IconBtn>
 
-                                <IconBtn
+                                {/* <IconBtn
                                     active={line.inverted}
                                     onClick={() => {
                                         const copy = [...lines];
@@ -2394,7 +2394,7 @@ ${index !== 0 ? "md:border-t border-gray-300 mt-2" : ""}
                                     }}
                                 >
                                     <FaCopy />
-                                </IconBtn>
+                                </IconBtn> */}
 
                             </div>
 
