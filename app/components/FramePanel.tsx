@@ -12,7 +12,7 @@ export default function FramePanel({
     frame: FrameConfig;
     setFrame: React.Dispatch<React.SetStateAction<FrameConfig>>;
 }) {
-    const MIN_STRENGTH = 0.6;
+    const MIN_STRENGTH = 0.2;
     const MAX_STRENGTH = 8;
     const STEP = 0.2;
     return (

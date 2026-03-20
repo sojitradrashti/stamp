@@ -1211,18 +1211,18 @@ export default function SquareStamp() {
     }, [STAMP_COLOR]);
 
     const handleBackToShop = () => {
-    const confirmLeave = confirm(
-        "Ihr aktuelles Design wird nicht gespeichert. Möchten Sie fortfahren?"
-    );
+        const confirmLeave = confirm(
+            "Ihr aktuelles Design wird nicht gespeichert. Möchten Sie fortfahren?"
+        );
 
-    if (!confirmLeave) return;
+        if (!confirmLeave) return;
 
-    if (document.referrer && document.referrer !== window.location.href) {
-        window.location.href = document.referrer;
-    } else {
-        window.history.back();
-    }
-};
+        if (document.referrer && document.referrer !== window.location.href) {
+            window.location.href = document.referrer;
+        } else {
+            window.history.back();
+        }
+    };
 
     return (
         <>
@@ -1270,19 +1270,18 @@ export default function SquareStamp() {
 
 
                         </div>
-                       
+
                     </div>
 
 
 
 
                     <div className="flex lg:flex-row  flex-col gap-4 lg:gap-0 justify-between">
-                        <div className="relative w-fit mmd:px-0 lg:px-0 px-6  ">
+                        <div className="relative w-fit md:px-0 lg:px-0 px-6  ">
 
                             {/* TOP RULER */}
-                            <div className=" relative ml-3.5 "
-                                style={{ width: `${CANVAS_W * scale}px` }}>
-
+                            <div className="relative ml-[8.5px]"
+                                style={{ width: `${(CANVAS_W + MM_PX) * scale}px` }}>
 
                                 {/* TICKS */}
                                 <div className="flex h-full items-end ">
@@ -1376,15 +1375,14 @@ export default function SquareStamp() {
 
 
                                             <rect
-                                                x={BORDER / 2}
-                                                y={BORDER / 2}
-                                                width={Math.max(0, STAMP_W - BORDER)}
-                                                height={Math.max(0, STAMP_H - BORDER)}
+                                                x={BORDER}
+                                                y={BORDER}
+                                                width={Math.max(0, STAMP_W - BORDER * 2)}
+                                                height={Math.max(0, STAMP_H - BORDER * 2)}
                                                 fill="white"
                                                 stroke="#FF0000"
                                                 strokeWidth={BORDER}
                                                 shapeRendering="crispEdges"
-                                                vectorEffect="non-scaling-stroke"
                                             />
 
                                             <g clipPath="url(#contentClip)">
@@ -2654,7 +2652,7 @@ function FramePanel({
                             onClick={() =>
                                 setFrame(f => ({
                                     ...f,
-                                    strength: Math.max(0.2, f.strength - 1),
+                                    strength: Math.max(0.2, parseFloat((f.strength - 0.2).toFixed(1))),
                                 }))
                             }
                         >
@@ -2666,7 +2664,7 @@ function FramePanel({
                             onClick={() =>
                                 setFrame(f => ({
                                     ...f,
-                                    strength: f.strength + 1,
+                                    strength: parseFloat((f.strength + 0.2).toFixed(1)),
                                 }))
                             }
                         >
