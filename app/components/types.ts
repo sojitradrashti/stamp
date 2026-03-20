@@ -217,7 +217,7 @@ export const CLIPART_DATA = {
         "/assets/clipart/flowers-5.svg",
         "/assets/clipart/flowers-6.svg",
     ],
-    Komisch: [
+    Funny: [
         "/assets/clipart/comic-1.svg",
         "/assets/clipart/comic-2.svg",
         "/assets/clipart/comic-3.svg",

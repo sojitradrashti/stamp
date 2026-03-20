@@ -24,7 +24,7 @@ export default function FramePanel({
 
                     <h3 className="font-semibold">Runder Rahmen außen</h3>
 
-                    <Row label="Aktiviert:">
+                    <Row label="Aktiv:">
                         <ToggleBtn
                             active={frame.outerEnabled}
                             onClick={() => setFrame(f => ({ ...f, outerEnabled: true }))}

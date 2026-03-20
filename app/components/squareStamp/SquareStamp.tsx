@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { FaBold, FaCaretDown, FaCopy, FaItalic, FaUnderline } from "react-icons/fa";
 import { MdFormatAlignCenter, MdFormatAlignLeft, MdFormatAlignRight } from "react-icons/md";
 import { useStampIntegration } from "../../lib/useStampIntegration";
+import { FaArrowLeft } from "react-icons/fa";
 
 
 
@@ -159,7 +160,7 @@ const CLIPART_DATA = {
         "/assets/clipart/flowers-5.svg",
         "/assets/clipart/flowers-6.svg",
     ],
-    Komisch: [
+    Funny: [
         "/assets/clipart/comic-1.svg",
         "/assets/clipart/comic-2.svg",
         "/assets/clipart/comic-3.svg",
@@ -409,7 +410,9 @@ export default function SquareStamp() {
         articleName,
         orderNumber,
         inkColor,
-        housingColor
+        housingColor,
+        returnUrl,
+        
 
     } = useStampIntegration();
 
@@ -1114,7 +1117,7 @@ export default function SquareStamp() {
         }
     }
 
-    const BORDER = 0.4;
+    const BORDER = 0.2;
 
     const getInkColor = (color?: string | null) => {
         switch (color) {
@@ -1155,14 +1158,37 @@ export default function SquareStamp() {
 
     }, [STAMP_COLOR]);
 
+    const handleBackToShop = () => {
+        // Optional: confirmation if user has changes
+        const confirmLeave = confirm(
+            "Your current design will not be saved. Do you want to continue?"
+        );
+
+        if (!confirmLeave) return;
+
+        window.location.href = "https://stage5610.stempelfactory.de/";
+    };
+
     return (
         <>
             <div className="">
                 <div className="mx-auto  lg:max-w-5xl xl:max-w-6xl md:max-w-3xl sm:px-3 px-3 md:px-4 lg:px-8 xl:px-8 py-[40px]">
                     <div className="flex justify-between items-center gap-0 mb-6">
-                        <h1 className="lg:text-[40px] md:text-[30px] text-[18px]
-                    font-medium text-blue-900 md:mb-4  leading-[100%] w-[50%]">Holzstempel – Gestalten Sie Ihren eigenen Stempel
-                        </h1>
+                        <div className="flex flex-col  gap-5">
+                            <button
+                                onClick={handleBackToShop}
+                                className="bg-gray-200 text-blue-900 px-3 lg:py-3 md:py-3 py-3
+                                lg:text-[16px] md:text-[14px] text-[12px] rounded-full w-fit
+                                flex items-center gap-2">
+                                <FaArrowLeft className="text-[16px]" />
+
+                            </button>
+                            <h1 className="lg:text-[30px] md:text-[30px] text-[18px] w-full
+                    font-medium text-blue-900 md:mb-4  leading-[100%] w-[50%]">{articleName}
+                            </h1>
+
+
+                        </div>
                         <div className=" mt-3 md:mt-0  flex-col  gap-2 flex xl:flex-row h-fit">
                             <button
                                 onClick={handlePrintPDF}
@@ -1196,7 +1222,7 @@ export default function SquareStamp() {
                         <div className="relative w-fit mmd:px-0 lg:px-0 px-6  ">
 
                             {/* TOP RULER */}
-                            <div className=" relative ml-3 "
+                            <div className=" relative ml-3.5 "
                                 style={{ width: `${CANVAS_W * scale}px` }}>
 
 
@@ -1300,6 +1326,7 @@ export default function SquareStamp() {
                                                 stroke="#FF0000"
                                                 strokeWidth={BORDER}
                                                 shapeRendering="crispEdges"
+                                                vectorEffect="non-scaling-stroke"
                                             />
 
                                             <g clipPath="url(#contentClip)">
@@ -1324,8 +1351,8 @@ export default function SquareStamp() {
                                                             width={dateArea.width}
                                                             height={dateArea.height}
                                                             fill="white"
-                                                            stroke={DATE_COLOR}
-                                                            strokeWidth="0.1"
+                                                            stroke="#FF0000"
+                                                            strokeWidth={BORDER}
                                                         />
 
                                                         {/* DATE TEXT */}
@@ -2064,7 +2091,8 @@ function TextPanel({
                                         )
                                     )
                                 }
-                                className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px] rounded-[5px] flex justify-center">
+                                className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px] 
+                                rounded-[5px] flex justify-center items-center">
                                 <Image src="/assets/Linear/Arrows/left.svg"
                                     alt="left" width={10} height={10} className="lg:w-[10px] md:w-[8px]" />
                             </button>
@@ -2079,7 +2107,7 @@ function TextPanel({
                                     }))
                                 }
                                 className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
-                                 rounded-[5px] flex justify-center">
+                                 rounded-[5px] flex justify-center items-center">
                                 <div className="flex leading-none">
 
                                     <Image src="/assets/Linear/Arrows/right.svg"
@@ -2105,7 +2133,7 @@ function TextPanel({
                                     )
                                 }
                                 className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
-                                 rounded-[5px] flex justify-center">
+                                 rounded-[5px] flex justify-center items-center">
                                 <Image src="/assets/Linear/Arrows/right.svg"
                                     alt="left" width={10} height={10} className="lg:w-[10px] md:w-[8px]" />
                             </button>
@@ -2126,7 +2154,7 @@ function TextPanel({
                                     )
                                 }
                                 className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
-                                 rounded-[5px] flex justify-center">
+                                 rounded-[5px] flex justify-center items-center">
                                 <Image src="/assets/Linear/Arrows/top.svg"
                                     alt="left" width={15} height={15} className="lg:w-[15px] md:w-[12px]" />
                             </button>
@@ -2141,7 +2169,7 @@ function TextPanel({
                                     }))
                                 }
                                 className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
-                                 rounded-[5px] flex flex-col justify-center">
+                                 rounded-[5px] flex flex-col justify-center items-center">
                                 <div className="flex flex-col leading-none  items-center">
 
                                     <Image src="/assets/Linear/Arrows/bottom.svg"
@@ -2554,7 +2582,7 @@ function FramePanel({
                 <div className="flex flex-col gap-4">
 
                     {/* Activated */}
-                    <Row label="Activated:">
+                    <Row label="Aktiv:">
                         <ToggleBtn active={frame.enabled}
                             onClick={() => setFrame(f => ({ ...f, enabled: true }))}>Ja</ToggleBtn>
                         <ToggleBtn active={!frame.enabled}

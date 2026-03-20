@@ -12,8 +12,7 @@ export function useStampIntegration() {
   const searchParams = useSearchParams();
 
   const articleId = searchParams.get("articleId");
-
-
+  const returnUrl = searchParams.get("returnUrl")
   const designUUID = searchParams.get("designUUID");
 
 
@@ -39,6 +38,7 @@ export function useStampIntegration() {
   const [variant, setVariant] = useState<number | null>(null);
   const [inkColor, setInkColor] = useState<string | null>(null);
   const [housingColor, setHousingColor] = useState<string | null>(null);
+  
 
   //  Generate sessionId once
   useEffect(() => {
@@ -147,7 +147,8 @@ export function useStampIntegration() {
     orderNumber,
     orderNumberParam,
     inkColor,
-    housingColor
+    housingColor,
+    returnUrl,
 
   };
 }

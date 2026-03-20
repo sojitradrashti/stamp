@@ -16,6 +16,7 @@ import { getFrameGeometry } from "../frameGeometry";
 import { getOvalRingCenter } from "../frameovalgeometry";
 import { useStampIntegration } from "../../lib/useStampIntegration";
 import { Suspense } from "react";
+import { FaArrowLeft } from "react-icons/fa";
 
 export const dynamic = "force-dynamic";
 
@@ -62,7 +63,8 @@ export default function Ovalstamp() {
         orderNumber,
         articleName,
         inkColor,
-        housingColor
+        housingColor,
+        returnUrl,
     } = useStampIntegration();
     const [frame, setFrame] = useState<FrameConfig>({
         strength: 1,
@@ -591,7 +593,15 @@ export default function Ovalstamp() {
             const result = await response.json();
 
             console.log("Saved successfully:", result);
-            window.location.href = "https://stage5610.stempelfactory.de/checkout/cart";
+
+            if (returnUrl) {
+                const finalReturnUrl = new URL(returnUrl, window.location.origin);
+                finalReturnUrl.searchParams.set("designUUID", result.designUUID || designUUID);
+                finalReturnUrl.searchParams.set("ordernumber", orderNumber || "");
+                window.location.href = finalReturnUrl.toString();
+            } else {
+                window.location.href = "https://stage5610.stempelfactory.de/checkout/cart";
+            }
 
             // Optional: redirect or return
             // router.push("/cart");
@@ -889,18 +899,41 @@ export default function Ovalstamp() {
 
         setFrame(prev => ({
             ...prev,
-            frameColor:STAMP_COLOR
+            frameColor: STAMP_COLOR
         }));
 
     }, [STAMP_COLOR]);
+
+    const handleBackToShop = () => {
+        // Optional: confirmation if user has changes
+        const confirmLeave = confirm(
+            "Your current design will not be saved. Do you want to continue?"
+        );
+
+        if (!confirmLeave) return;
+
+        window.location.href = "https://stage5610.stempelfactory.de/";
+    };
 
     return (
         <Suspense fallback={<div></div>}>
             <div className="mx-auto  lg:max-w-5xl xl:max-w-6xl md:max-w-3xl sm:px-3 px-3 md:px-4 lg:px-8 xl:px-8 py-[40px]">
                 <div className="flex justify-between items-center gap-0 mb-6">
-                    <h1 className="lg:text-[40px] md:text-[30px] text-[18px]
-                    font-medium text-blue-900 md:mb-4  leading-[100%] w-[50%]">Holzstempel – Gestalten Sie Ihren eigenen Stempel
-                    </h1>
+                    <div className="flex flex-col  gap-5">
+                        <button
+                            onClick={handleBackToShop}
+                            className="bg-gray-200 text-blue-900 px-3 lg:py-3 md:py-3 py-3
+                                                                      lg:text-[16px] md:text-[14px] text-[12px] rounded-full w-fit
+                                                                      flex items-center gap-2">
+                            <FaArrowLeft className="text-[16px]" />
+
+                        </button>
+                        <h1 className="lg:text-[30px] md:text-[30px] text-[18px] w-full
+                                                          font-medium text-blue-900 md:mb-4  leading-[100%] w-[50%]">{articleName}
+                        </h1>
+
+
+                    </div>
                     <div className=" mt-3 md:mt-0  flex-col  gap-2 flex xl:flex-row h-fit">
                         <button
                             onClick={handlePrintPDF}
