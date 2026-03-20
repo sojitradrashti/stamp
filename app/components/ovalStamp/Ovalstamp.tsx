@@ -669,29 +669,55 @@ export default function Ovalstamp() {
     }, [scale, STAMP_W, STAMP_H]);
 
     useEffect(() => {
-        if (!stampMM.w || !stampMM.h) return;
+        if (!stampMM.w || !BASE_W) return;
 
-        const biggestSide = Math.max(stampMM.w, stampMM.h);
+        let newMax = 375;
 
-        let newMax = 375;   // default
+        if (stampMM.w >= 60) newMax = 175;
+        if (stampMM.w <= 20) newMax = 935;
 
-        if (biggestSide >= 60) {
-            newMax = 175;
-        }
-
-        if (biggestSide <= 20) {
-            newMax = 935;
+        // On mobile, cap zoom so stamp fits screen width
+        const isMobile = window.innerWidth < 768;
+        if (isMobile) {
+            const containerWidth = window.innerWidth - 80; // 80px for ruler + padding
+            const fitZoom = Math.floor((containerWidth / BASE_W) * 100);
+            newMax = Math.min(newMax, Math.max(fitZoom, MIN_ZOOM));
         }
 
         setMaxZoom(newMax);
 
         setZoom(prev => {
-            if (prev > newMax) return newMax;
-            if (prev < MIN_ZOOM) return MIN_ZOOM;
-            return prev;
+            const clamped = Math.min(prev, newMax);
+            if (isMobile) {
+                // default to fit zoom on mobile
+                const containerWidth = window.innerWidth - 80;
+                const fitZoom = Math.floor((containerWidth / BASE_W) * 100);
+                return Math.max(Math.min(fitZoom, newMax), MIN_ZOOM);
+            }
+            return Math.max(clamped, MIN_ZOOM);
         });
 
-    }, [stampMM.w, stampMM.h]);
+    }, [stampMM.w, BASE_W]);
+
+    useEffect(() => {
+        if (!BASE_W) return;
+
+        const handleResize = () => {
+            if (window.innerWidth >= 768) return;
+
+            const containerWidth = window.innerWidth - 80;
+            const fitZoom = Math.max(
+                Math.floor((containerWidth / BASE_W) * 100),
+                MIN_ZOOM
+            );
+
+            setMaxZoom(fitZoom);
+            setZoom(fitZoom);
+        };
+
+        window.addEventListener("resize", handleResize);
+        return () => window.removeEventListener("resize", handleResize);
+    }, [BASE_W]);
 
 
 
@@ -905,59 +931,62 @@ export default function Ovalstamp() {
     }, [STAMP_COLOR]);
 
     const handleBackToShop = () => {
-        // Optional: confirmation if user has changes
-        const confirmLeave = confirm(
-            "Your current design will not be saved. Do you want to continue?"
-        );
+    const confirmLeave = confirm(
+        "Ihr aktuelles Design wird nicht gespeichert. Möchten Sie fortfahren?"
+    );
 
-        if (!confirmLeave) return;
+    if (!confirmLeave) return;
 
-        window.location.href = "https://stage5610.stempelfactory.de/";
-    };
+    if (document.referrer && document.referrer !== window.location.href) {
+        window.location.href = document.referrer;
+    } else {
+        window.history.back();
+    }
+};
 
     return (
         <Suspense fallback={<div></div>}>
             <div className="mx-auto  lg:max-w-5xl xl:max-w-6xl md:max-w-3xl sm:px-3 px-3 md:px-4 lg:px-8 xl:px-8 py-[40px]">
-                <div className="flex justify-between items-center gap-0 mb-6">
-                    <div className="flex flex-col  gap-5">
+                <div className="flex flex-col  gap-5 ">
+                    <div className="flex justify-between items-center w-full ">
                         <button
                             onClick={handleBackToShop}
                             className="bg-gray-200 text-blue-900 px-3 lg:py-3 md:py-3 py-3
-                                                                      lg:text-[16px] md:text-[14px] text-[12px] rounded-full w-fit
-                                                                      flex items-center gap-2">
+                                lg:text-[16px] md:text-[14px] text-[12px] rounded-full w-fit
+                                flex items-center gap-2">
                             <FaArrowLeft className="text-[16px]" />
 
                         </button>
-                        <h1 className="lg:text-[30px] md:text-[30px] text-[18px] w-full
-                                                          font-medium text-blue-900 md:mb-4  leading-[100%] w-[50%]">{articleName}
-                        </h1>
-
-
-                    </div>
-                    <div className=" mt-3 md:mt-0  flex-col  gap-2 flex xl:flex-row h-fit">
-                        <button
-                            onClick={handlePrintPDF}
-                            className="bg-blue-900 text-white px-4 lg:py-2 md:py-2 py-1
+                        <div className=" mt-3 md:mt-0  flex-col  gap-2 flex xl:flex-row h-fit">
+                            <button
+                                onClick={handlePrintPDF}
+                                className="bg-blue-900 text-white px-4 lg:py-2 md:py-2 py-1
                                  lg:text-[16px] md:text-[14px] text-[12px] rounded-lg md:ml-0 w-fit">
 
-                            Stempel drucken (PDF)
-                        </button>
-                        <button
-                            disabled={saving}
-                            onClick={handleSaveAndReturn}
-                            className="bg-green-700 text-white px-7 lg:py-2 md:py-2 py-1 rounded-lg md:ml-0
+                                Stempel drucken (PDF)
+                            </button>
+                            <button
+                                disabled={saving}
+                                onClick={handleSaveAndReturn}
+                                className="bg-green-700 text-white px-7 lg:py-2 md:py-2 py-1 rounded-lg md:ml-0
                                 flex items-center justify-center gap-2 lg:text-[16px] md:text-[14px] text-[12px]
                                 disabled:opacity-60 disabled:cursor-not-allowed w-fit">
-                            {saving ? (
-                                <>
-                                    <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                                {saving ? (
+                                    <>
+                                        <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
 
-                                </>
-                            ) : (
-                                "Speichern und beenden"
-                            )}
-                        </button>
+                                    </>
+                                ) : (
+                                    "Speichern und beenden"
+                                )}
+                            </button>
+                        </div>
                     </div>
+                    <h1 className="lg:text-[30px] md:text-[30px] text-[18px] w-full mb-7
+                    font-medium text-blue-900 md:mb-4  leading-[100%] w-[50%]">{articleName}
+                    </h1>
+
+
                 </div>
 
                 {/* <div className="flex gap-6 items-center mb-6">
