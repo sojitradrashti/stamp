@@ -326,7 +326,7 @@ export default function SquareStamp() {
 
     const MIN_ZOOM = 25;
     const STEP = 25;
-    const [maxZoom, setMaxZoom] = useState(360);
+    const [maxZoom, setMaxZoom] = useState(375);
 
 
     // Base sizes
@@ -751,7 +751,7 @@ export default function SquareStamp() {
         // Calculate zoom that fits stamp within screen
         const fitZoom = Math.floor((containerWidth / BASE_W) * 100);
 
-        let newMax = 360;
+        let newMax = 375;
 
         if (stampWidthMM >= 60) {
             newMax = 175;
@@ -1292,37 +1292,48 @@ export default function SquareStamp() {
         const hCanvas = rulerHRef.current;
         if (hCanvas && stampWidthMM > 0) {
             const baseW = stampWidthMM * MM_TO_PX_CONST;
-            const totalW = Math.ceil(baseW * scale);   // ← full scaled width
+            const totalW = Math.ceil(baseW * scale) + 2; // ← +2px buffer so last tick never clips
+
+            const RULER_H = 32;
 
             hCanvas.style.width = totalW + 'px';
-            hCanvas.style.height = '24px';
+            hCanvas.style.height = RULER_H + 'px';
             hCanvas.width = totalW * dpr;
-            hCanvas.height = 24 * dpr;
+            hCanvas.height = RULER_H * dpr;
 
             const ctx = hCanvas.getContext('2d')!;
             ctx.resetTransform();
             if (dpr !== 1) ctx.scale(dpr, dpr);
-            ctx.clearRect(0, 0, totalW, 24);
+            ctx.clearRect(0, 0, totalW, RULER_H);
 
             ctx.strokeStyle = '#1e3a6e';
             ctx.fillStyle = '#1e3a6e';
             ctx.font = '9px -apple-system, system-ui, sans-serif';
-            ctx.textAlign = 'center';
             ctx.lineWidth = 1;
 
-            const tickPx = MM_TO_PX_CONST * scale;   // ← pixels per 1mm at current zoom
+            const tickPx = MM_TO_PX_CONST * scale;
 
             for (let i = 0; i <= stampWidthMM; i++) {
-                const x = Math.round(i * tickPx) + 0.5;
+                // ← removed +0.5 offset — it was pushing last tick outside canvas
+                const x = Math.round(i * tickPx);
                 const tickH = i % 10 === 0 ? 14 : i % 5 === 0 ? 9 : 5;
 
                 ctx.beginPath();
-                ctx.moveTo(x, 24);
-                ctx.lineTo(x, 24 - tickH);
+                ctx.moveTo(x, RULER_H);
+                ctx.lineTo(x, RULER_H - tickH);
                 ctx.stroke();
 
                 if (i % 10 === 0 && i > 0) {
-                    ctx.fillText(String(i), x, 10);
+                    const label = String(i);
+                    const labelW = ctx.measureText(label).width;
+                    const isNearEnd = x + labelW / 2 > totalW - 4;
+
+                    ctx.textAlign = isNearEnd ? 'right' : 'center';
+                    ctx.fillText(
+                        label,
+                        isNearEnd ? totalW - 2 : x,
+                        RULER_H - tickH - 3
+                    );
                 }
             }
         }
@@ -1331,7 +1342,7 @@ export default function SquareStamp() {
         const vCanvas = rulerVRef.current;
         if (vCanvas && stampHeightMM > 0) {
             const baseH = stampHeightMM * MM_TO_PX_CONST;
-            const totalH = Math.ceil(baseH * scale);   // ← full scaled height
+            const totalH = Math.ceil(baseH * scale) + 2; // ← +2px buffer
 
             vCanvas.style.width = '24px';
             vCanvas.style.height = totalH + 'px';
@@ -1346,13 +1357,14 @@ export default function SquareStamp() {
             ctx.strokeStyle = '#1e3a6e';
             ctx.fillStyle = '#1e3a6e';
             ctx.lineWidth = 1;
-            ctx.font = '10px -apple-system, system-ui, sans-serif';
+            ctx.font = '9px -apple-system, system-ui, sans-serif';
 
-            const tickPx = MM_TO_PX_CONST * scale;   // ← pixels per 1mm at current zoom
+            const tickPx = MM_TO_PX_CONST * scale;
 
             for (let i = 0; i <= stampHeightMM; i++) {
-                const y = Math.round(i * tickPx) + 0.3;
-                const tickW = i % 10 === 0 ? 14 : i % 5 === 0 ? 6 : 5;
+                // ← removed +0.3 offset — same reason
+                const y = Math.round(i * tickPx);
+                const tickW = i % 10 === 0 ? 14 : i % 5 === 0 ? 9 : 5;
 
                 ctx.beginPath();
                 ctx.moveTo(24, y);
@@ -1361,7 +1373,7 @@ export default function SquareStamp() {
 
                 if (i % 10 === 0 && i > 0) {
                     ctx.save();
-                    ctx.translate(11, y - 1);
+                    ctx.translate(10, y - 4);
                     ctx.rotate(-Math.PI / 2);
                     ctx.textAlign = 'center';
                     ctx.fillText(String(i), 0, 0);
@@ -1430,10 +1442,10 @@ export default function SquareStamp() {
 
                             {/* Top ruler row: corner spacer + horizontal canvas ruler */}
                             <div style={{ display: "flex", flexDirection: "row" }}>
-                                <div style={{ width: 24, height: 24, flexShrink: 0 }} />
+                                <div style={{ width: 24, height: 32, flexShrink: 0 }} />
                                 <canvas
                                     ref={rulerHRef}
-                                    style={{ display: "block", height: 24 }}
+                                    style={{ display: "block", height: 32 }}
                                 />
                             </div>
 
@@ -1453,7 +1465,7 @@ export default function SquareStamp() {
                                         height: scaledH,
                                         position: "relative",
                                     }}
-                                className="">
+                                    className="">
                                     <div
                                         style={{
                                             transform: `scale(${scale})`,
