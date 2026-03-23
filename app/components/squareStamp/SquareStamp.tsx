@@ -945,7 +945,15 @@ export default function SquareStamp() {
             }
 
             console.log("Saved successfully:", data);
-            window.location.href = "https://stage5610.stempelfactory.de/checkout/cart";
+
+            if (returnUrl) {
+                const finalReturnUrl = new URL(returnUrl, window.location.origin);
+                finalReturnUrl.searchParams.set("designUUID", data.designUUID || designUUID);
+                finalReturnUrl.searchParams.set("ordernumber", orderNumber || "");
+                window.location.href = finalReturnUrl.toString();
+            } else {
+                window.location.href = "https://stage5610.stempelfactory.de/checkout/cart";
+            }
 
             // Optional redirect
             // window.location.href = `${process.env.NEXT_PUBLIC_SHOP_URL}/detail/${articleId}`;

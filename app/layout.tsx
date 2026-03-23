@@ -12,7 +12,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="de">
       <head>
         <meta name="author" content="Toenges GmbH" />
         <meta name="robots" content="noindex, nofollow" />
