@@ -104,7 +104,7 @@ export default function TextPanel({
                                         x: 0,
                                     }))
                                 }
-                                className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px] rounded-[5px] flex justify-center">
+                                className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px] rounded-[5px] flex justify-center items-center">
                                 <Image src="/assets/Linear/Arrows/left.svg"
                                     alt="left" width={10} height={10} className="lg:w-[10px] md:w-[8px]" />
                             </button>
@@ -118,7 +118,7 @@ export default function TextPanel({
                                     }))
                                 }
                                 className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
-                                 rounded-[5px] flex justify-center">
+                                 rounded-[5px] flex justify-center items-center">
                                 <div className="flex leading-none">
 
                                     <Image src="/assets/Linear/Arrows/right.svg"
@@ -137,7 +137,7 @@ export default function TextPanel({
                                     }))
                                 }
                                 className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
-                                 rounded-[5px] flex justify-center">
+                                 rounded-[5px] flex justify-center items-center">
                                 <Image src="/assets/Linear/Arrows/right.svg"
                                     alt="left" width={10} height={10} className="lg:w-[10px] md:w-[8px]" />
                             </button>
@@ -151,7 +151,7 @@ export default function TextPanel({
                                     }))
                                 }
                                 className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
-                                 rounded-[5px] flex justify-center">
+                                 rounded-[5px] flex justify-center items-center">
                                 <Image src="/assets/Linear/Arrows/top.svg"
                                     alt="left" width={15} height={15} className="lg:w-[15px] md:w-[12px]" />
                             </button>
@@ -165,7 +165,7 @@ export default function TextPanel({
                                     }))
                                 }
                                 className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
-                                 rounded-[5px] flex flex-col justify-center">
+                                 rounded-[5px] flex flex-col justify-center items-center">
                                 <div className="flex flex-col leading-none  items-center">
 
                                     <Image src="/assets/Linear/Arrows/bottom.svg"
@@ -183,7 +183,7 @@ export default function TextPanel({
                                         y: -(ONE_MM_PX + 1)
                                     }))
                                 }
-                                className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px] rounded-[5px] flex justify-center">
+                                className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px] rounded-[5px] flex justify-center items-center">
                                 <Image src="/assets/Linear/Arrows/bottom.svg"
                                     alt="left" width={15} height={15} className="lg:w-[15px] md:w-[12px]" />
                             </button>
