@@ -1218,6 +1218,31 @@ export default function SquareStamp() {
 
     }, [STAMP_COLOR]);
 
+    // Capture referrer immediately on page load
+    const [storedReferrer] = useState(() => {
+        if (typeof window === "undefined") return null;
+
+        // Check URL params first
+        const params = new URLSearchParams(window.location.search);
+        const paramUrl = params.get("returnUrl") || params.get("return_url") || params.get("redirect");
+        if (paramUrl) return decodeURIComponent(paramUrl);
+
+        // Store sessionStorage on first load so it survives re-renders
+        const stored = sessionStorage.getItem("stampReturnUrl");
+        if (stored) return stored;
+
+        // Capture referrer if it's from the shop (not the configurator itself)
+        const referrer = document.referrer;
+        const currentHost = window.location.hostname;
+
+        if (referrer && !referrer.includes(window.location.pathname)) {
+            sessionStorage.setItem("stampReturnUrl", referrer);
+            return referrer;
+        }
+
+        return null;
+    });
+
     const handleBackToShop = () => {
         const confirmLeave = confirm(
             "Ihr aktuelles Design wird nicht gespeichert. Möchten Sie fortfahren?"
@@ -1225,31 +1250,21 @@ export default function SquareStamp() {
 
         if (!confirmLeave) return;
 
-        // 1. Try returnUrl from query params (plugin should pass this)
-        const params = new URLSearchParams(window.location.search);
-        const returnUrlParam = params.get("returnUrl") || params.get("return_url") || params.get("redirect");
+        // Clear stored URL after using it
+        sessionStorage.removeItem("stampReturnUrl");
 
-        if (returnUrlParam) {
-            window.location.href = decodeURIComponent(returnUrlParam);
+        if (storedReferrer) {
+            window.location.href = storedReferrer;
             return;
         }
 
-        // 2. Try returnUrl from API response
         if (returnUrl) {
             window.location.href = returnUrl;
             return;
         }
 
-        // 3. Fallback to browser referrer
-        if (document.referrer && document.referrer !== window.location.href) {
-            window.location.href = document.referrer;
-            return;
-        }
-
-        // 4. Last resort
         window.history.back();
     };
-
     const imageOverlapsDate = (() => {
         const img = graphicImage || clipartImage;
         if (!img || !dateArea) return false;
