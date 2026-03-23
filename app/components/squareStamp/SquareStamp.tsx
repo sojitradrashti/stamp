@@ -1225,11 +1225,29 @@ export default function SquareStamp() {
 
         if (!confirmLeave) return;
 
+        // 1. Try returnUrl from query params (plugin should pass this)
+        const params = new URLSearchParams(window.location.search);
+        const returnUrlParam = params.get("returnUrl") || params.get("return_url") || params.get("redirect");
+
+        if (returnUrlParam) {
+            window.location.href = decodeURIComponent(returnUrlParam);
+            return;
+        }
+
+        // 2. Try returnUrl from API response
+        if (returnUrl) {
+            window.location.href = returnUrl;
+            return;
+        }
+
+        // 3. Fallback to browser referrer
         if (document.referrer && document.referrer !== window.location.href) {
             window.location.href = document.referrer;
-        } else {
-            window.history.back();
+            return;
         }
+
+        // 4. Last resort
+        window.history.back();
     };
 
     const imageOverlapsDate = (() => {
