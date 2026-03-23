@@ -3171,21 +3171,21 @@ function GraphicPanel({
                     height: 20,
                     x: (() => {
                         if (!dateArea) return (STAMP_W - 20) / 2;
-                        // date on left → place image to the right of date
-                        if (dateArea.x < STAMP_W * 0.3) return dateArea.x + dateArea.width + 5;
-                        // date on right → place image to the left of date
-                        if (dateArea.x > STAMP_W * 0.5) return dateArea.x - 25;
-                        // date center/top/bottom → center horizontally
+                        // date on left → place to the right of date area
+                        if (dateArea.x === 0) return dateArea.width + 5;
+                        // date on right → place to the left of date area
+                        if (dateArea.x > STAMP_W * 0.6) return dateArea.x - 25;
+                        // date top/bottom/center → center horizontally
                         return (STAMP_W - 20) / 2;
                     })(),
                     y: (() => {
                         if (!dateArea) return (STAMP_H - 20) / 2;
                         // date on left or right → center vertically
-                        if (dateArea.x < STAMP_W * 0.3 || dateArea.x > STAMP_W * 0.5) return (STAMP_H - 20) / 2;
+                        if (dateArea.x === 0 || dateArea.x > STAMP_W * 0.6) return (STAMP_H - 20) / 2;
                         // date on top → place below date
-                        if (dateArea.y < STAMP_H * 0.3) return dateArea.y + dateArea.height + 5;
+                        if (dateArea.y <= 5) return dateArea.y + dateArea.height + 5;
                         // date on bottom → place above date
-                        if (dateArea.y > STAMP_H * 0.5) return dateArea.y - 25;
+                        if (dateArea.y > STAMP_H * 0.6) return dateArea.y - 25;
                         // date center → place above date
                         return dateArea.y - 25;
                     })(),
@@ -3764,21 +3764,21 @@ function ClipartPanel({
                 height: 20,
                 x: (() => {
                     if (!dateArea) return (STAMP_W - 20) / 2;
-                    // date on left → place image to the right of date
-                    if (dateArea.x < STAMP_W * 0.3) return dateArea.x + dateArea.width + 5;
-                    // date on right → place image to the left of date
-                    if (dateArea.x > STAMP_W * 0.5) return dateArea.x - 25;
-                    // date center/top/bottom → center horizontally
+                    // date on left → place to the right of date area
+                    if (dateArea.x === 0) return dateArea.width + 5;
+                    // date on right → place to the left of date area
+                    if (dateArea.x > STAMP_W * 0.6) return dateArea.x - 25;
+                    // date top/bottom/center → center horizontally
                     return (STAMP_W - 20) / 2;
                 })(),
                 y: (() => {
                     if (!dateArea) return (STAMP_H - 20) / 2;
                     // date on left or right → center vertically
-                    if (dateArea.x < STAMP_W * 0.3 || dateArea.x > STAMP_W * 0.5) return (STAMP_H - 20) / 2;
+                    if (dateArea.x === 0 || dateArea.x > STAMP_W * 0.6) return (STAMP_H - 20) / 2;
                     // date on top → place below date
-                    if (dateArea.y < STAMP_H * 0.3) return dateArea.y + dateArea.height + 5;
+                    if (dateArea.y <= 5) return dateArea.y + dateArea.height + 5;
                     // date on bottom → place above date
-                    if (dateArea.y > STAMP_H * 0.5) return dateArea.y - 25;
+                    if (dateArea.y > STAMP_H * 0.6) return dateArea.y - 25;
                     // date center → place above date
                     return dateArea.y - 25;
                 })(),
