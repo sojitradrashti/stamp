@@ -326,7 +326,7 @@ export default function SquareStamp() {
 
     const MIN_ZOOM = 25;
     const STEP = 25;
-    const [maxZoom, setMaxZoom] = useState(375);
+    const [maxZoom, setMaxZoom] = useState(360);
 
 
     // Base sizes
@@ -751,7 +751,7 @@ export default function SquareStamp() {
         // Calculate zoom that fits stamp within screen
         const fitZoom = Math.floor((containerWidth / BASE_W) * 100);
 
-        let newMax = 375;
+        let newMax = 360;
 
         if (stampWidthMM >= 60) {
             newMax = 175;
@@ -1308,7 +1308,7 @@ export default function SquareStamp() {
             ctx.fillStyle = '#1e3a6e';
             ctx.font = '9px -apple-system, system-ui, sans-serif';
             ctx.textAlign = 'center';
-            ctx.lineWidth = 0.5;
+            ctx.lineWidth = 1;
 
             const tickPx = MM_TO_PX_CONST * scale;   // ← pixels per 1mm at current zoom
 
@@ -1345,14 +1345,14 @@ export default function SquareStamp() {
 
             ctx.strokeStyle = '#1e3a6e';
             ctx.fillStyle = '#1e3a6e';
-            ctx.lineWidth = 0.5;
-            ctx.font = '9px -apple-system, system-ui, sans-serif';
+            ctx.lineWidth = 1;
+            ctx.font = '10px -apple-system, system-ui, sans-serif';
 
             const tickPx = MM_TO_PX_CONST * scale;   // ← pixels per 1mm at current zoom
 
             for (let i = 0; i <= stampHeightMM; i++) {
-                const y = Math.round(i * tickPx) + 0.5;
-                const tickW = i % 10 === 0 ? 14 : i % 5 === 0 ? 9 : 5;
+                const y = Math.round(i * tickPx) + 0.3;
+                const tickW = i % 10 === 0 ? 14 : i % 5 === 0 ? 6 : 5;
 
                 ctx.beginPath();
                 ctx.moveTo(24, y);
@@ -1468,7 +1468,7 @@ export default function SquareStamp() {
                                             width={BASE_W}
                                             height={BASE_H}
                                             preserveAspectRatio="xMinYMin"
-                                            className="overflow-hidden"
+                                            className="overflow-visible"
                                             onMouseMove={handleMove}
                                             onMouseUp={handleUp}
                                             onMouseLeave={handleUp}
@@ -1487,7 +1487,7 @@ export default function SquareStamp() {
                                                 height={Math.max(0, STAMP_H - BORDER * 2)}
                                                 fill="white"
                                                 stroke="#FF0000"
-                                                strokeWidth={0.2}
+                                                strokeWidth={0.3}
                                                 vectorEffect="non-scaling-stroke"
                                                 shapeRendering="crispEdges"
                                             />
@@ -1516,7 +1516,7 @@ export default function SquareStamp() {
                                                             height={dateArea.height}
                                                             fill="white"
                                                             stroke="#FF0000"
-                                                            strokeWidth={0.2}
+                                                            strokeWidth={0.3}
                                                             vectorEffect="non-scaling-stroke"
                                                         />
                                                         <text
