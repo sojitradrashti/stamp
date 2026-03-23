@@ -12,7 +12,8 @@ export default function GraphicPanel({
     STAMP_H,
     frame,
     lines,
-    stampColor
+    stampColor,
+    dateArea,
 }: {
     stampImage: StampImage | null;
     setStampImage: React.Dispatch<React.SetStateAction<StampImage | null>>;
@@ -22,6 +23,7 @@ export default function GraphicPanel({
     frame: FrameConfig;
     lines: Line[];
     stampColor: string;
+    dateArea?: { x: number; y: number; w: number; h: number } | null;
 }) {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [previews, setPreviews] = useState<string[]>([]);
@@ -69,7 +71,7 @@ export default function GraphicPanel({
                     width: 20,
                     height: 20,
                     x: (STAMP_W - 20) / 2,
-                    y: (STAMP_H - 20) / 2,
+                    y: dateArea ? dateArea.y - 25 : (STAMP_H - 20) / 2,
                 });
             };
 
@@ -248,7 +250,13 @@ export default function GraphicPanel({
                                         if (hasText) {
                                             return { src, width: defaultSize, height: defaultSize, x: 10, y: (STAMP_H - defaultSize) / 2 };
                                         }
-                                        return { src, width: defaultSize, height: defaultSize, x: (STAMP_W - defaultSize) / 2, y: (STAMP_H - defaultSize) / 2 };
+                                        return {
+                                            src,
+                                            width: defaultSize,
+                                            height: defaultSize,
+                                            x: (STAMP_W - defaultSize) / 2,
+                                            y: dateArea ? dateArea.y - defaultSize - 5 : (STAMP_H - defaultSize) / 2,
+                                        };
                                     })());
                                     setOpen(false);
                                 }} className="border p-2 hover:border-blue-500">

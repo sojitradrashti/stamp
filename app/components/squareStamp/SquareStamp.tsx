@@ -1224,6 +1224,18 @@ export default function SquareStamp() {
         }
     };
 
+    const imageOverlapsDate = (() => {
+        const img = graphicImage || clipartImage;
+        if (!img || !dateArea) return false;
+        const DATE_SAFE = ONE_MM_PX;
+        return (
+            img.x + img.width > dateArea.x - DATE_SAFE &&
+            img.x < dateArea.x + dateArea.width + DATE_SAFE &&
+            img.y + img.height > dateArea.y - DATE_SAFE &&
+            img.y < dateArea.y + dateArea.height + DATE_SAFE
+        );
+    })();
+
     return (
         <>
             <div className="">
@@ -1870,7 +1882,7 @@ export default function SquareStamp() {
 
                     </div>
 
-                    {invalidLines.some(Boolean) && (
+                    {(invalidLines.some(Boolean) || imageOverlapsDate) && (
                         <div className="text-red-600 mt-3 font-semibold text-center">
                             Bitte halten Sie mindestens 1 mm Abstand zum Rand ein.
                         </div>
@@ -1985,6 +1997,7 @@ export default function SquareStamp() {
                                 STAMP_H={STAMP_H}
                                 frame={frame}
                                 stampColor={STAMP_COLOR}
+                                dateArea={dateArea}
                             />
                         )}
 
@@ -1998,6 +2011,7 @@ export default function SquareStamp() {
                             STAMP_H={STAMP_H}
                             frame={frame}
                             stampColor={STAMP_COLOR}
+                            dateArea={dateArea}
                         />}
                     </div>
 
@@ -3094,7 +3108,8 @@ function GraphicPanel({
     STAMP_H,
     frame,
     lines,
-    stampColor
+    stampColor,
+    dateArea
 }: {
     stampImage: StampImage | null;
     setStampImage: React.Dispatch<React.SetStateAction<StampImage | null>>;
@@ -3104,6 +3119,7 @@ function GraphicPanel({
     frame: FrameConfig;
     lines: Line[];
     stampColor: string;
+    dateArea?: { x: number; y: number; width: number; height: number } | null;
 
 }) {
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -3153,8 +3169,26 @@ function GraphicPanel({
                     src: base64,
                     width: 20,
                     height: 20,
-                    x: (STAMP_W - 20) / 2,
-                    y: (STAMP_H - 20) / 2,
+                    x: (() => {
+                        if (!dateArea) return (STAMP_W - 20) / 2;
+                        // date on left → place image to the right of date
+                        if (dateArea.x < STAMP_W * 0.3) return dateArea.x + dateArea.width + 5;
+                        // date on right → place image to the left of date
+                        if (dateArea.x > STAMP_W * 0.5) return dateArea.x - 25;
+                        // date center/top/bottom → center horizontally
+                        return (STAMP_W - 20) / 2;
+                    })(),
+                    y: (() => {
+                        if (!dateArea) return (STAMP_H - 20) / 2;
+                        // date on left or right → center vertically
+                        if (dateArea.x < STAMP_W * 0.3 || dateArea.x > STAMP_W * 0.5) return (STAMP_H - 20) / 2;
+                        // date on top → place below date
+                        if (dateArea.y < STAMP_H * 0.3) return dateArea.y + dateArea.height + 5;
+                        // date on bottom → place above date
+                        if (dateArea.y > STAMP_H * 0.5) return dateArea.y - 25;
+                        // date center → place above date
+                        return dateArea.y - 25;
+                    })(),
                 });
             };
 
@@ -3695,7 +3729,8 @@ function ClipartPanel({
     STAMP_W,
     STAMP_H,
     frame,
-    stampColor
+    stampColor,
+    dateArea,
 }: {
     stampImage: StampImage | null;
     setStampImage: React.Dispatch<React.SetStateAction<StampImage | null>>;
@@ -3704,6 +3739,7 @@ function ClipartPanel({
     STAMP_H: number;
     frame: FrameConfig;
     stampColor: string;
+    dateArea?: { x: number; y: number; width: number; height: number } | null;
 }) {
 
 
@@ -3720,16 +3756,34 @@ function ClipartPanel({
         const blob = new Blob([svg], { type: "image/svg+xml" });
         const reader = new FileReader();
 
+
         reader.onloadend = () => {
             setStampImage({
                 src: reader.result as string,
                 width: 20,
                 height: 20,
-                x: (STAMP_W - 20) / 2,
-                y: (STAMP_H - 20) / 2
+                x: (() => {
+                    if (!dateArea) return (STAMP_W - 20) / 2;
+                    // date on left → place image to the right of date
+                    if (dateArea.x < STAMP_W * 0.3) return dateArea.x + dateArea.width + 5;
+                    // date on right → place image to the left of date
+                    if (dateArea.x > STAMP_W * 0.5) return dateArea.x - 25;
+                    // date center/top/bottom → center horizontally
+                    return (STAMP_W - 20) / 2;
+                })(),
+                y: (() => {
+                    if (!dateArea) return (STAMP_H - 20) / 2;
+                    // date on left or right → center vertically
+                    if (dateArea.x < STAMP_W * 0.3 || dateArea.x > STAMP_W * 0.5) return (STAMP_H - 20) / 2;
+                    // date on top → place below date
+                    if (dateArea.y < STAMP_H * 0.3) return dateArea.y + dateArea.height + 5;
+                    // date on bottom → place above date
+                    if (dateArea.y > STAMP_H * 0.5) return dateArea.y - 25;
+                    // date center → place above date
+                    return dateArea.y - 25;
+                })(),
             });
         };
-
         reader.readAsDataURL(blob);
     };
 

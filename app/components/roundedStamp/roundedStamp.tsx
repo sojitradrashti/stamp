@@ -1038,19 +1038,31 @@ export default function RoundStampe() {
 
     }, [STAMP_COLOR]);
 
- const handleBackToShop = () => {
-    const confirmLeave = confirm(
-        "Ihr aktuelles Design wird nicht gespeichert. Möchten Sie fortfahren?"
-    );
+    const handleBackToShop = () => {
+        const confirmLeave = confirm(
+            "Ihr aktuelles Design wird nicht gespeichert. Möchten Sie fortfahren?"
+        );
 
-    if (!confirmLeave) return;
+        if (!confirmLeave) return;
 
-    if (document.referrer && document.referrer !== window.location.href) {
-        window.location.href = document.referrer;
-    } else {
-        window.history.back();
-    }
-};
+        if (document.referrer && document.referrer !== window.location.href) {
+            window.location.href = document.referrer;
+        } else {
+            window.history.back();
+        }
+    };
+
+    const imageOverlapsDate = (() => {
+        const img = graphicImage || clipartImage;
+        if (!img || !dateArea) return false;
+
+        return (
+            img.x + img.width > dateArea.x - DATE_SAFE &&
+            img.x < dateArea.x + dateArea.w + DATE_SAFE &&
+            img.y + img.height > dateArea.y - DATE_SAFE &&
+            img.y < dateArea.y + dateArea.h + DATE_SAFE
+        );
+    })();
 
     return (
         <Suspense fallback={<div></div>}>
@@ -1616,7 +1628,7 @@ export default function RoundStampe() {
                                         </div>
                                     </div>
                                 </div>
-                                {hasBoundaryError && (
+                                {(hasBoundaryError || imageOverlapsDate) && (
                                     <div className="text-red-600 mt-3 font-semibold text-center">
                                         Bitte halten Sie mindestens 1 mm Abstand zum Rand ein.
                                     </div>
@@ -1717,6 +1729,7 @@ export default function RoundStampe() {
                                         STAMP_H={STAMP_H}
                                         frame={frame}
                                         stampColor={STAMP_COLOR}
+                                        dateArea={dateArea}
                                     />
                                 )}
 
@@ -1729,6 +1742,7 @@ export default function RoundStampe() {
                                         STAMP_H={STAMP_H}
                                         frame={frame}
                                         stampColor={STAMP_COLOR}
+                                         dateArea={dateArea}
                                     />
                                 )}
                             </div>

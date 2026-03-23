@@ -13,7 +13,8 @@ export default function ClipartPanel({
     STAMP_W,
     STAMP_H,
     frame,
-    stampColor
+    stampColor,
+    dateArea,
 }: {
     stampImage: StampImage | null;
     setStampImage: React.Dispatch<React.SetStateAction<StampImage | null>>;
@@ -22,6 +23,7 @@ export default function ClipartPanel({
     STAMP_H: number;
     frame: FrameConfig;
     stampColor: string;
+    dateArea: { x: number; y: number; w: number; h: number } | null;
 
 }) {
     const categories = Object.keys(CLIPART_DATA) as ClipartCategory[];
@@ -32,17 +34,23 @@ export default function ClipartPanel({
         const response = await fetch(src);
         let svg = await response.text();
 
-       
+
         const blob = new Blob([svg], { type: "image/svg+xml" });
         const reader = new FileReader();
 
         reader.onloadend = () => {
+            // Place above date area if date is present
+            const defaultX = (STAMP_W - 20) / 2;
+            const defaultY = dateArea
+                ? dateArea.y - 25  // place above date
+                : (STAMP_H - 20) / 2;
+
             setStampImage({
                 src: reader.result as string,
                 width: 20,
                 height: 20,
-                x: (STAMP_W - 20) / 2,
-                y: (STAMP_H - 20) / 2
+                x: defaultX,
+                y: defaultY,
             });
         };
 
