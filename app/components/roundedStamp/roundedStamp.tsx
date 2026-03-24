@@ -1038,6 +1038,30 @@ export default function RoundStampe() {
 
     }, [STAMP_COLOR]);
 
+    const [storedReferrer] = useState(() => {
+        if (typeof window === "undefined") return null;
+
+        // Check URL params first
+        const params = new URLSearchParams(window.location.search);
+        const paramUrl = params.get("returnUrl") || params.get("return_url") || params.get("redirect");
+        if (paramUrl) return decodeURIComponent(paramUrl);
+
+        // Store sessionStorage on first load so it survives re-renders
+        const stored = sessionStorage.getItem("stampReturnUrl");
+        if (stored) return stored;
+
+        // Capture referrer if it's from the shop (not the configurator itself)
+        const referrer = document.referrer;
+        const currentHost = window.location.hostname;
+
+        if (referrer && !referrer.includes(window.location.pathname)) {
+            sessionStorage.setItem("stampReturnUrl", referrer);
+            return referrer;
+        }
+
+        return null;
+    });
+
     const handleBackToShop = () => {
         const confirmLeave = confirm(
             "Ihr aktuelles Design wird nicht gespeichert. Möchten Sie fortfahren?"
@@ -1045,11 +1069,20 @@ export default function RoundStampe() {
 
         if (!confirmLeave) return;
 
-        if (document.referrer && document.referrer !== window.location.href) {
-            window.location.href = document.referrer;
-        } else {
-            window.history.back();
+        // Clear stored URL after using it
+        sessionStorage.removeItem("stampReturnUrl");
+
+        if (storedReferrer) {
+            window.location.href = storedReferrer;
+            return;
         }
+
+        if (returnUrl) {
+            window.location.href = returnUrl;
+            return;
+        }
+
+        window.history.back();
     };
 
     const imageOverlapsDate = (() => {
@@ -1064,9 +1097,73 @@ export default function RoundStampe() {
         );
     })();
 
+
+    const textOverlapsDate = (() => {
+        if (!dateArea) return false;
+
+        const visibleLines = lines.filter(l => l.text?.trim());
+        if (!visibleLines.length) return false;
+
+        const TEXT_VERTICAL_PADDING = 5;
+        const topCount = Math.ceil(visibleLines.length / 2);
+        const topLines = visibleLines.slice(0, topCount);
+        const bottomLines = visibleLines.slice(topCount);
+
+        const calcHeight = (group: Line[]) => {
+            const heights = group.map(line => {
+                const size = line.size === "Auto"
+                    ? getAutoFontSize(line.text, CANVAS_W)
+                    : parseFloat(line.size);
+                const m = measureTextMetrics(line.text, size, line.font.family);
+                return m.ascent + m.descent;
+            });
+            return heights.reduce((s, h) => s + h, 0) + (group.length - 1) * TEXT_VERTICAL_PADDING;
+        };
+
+        const topHeight = calcHeight(topLines);
+        const topStartY = dateArea.y - DATE_SAFE - topHeight;
+        const bottomStartY = dateArea.y + dateArea.h + DATE_SAFE;
+
+        const checkGroup = (group: Line[], startY: number) => {
+            let currentY = startY;
+            for (const line of group) {
+                const fontSize = line.size === "Auto"
+                    ? getAutoFontSize(line.text, CANVAS_W)
+                    : parseFloat(line.size);
+                const metrics = measureTextMetrics(line.text, fontSize, line.font.family);
+                const textHeight = metrics.ascent + metrics.descent;
+                const y = currentY + metrics.ascent + line.y;
+                const textWidth = measureTextWidth(line.text, fontSize, line.font.family);
+                const textX = line.align === "center"
+                    ? STAMP_W / 2 + line.x
+                    : line.align === "left" ? line.x : STAMP_W + line.x;
+
+                // Check if text bounding box overlaps date area (exact border, no buffer)
+                const left = textX - textWidth / 2;
+                const right = textX + textWidth / 2;
+                const top = y - textHeight;
+                const bottom = y;
+
+                const overlaps = !(
+                    right < dateArea.x ||
+                    left > dateArea.x + dateArea.w ||
+                    bottom < dateArea.y ||
+                    top > dateArea.y + dateArea.h
+                );
+
+                if (overlaps) return true;
+                currentY += textHeight + TEXT_VERTICAL_PADDING;
+            }
+            return false;
+        };
+
+        return checkGroup(topLines, topStartY) || checkGroup(bottomLines, bottomStartY);
+    })();
+
+
     return (
         <Suspense fallback={<div></div>}>
-            <div className="mx-auto  lg:max-w-5xl xl:max-w-6xl md:max-w-3xl sm:px-3 px-3 md:px-4 lg:px-8 xl:px-8 py-[40px] ">
+            <div className=" mx-auto lg:w-5xl xl:w-6xl md:w-3xl sm:px-3 px-3 md:px-4 lg:px-8 xl:px-8 pt-[40px] pb-20  h-full ">
                 <div className=" mb-6">
                     <div className="flex flex-col  gap-5 ">
                         <div className="flex justify-between items-center w-full ">
@@ -1628,7 +1725,7 @@ export default function RoundStampe() {
                                         </div>
                                     </div>
                                 </div>
-                                {(hasBoundaryError || imageOverlapsDate) && (
+                                {(hasBoundaryError || imageOverlapsDate || textOverlapsDate) && (
                                     <div className="text-red-600 mt-3 font-semibold text-center">
                                         Bitte halten Sie mindestens 1 mm Abstand zum Rand ein.
                                     </div>
@@ -1701,7 +1798,7 @@ export default function RoundStampe() {
                                     className={`${tabClass("clipart")} lg:w-[150px] md:w-[120px] w-[60px]`}>Clipart</button>
                             </div>
 
-                            <div className="mt-4 h-[520px]">
+                            <div className="mt-4 ">
                                 {activeTab === "text" && (
                                     <TextPanel
                                         lines={lines}
@@ -1742,7 +1839,7 @@ export default function RoundStampe() {
                                         STAMP_H={STAMP_H}
                                         frame={frame}
                                         stampColor={STAMP_COLOR}
-                                         dateArea={dateArea}
+                                        dateArea={dateArea}
                                     />
                                 )}
                             </div>

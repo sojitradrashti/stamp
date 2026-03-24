@@ -930,6 +930,30 @@ export default function Ovalstamp() {
 
     }, [STAMP_COLOR]);
 
+    const [storedReferrer] = useState(() => {
+        if (typeof window === "undefined") return null;
+
+        // Check URL params first
+        const params = new URLSearchParams(window.location.search);
+        const paramUrl = params.get("returnUrl") || params.get("return_url") || params.get("redirect");
+        if (paramUrl) return decodeURIComponent(paramUrl);
+
+        // Store sessionStorage on first load so it survives re-renders
+        const stored = sessionStorage.getItem("stampReturnUrl");
+        if (stored) return stored;
+
+        // Capture referrer if it's from the shop (not the configurator itself)
+        const referrer = document.referrer;
+        const currentHost = window.location.hostname;
+
+        if (referrer && !referrer.includes(window.location.pathname)) {
+            sessionStorage.setItem("stampReturnUrl", referrer);
+            return referrer;
+        }
+
+        return null;
+    });
+
     const handleBackToShop = () => {
         const confirmLeave = confirm(
             "Ihr aktuelles Design wird nicht gespeichert. Möchten Sie fortfahren?"
@@ -937,11 +961,20 @@ export default function Ovalstamp() {
 
         if (!confirmLeave) return;
 
-        if (document.referrer && document.referrer !== window.location.href) {
-            window.location.href = document.referrer;
-        } else {
-            window.history.back();
+        // Clear stored URL after using it
+        sessionStorage.removeItem("stampReturnUrl");
+
+        if (storedReferrer) {
+            window.location.href = storedReferrer;
+            return;
         }
+
+        if (returnUrl) {
+            window.location.href = returnUrl;
+            return;
+        }
+
+        window.history.back();
     };
 
 
@@ -955,6 +988,77 @@ export default function Ovalstamp() {
             img.y + img.height > dateArea.y - DATE_SAFE &&
             img.y < dateArea.y + dateArea.h + DATE_SAFE
         );
+    })();
+    const DATE_SAFE = 1 * MM_TO_PX;
+
+    const textOverlapsDate = (() => {
+        if (!dateArea) return false;
+        const visibleLines = lines.filter(l => l.text?.trim());
+        if (!visibleLines.length) return false;
+
+        const TEXT_VERTICAL_PADDING = 5;
+        const fontSizes = visibleLines.map(line =>
+            line.size === "Auto" ? getAutoFontSize(line.text, CANVAS_W) : parseFloat(line.size)
+        );
+        const metricsList = visibleLines.map((line, i) =>
+            measureTextMetrics(line.text, fontSizes[i], line.font.family)
+        );
+        const heights = metricsList.map(m => m.ascent + m.descent);
+        const totalHeight = heights.reduce((sum, h) => sum + h, 0) + (visibleLines.length - 1) * TEXT_VERTICAL_PADDING;
+
+        const geometry = getFrameGeometry(frame, STAMP_W);
+        const stampCenterY = STAMP_H / 2;
+        let safeTop = 0, safeBottom = STAMP_H;
+        if (frame.outerEnabled || frame.innerEnabled) {
+            safeTop = stampCenterY - geometry.outerInnerEdge;
+            safeBottom = stampCenterY + geometry.outerInnerEdge;
+        }
+        const safeCenterY = (safeTop + safeBottom) / 2;
+        let currentY = safeCenterY - totalHeight / 2;
+
+        for (let i = 0; i < visibleLines.length; i++) {
+            const line = visibleLines[i];
+            const metrics = metricsList[i];
+            const textHeight = heights[i];
+            const fontSizePx = fontSizes[i];
+
+            let y = currentY + metrics.ascent + line.y;
+
+            const textWidth = measureTextWidth(line.text, fontSizePx, line.font.family);
+            const textX = line.align === "left"
+                ? line.x
+                : line.align === "center"
+                    ? STAMP_W / 2 + line.x
+                    : STAMP_W + line.x;
+
+            // Match render logic: push text away from date area
+            const isBlocked = isInsideDateArea(textX, y, textWidth, textHeight);
+            if (isBlocked && dateArea) {
+                if (y < STAMP_H / 2) {
+                    y = dateArea.y - 4;
+                } else {
+                    y = dateArea.y + dateArea.h + textHeight + 4;
+                }
+            }
+
+            // Check 1mm distance from date border
+            const left = textX - textWidth / 2;
+            const right = textX + textWidth / 2;
+            const top = y - textHeight;
+            const bottom = y;
+
+            const tooClose = !(
+                right < dateArea.x - DATE_SAFE ||
+                left > dateArea.x + dateArea.w + DATE_SAFE ||
+                bottom < dateArea.y - DATE_SAFE ||
+                top > dateArea.y + dateArea.h + DATE_SAFE
+            );
+
+            if (tooClose) return true;
+            currentY += textHeight + TEXT_VERTICAL_PADDING;
+        }
+
+        return false;
     })();
 
 
@@ -1564,7 +1668,7 @@ export default function Ovalstamp() {
                                         </div>
                                     </div>
                                 </div>
-                                {(isTopInvalid || isBottomInvalid || isAnyStandardTextInvalid || imageOverlapsDate) && (
+                                {(isTopInvalid || isBottomInvalid || isAnyStandardTextInvalid || imageOverlapsDate || textOverlapsDate) && (
                                     <div className="text-red-600 mt-3 font-semibold text-center">
                                         Bitte halten Sie mindestens 1 mm Abstand zum Rand ein.
                                     </div>
