@@ -2,8 +2,8 @@ import Link from "next/link";
 import "./globals.css";
 
 export const metadata = {
-  title: "Wooden Stamp Designer",
-  description: "Create your own stamp",
+  title: "Online Stamp Designer",
+  description: "Create personalized stamps with live preview and seamless ordering.",
 };
 
 export default function RootLayout({
