@@ -42,7 +42,7 @@ export default function GraphicPanel({
                 const parser = new DOMParser();
                 const doc = parser.parseFromString(svgText, "image/svg+xml");
 
-                // 🔥 COLOR CONVERSION
+                //  COLOR CONVERSION
                 doc.querySelectorAll("*").forEach(el => {
                     const fill = el.getAttribute("fill");
                     const stroke = el.getAttribute("stroke");
@@ -154,8 +154,8 @@ export default function GraphicPanel({
 
     return (
         <>
-            <div className="mt-6 flex md:flex-row flex-col justify-between gap-[50px]">
-                <div className="w-full h-[100px] py-[20px] border-2 border-dashed border-green-500 text-center rounded-xl
+            <div className="mt-6 flex md:flex-row flex-col justify-between gap-[50px]  h-[520px]">
+                <div className="w-full h-fit py-[20px] border-2 border-dashed border-green-500 text-center rounded-xl
                  cursor-pointer justify-center items-center" onClick={() => fileInputRef.current?.click()}>
                     <input ref={fileInputRef} type="file" accept="image/*" hidden onChange={handleFileChange} />
                     <button className="text-green-600 text-lg font-medium cursor-pointer">Datei auswählen</button>
@@ -163,7 +163,7 @@ export default function GraphicPanel({
                 </div>
 
                 {stampImage && (
-                    <div className="border border-blue-900 p-4 rounded-lg md:p-4 p-0 mx-auto">
+                    <div className="border border-blue-900 p-4 rounded-lg md:p-4 p-0 mx-auto h-fit">
                         <div className="mb-4 flex items-center justify-center h-[120px]">
                             <img src={stampImage.src} className="max-h-[100px] object-contain" />
                         </div>

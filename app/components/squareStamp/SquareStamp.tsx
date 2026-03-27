@@ -936,7 +936,7 @@ export default function SquareStamp() {
 
             const res = await fetch(`${baseUrl}/api/stamps/save`, {
                 method: "POST",
-                body: formData, // ❌ NO JSON HEADER
+                body: formData, // NO JSON HEADER
             });
 
             const data = await res.json();
@@ -953,7 +953,7 @@ export default function SquareStamp() {
                 finalReturnUrl.searchParams.set("ordernumber", orderNumber || "");
                 window.location.href = finalReturnUrl.toString();
             } else {
-                window.location.href = "https://stage5610.stempelfactory.de/checkout/cart";
+                window.location.href = "https://stage5610.stempelfactory.de/checkout/cart/add";
             }
 
             // Optional redirect
