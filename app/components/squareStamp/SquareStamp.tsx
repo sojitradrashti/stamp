@@ -571,7 +571,14 @@ export default function SquareStamp() {
         const svg = svgRef.current;
 
         const serializer = new XMLSerializer();
-        const svgString = serializer.serializeToString(svg);
+        const PADDING = 1;
+        const clone = svg.cloneNode(true) as SVGSVGElement;
+        clone.setAttribute("viewBox", `${-PADDING} ${-PADDING} ${BASE_W + PADDING * 2} ${BASE_H + PADDING * 2}`);
+        clone.setAttribute("width", String(BASE_W + PADDING * 2));
+        clone.setAttribute("height", String(BASE_H + PADDING * 2));
+        clone.style.overflow = "visible";
+
+        const svgString = serializer.serializeToString(clone);
 
         const blob = new Blob([svgString], {
             type: "image/svg+xml;charset=utf-8",
@@ -590,8 +597,10 @@ export default function SquareStamp() {
             const stampWmm = width ?? 70;
             const stampHmm = height ?? 30;
 
-            const printWidthPx = stampWmm * MM_TO_INCH * DPI;
-            const printHeightPx = stampHmm * MM_TO_INCH * DPI;
+            // ✅ Add padding to print dimensions too
+            const paddingMM = PADDING * (stampWmm / BASE_W);
+            const printWidthPx = (stampWmm + paddingMM * 2) * MM_TO_INCH * DPI;
+            const printHeightPx = (stampHmm + paddingMM * 2) * MM_TO_INCH * DPI;
 
             const canvas = document.createElement("canvas");
             canvas.width = printWidthPx;
@@ -601,9 +610,7 @@ export default function SquareStamp() {
             if (!ctx) return;
 
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-
             ctx.drawImage(img, 0, 0, printWidthPx, printHeightPx);
-
             /* ===== WATERMARK INSIDE CANVAS ===== */
 
             ctx.save();
@@ -809,6 +816,14 @@ export default function SquareStamp() {
             if (!svg) return;
 
             const serializer = new XMLSerializer();
+            const PADDING = 2; // px padding to avoid clipping the red border stroke
+
+            // Clone the SVG and adjust viewBox to include overflow
+            const clone = svg.cloneNode(true) as SVGSVGElement;
+            clone.setAttribute("viewBox", `${-PADDING} ${-PADDING} ${BASE_W + PADDING * 2} ${BASE_H + PADDING * 2}`);
+            clone.setAttribute("width", String(BASE_W + PADDING * 2));
+            clone.setAttribute("height", String(BASE_H + PADDING * 2));
+            clone.removeAttribute("class"); // remove overflow-visible
             const svgString = serializer.serializeToString(svg);
 
             /* ================= SVG → PNG (HIGH QUALITY) ================= */
@@ -936,7 +951,7 @@ export default function SquareStamp() {
 
             const res = await fetch(`${baseUrl}/api/stamps/save`, {
                 method: "POST",
-                body: formData, // NO JSON HEADER
+                body: formData, // ❌ NO JSON HEADER
             });
 
             const data = await res.json();
@@ -953,7 +968,7 @@ export default function SquareStamp() {
                 finalReturnUrl.searchParams.set("ordernumber", orderNumber || "");
                 window.location.href = finalReturnUrl.toString();
             } else {
-                window.location.href = "https://stage5610.stempelfactory.de/checkout/cart/add";
+                window.location.href = "https://stage5610.stempelfactory.de/checkout/cart";
             }
 
             // Optional redirect
