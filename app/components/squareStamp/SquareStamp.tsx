@@ -534,7 +534,9 @@ export default function SquareStamp() {
                     CANVAS_W,
                     STAMP_W,
                     STAMP_H,
-                    frame
+                    frame,
+                    dateArea,
+                    datePosition
                 );
 
                 return copy;
@@ -1574,6 +1576,9 @@ export default function SquareStamp() {
                                                         const topLines = visibleLines.slice(0, topCount);
                                                         const bottomLines = visibleLines.slice(topCount);
                                                         let elements: React.ReactNode[] = [];
+                                                        const safePadding = ONE_MM_PX;
+                                                        const safeTop = safePadding;
+                                                        const safeBottom = STAMP_H - safePadding;
 
                                                         let yTop = dateArea.y - GAP;
                                                         [...topLines].reverse().forEach(({ line, index }, i) => {
@@ -1581,7 +1586,7 @@ export default function SquareStamp() {
                                                                 ? getAutoFontSize(line.text, CANVAS_W)
                                                                 : parseFloat(line.size);
                                                             const metrics = measureTextMetrics(line.text, fontSizePx, line.font.family);
-                                                            yTop -= metrics.height;
+                                                            yTop = Math.max(safeTop, yTop - metrics.height);
                                                             const baseWidth = measureTextWidth(line.text, fontSizePx, line.font.family);
                                                             const letterSpacingExtra = (line.text.length - 1) * line.letterSpacing;
                                                             const textWidth = baseWidth + letterSpacingExtra;
@@ -1590,6 +1595,28 @@ export default function SquareStamp() {
                                                             const rectX = STAMP_W / 2 + line.x - textWidth / 2;
                                                             const rectY = yTop + line.y - padding;
 
+                                                            let xPos;
+
+                                                            if (line.align === "left") {
+                                                                xPos = TEXT_SAFE_PADDING + line.x;
+                                                            } else if (line.align === "center") {
+                                                                xPos = STAMP_W / 2 + line.x;
+                                                            } else {
+                                                                xPos = STAMP_W - TEXT_SAFE_PADDING + line.x;
+                                                            }
+                                                            let yText = yTop + metrics.ascent + line.y;
+
+                                                            // 🚀 jump below date
+                                                            if (yText + metrics.descent > dateArea.y - GAP) {
+                                                                yText = dateArea.y + dateArea.height + GAP + metrics.ascent;
+                                                            }
+
+                                                            // ✅ FINAL CANVAS CLAMP
+                                                            yText = clamp(
+                                                                yText,
+                                                                safeTop + metrics.ascent,
+                                                                safeBottom - metrics.descent
+                                                            );
                                                             elements.push(
                                                                 <g key={`top-${i}`}>
                                                                     {line.inverted && (
@@ -1602,9 +1629,13 @@ export default function SquareStamp() {
                                                                         />
                                                                     )}
                                                                     <text
-                                                                        x={STAMP_W / 2 + line.x}
-                                                                        y={yTop + metrics.ascent + line.y}
-                                                                        textAnchor="middle"
+                                                                        x={xPos}
+                                                                        y={yText}
+                                                                        textAnchor={
+                                                                            line.align === "left" ? "start"
+                                                                                : line.align === "center" ? "middle"
+                                                                                    : "end"
+                                                                        }
                                                                         fontSize={fontSizePx}
                                                                         fontWeight={line.bold ? "bold" : "normal"}
                                                                         fontStyle={line.italic ? "italic" : "normal"}
@@ -1617,54 +1648,89 @@ export default function SquareStamp() {
                                                                     >
                                                                         {line.text}
                                                                     </text>
+
+
                                                                 </g>
                                                             );
                                                             yTop -= LINE_GAP_PX;
                                                         });
 
                                                         let yBottom = dateArea.y + dateArea.height + GAP;
+
                                                         bottomLines.forEach(({ line, index }, i) => {
                                                             const fontSizePx = line.size === "Auto"
                                                                 ? getAutoFontSize(line.text, CANVAS_W)
                                                                 : parseFloat(line.size);
+
                                                             const metrics = measureTextMetrics(line.text, fontSizePx, line.font.family);
+
+                                                            // ✅ STEP 1: clamp position BEFORE rendering
+                                                            yBottom = Math.max(
+                                                                safeTop,
+                                                                Math.min(yBottom, safeBottom - metrics.height)
+                                                            );
+
                                                             const baseWidth = measureTextWidth(line.text, fontSizePx, line.font.family);
                                                             const letterSpacingExtra = (line.text.length - 1) * line.letterSpacing;
                                                             const textWidth = baseWidth + letterSpacingExtra;
                                                             const textHeight = metrics.height;
+
                                                             const padding = line.invertPadding + TEXT_SAFE_PADDING;
-                                                            const rectX = STAMP_W / 2 + line.x - textWidth / 2;
-                                                            const rectY = yBottom + line.y - padding;
+
+                                                            let xPos;
+                                                            if (line.align === "left") {
+                                                                xPos = TEXT_SAFE_PADDING + line.x;
+                                                            } else if (line.align === "center") {
+                                                                xPos = STAMP_W / 2 + line.x;
+                                                            } else {
+                                                                xPos = STAMP_W - TEXT_SAFE_PADDING + line.x;
+                                                            }
+
+                                                            let yText = yBottom + metrics.ascent + line.y;
+
+                                                            // 🚀 jump above date
+                                                            if (yText - metrics.ascent < dateArea.y + dateArea.height + GAP) {
+                                                                yText = dateArea.y - GAP - metrics.descent;
+                                                            }
+
+                                                            // ✅ FINAL CANVAS CLAMP
+                                                            yText = clamp(
+                                                                yText,
+                                                                safeTop + metrics.ascent,
+                                                                safeBottom - metrics.descent
+                                                            );
 
                                                             elements.push(
                                                                 <g key={`bottom-${i}`}>
                                                                     {line.inverted && (
                                                                         <rect
-                                                                            x={rectX - padding}
-                                                                            y={rectY}
+                                                                            x={xPos - textWidth / 2 - padding}
+                                                                            y={yBottom + line.y - padding}
                                                                             width={textWidth + padding * 2}
                                                                             height={textHeight + padding * 2}
                                                                             fill={STAMP_COLOR}
                                                                         />
                                                                     )}
+
                                                                     <text
-                                                                        x={STAMP_W / 2 + line.x}
-                                                                        y={yBottom + metrics.ascent + line.y}
-                                                                        textAnchor="middle"
+                                                                        x={xPos}
+                                                                        y={yText}
+                                                                        textAnchor={
+                                                                            line.align === "left" ? "start"
+                                                                                : line.align === "center" ? "middle"
+                                                                                    : "end"
+                                                                        }
                                                                         fontSize={fontSizePx}
-                                                                        fontWeight={line.bold ? "bold" : "normal"}
-                                                                        fontStyle={line.italic ? "italic" : "normal"}
                                                                         fontFamily={line.font.family}
-                                                                        letterSpacing={line.letterSpacing}
-                                                                        fill={invalidLines[i] ? "red" : line.inverted ? "#ffffff" : STAMP_COLOR}
-                                                                        textDecoration={line.underline ? "underline" : "none"}
-                                                                        style={{ cursor: "move" }}
+                                                                        fill={STAMP_COLOR}
                                                                         onMouseDown={(e) => startDragText(e, index)}
                                                                     >
                                                                         {line.text}
                                                                     </text>
                                                                 </g>
                                                             );
+
+                                                            // ✅ STEP 2: move AFTER rendering
                                                             yBottom += metrics.height + LINE_GAP_PX;
                                                         });
 
@@ -1941,6 +2007,8 @@ export default function SquareStamp() {
                                 STAMP_H={STAMP_H}
                                 stampImage={graphicImage || clipartImage}
                                 frame={frame}
+                                dateArea={dateArea}            // ✅ add
+                                datePosition={datePosition}
                             />)}
 
                         {activeTab === "frame" && <FramePanel frame={frame} setFrame={setFrame} />}
@@ -2001,6 +2069,9 @@ function TextPanel({
     STAMP_H,
     stampImage,
     frame,
+    dateArea,          // ✅ add
+    datePosition
+
 }: {
     lines: Line[];
     setLines: React.Dispatch<React.SetStateAction<Line[]>>;
@@ -2009,6 +2080,8 @@ function TextPanel({
     STAMP_H: number;
     stampImage: StampImage | null;
     frame: FrameConfig;
+    dateArea?: { x: number; y: number; width: number; height: number } | null;
+    datePosition?: string;
 }) {
     const HEADER = [
         "#",
@@ -2189,7 +2262,9 @@ function TextPanel({
                                             CANVAS_W,
                                             STAMP_W,
                                             STAMP_H,
-                                            frame
+                                            frame,
+                                            dateArea,
+                                            datePosition
                                         )
                                     )
                                 }
@@ -2230,7 +2305,9 @@ function TextPanel({
                                             CANVAS_W,
                                             STAMP_W,
                                             STAMP_H,
-                                            frame
+                                            frame,
+                                            dateArea,
+                                            datePosition
                                         )
                                     )
                                 }
@@ -4156,7 +4233,9 @@ function moveLine(
     CANVAS_W: number,
     STAMP_W: number,
     STAMP_H: number,
-    frame?: FrameConfig
+    frame?: FrameConfig,
+    dateArea?: { x: number; y: number; width: number; height: number } | null,
+    datePosition?: string
 ) {
     const ONE_MM_PX = 96 / 25.4;
     const TEXT_SAFE_PADDING = ONE_MM_PX;
@@ -4224,19 +4303,53 @@ function moveLine(
     let minY = 0;
     let maxY = 0;
 
+    // if (line.verticalAlign === "top") {
+    //     minY = safeTop;
+    //     maxY = safeBottom - textHeight;
+    // }
+
+    // if (line.verticalAlign === "center") {
+    //     minY = safeTop - STAMP_H / 2 + textHeight / 2;
+    //     maxY = safeBottom - STAMP_H / 2 - textHeight / 2;
+    // }
+
+    // if (line.verticalAlign === "bottom") {
+    //     minY = safeTop + textHeight - STAMP_H;
+    //     maxY = safeBottom - STAMP_H;
+    // }
+
+    // ===== DATE BLOCK AVOIDANCE (CENTER ONLY) =====
+    let blockedTop = null;
+    let blockedBottom = null;
+
+    if (dateArea && datePosition === "center") {
+        blockedTop = dateArea.y;
+        blockedBottom = dateArea.y + dateArea.height;
+    }
+
+    // ===== Y LIMITS =====
+
     if (line.verticalAlign === "top") {
         minY = safeTop;
+
+        // 🚀 STOP at DATE TOP
+        maxY = blockedTop !== null
+            ? blockedTop - textHeight - ONE_MM_PX
+            : safeBottom - textHeight;
+    }
+
+    if (line.verticalAlign === "bottom") {
+        // 🚀 START after DATE BOTTOM
+        minY = blockedBottom !== null
+            ? blockedBottom + ONE_MM_PX
+            : safeTop;
+
         maxY = safeBottom - textHeight;
     }
 
     if (line.verticalAlign === "center") {
         minY = safeTop - STAMP_H / 2 + textHeight / 2;
         maxY = safeBottom - STAMP_H / 2 - textHeight / 2;
-    }
-
-    if (line.verticalAlign === "bottom") {
-        minY = safeTop + textHeight - STAMP_H;
-        maxY = safeBottom - STAMP_H;
     }
 
 
