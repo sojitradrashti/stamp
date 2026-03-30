@@ -117,6 +117,7 @@ export default function Ovalstamp() {
     const MM_PX = MM_TO_PX;
     const LINE_GAP = 3;
     const ONE_MM_PX = MM_TO_PX;
+    const DATE_SAFE = 1 * MM_TO_PX;
 
     const [saving, setSaving] = useState(false);
     const RULER = 36;
@@ -191,6 +192,8 @@ export default function Ovalstamp() {
                 ? "bg-blue-900 text-white"
                 : "bg-white text-blue-900 "}`;
     }
+
+
 
     useEffect(() => { /* placeholder for mount logic */ }, []);
 
@@ -617,7 +620,20 @@ export default function Ovalstamp() {
     };
 
 
-
+    const isOverlapping = (
+        left: number,
+        right: number,
+        top: number,
+        bottom: number,
+        area: { x: number; y: number; w: number; h: number }
+    ) => {
+        return !(
+            right < area.x ||
+            left > area.x + area.w ||
+            bottom < area.y ||
+            top > area.y + area.h
+        );
+    };
 
     // --- Drag handling (text + images) ---
     const dragRef = useRef<{ type: "text" | "image"; index?: number } | null>(null);
@@ -741,7 +757,7 @@ export default function Ovalstamp() {
 
     let isTopInvalid = false;
     let isBottomInvalid = false;
-    let hasInvalidStandardText = false;
+    // let hasInvalidStandardText = false;
 
     if (topRound.text) {
         const textRadius =
@@ -804,93 +820,84 @@ export default function Ovalstamp() {
     };
 
 
-    const isStandardTextInvalid = (
-        textX: number,
-        textY: number,
-        textWidth: number,
-        textHeight: number
+    const isOutsideSafeEllipse = (
+        left: number,
+        right: number,
+        top: number,
+        bottom: number
     ) => {
-
         const cx = STAMP_W / 2;
         const cy = STAMP_H / 2;
 
-        // safe ellipse radius (1mm inside edge)
         const rx = STAMP_W / 2 - ONE_MM_PX;
         const ry = STAMP_H / 2 - ONE_MM_PX;
 
-        // check 4 corners of text box
         const points = [
-            { x: textX - textWidth / 2, y: textY - textHeight },
-            { x: textX + textWidth / 2, y: textY - textHeight },
-            { x: textX - textWidth / 2, y: textY },
-            { x: textX + textWidth / 2, y: textY },
+            { x: left, y: top },
+            { x: right, y: top },
+            { x: left, y: bottom },
+            { x: right, y: bottom },
         ];
 
-        for (const p of points) {
-
+        return points.some(p => {
             const dx = p.x - cx;
             const dy = p.y - cy;
 
-            const ellipseValue = (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry);
-
-            if (ellipseValue > 1) {
-                return true;
-            }
-        }
-
-        return false;
+            return (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) > 1;
+        });
     };
     const isAnyStandardTextInvalid = (() => {
 
         const visibleLines = lines.filter(l => l.text?.trim());
-        if (!visibleLines.length) return false;
+        if (!visibleLines.length) return null;
+
+        let topLines: Line[] = [];
+        let bottomLines: Line[] = [];
+
+        // ✅ SAME SPLIT AS ROUND
+        if (dateArea) {
+            const topCount = Math.ceil(visibleLines.length / 2);
+            topLines = visibleLines.slice(0, topCount);
+            bottomLines = visibleLines.slice(topCount);
+        } else {
+            topLines = visibleLines;
+        }
 
         const TEXT_VERTICAL_PADDING = 5;
 
-        const fontSizes = visibleLines.map(line =>
-            line.size === "Auto"
-                ? getAutoFontSize(line.text, CANVAS_W)
-                : parseFloat(line.size)
-        );
-
-        const metricsList = visibleLines.map((line, i) =>
-            measureTextMetrics(line.text, fontSizes[i], line.font.family)
-        );
-
-        const heights = metricsList.map(m => m.ascent + m.descent);
-
-        const totalHeight =
-            heights.reduce((sum, h) => sum + h, 0) +
-            (visibleLines.length - 1) * TEXT_VERTICAL_PADDING;
-
         const safeCenterY = STAMP_H / 2;
-        let currentY = safeCenterY - totalHeight / 2;
 
-        return visibleLines.some((line, i) => {
+        // ===== HEIGHT CALC =====
+        const calcHeight = (group: Line[]) => {
+            const heights = group.map(line => {
+                const size =
+                    line.size === "Auto"
+                        ? getAutoFontSize(line.text, CANVAS_W)
+                        : parseFloat(line.size);
 
-            const fontSizePx = fontSizes[i];
-            const metrics = metricsList[i];
-            const textHeight = heights[i];
+                const m = measureTextMetrics(line.text, size, line.font.family);
+                return m.ascent + m.descent;
+            });
 
-            let y = currentY + metrics.ascent + line.y;
+            return heights.reduce((s, h) => s + h, 0) +
+                (group.length - 1) * TEXT_VERTICAL_PADDING;
+        };
 
-            const textWidth = measureTextWidth(
-                line.text,
-                fontSizePx,
-                line.font.family
-            );
+        const topHeight = calcHeight(topLines);
 
-            const textX =
-                line.align === "left"
-                    ? 0 + line.x
-                    : line.align === "center"
-                        ? STAMP_W / 2 + line.x
-                        : STAMP_W + line.x;
+        let topStartY;
+        let bottomStartY;
 
-            currentY += textHeight + TEXT_VERTICAL_PADDING;
+        // ✅ DATE LOGIC SAME AS ROUND
+        if (dateArea) {
+            topStartY = dateArea.y - DATE_SAFE - topHeight;
+            bottomStartY = dateArea.y + dateArea.h + DATE_SAFE;
+        } else {
+            const totalHeight = calcHeight(visibleLines);
 
-            return isStandardTextInvalid(textX, y, textWidth, textHeight);
-        });
+            topStartY = safeCenterY - totalHeight / 2;
+            bottomStartY = topStartY + calcHeight(topLines) + TEXT_VERTICAL_PADDING;
+        }
 
     })();
 
@@ -985,6 +992,7 @@ export default function Ovalstamp() {
         const img = graphicImage || clipartImage;
         if (!img || !dateArea) return false;
         const DATE_SAFE = 1 * MM_TO_PX;
+
         return (
             img.x + img.width > dateArea.x - DATE_SAFE &&
             img.x < dateArea.x + dateArea.w + DATE_SAFE &&
@@ -992,7 +1000,81 @@ export default function Ovalstamp() {
             img.y < dateArea.y + dateArea.h + DATE_SAFE
         );
     })();
-    const DATE_SAFE = 1 * MM_TO_PX;
+    const checkStandardTextInvalid = () => {
+        const visibleLines = lines.filter(l => l.text?.trim());
+        if (!visibleLines.length) return false;
+
+        const TEXT_VERTICAL_PADDING = 5;
+
+        let currentY = STAMP_H / 2;
+
+        for (let line of visibleLines) {
+            const fontSizePx =
+                line.size === "Auto"
+                    ? getAutoFontSize(line.text, CANVAS_W)
+                    : parseFloat(line.size);
+
+            const metrics = measureTextMetrics(
+                line.text,
+                fontSizePx,
+                line.font.family
+            );
+
+            const textHeight = metrics.ascent + metrics.descent;
+
+            let y = currentY + metrics.ascent + line.y;
+
+            const textWidth = measureTextWidth(
+                line.text,
+                fontSizePx,
+                line.font.family
+            );
+
+            const TEXT_SAFE_PADDING = ONE_MM_PX;
+
+            const textX =
+                line.align === "left"
+                    ? STAMP_W / 2 - (STAMP_W / 2 - TEXT_SAFE_PADDING) + line.x
+                    : line.align === "center"
+                        ? STAMP_W / 2 + line.x
+                        : STAMP_W / 2 + (STAMP_W / 2 - TEXT_SAFE_PADDING) + line.x;
+
+            const textLeft =
+                line.align === "left"
+                    ? textX
+                    : line.align === "center"
+                        ? textX - textWidth / 2
+                        : textX - textWidth;
+
+            const textRight = textLeft + textWidth;
+            const textTop = y - textHeight;
+            const textBottom = y;
+
+            const overlapsDate =
+                dateArea &&
+                isOverlapping(
+                    textLeft,
+                    textRight,
+                    textTop,
+                    textBottom,
+                    dateArea
+                );
+
+            const isInvalid =
+                isOutsideSafeEllipse(
+                    textLeft,
+                    textRight,
+                    textTop,
+                    textBottom
+                ) || overlapsDate;
+
+            if (isInvalid) return true;
+
+            currentY += textHeight + TEXT_VERTICAL_PADDING;
+        }
+
+        return false;
+    };
 
     const textOverlapsDate = (() => {
         if (!dateArea) return false;
@@ -1025,24 +1107,28 @@ export default function Ovalstamp() {
             const textHeight = heights[i];
             const fontSizePx = fontSizes[i];
 
-            let y = currentY + metrics.ascent + line.y;
+            let y = currentY + metrics.ascent;
+            y += line.y || 0;
 
             const textWidth = measureTextWidth(line.text, fontSizePx, line.font.family);
-            const textX = line.align === "left"
-                ? line.x
-                : line.align === "center"
-                    ? STAMP_W / 2 + line.x
-                    : STAMP_W + line.x;
+            const TEXT_SAFE_PADDING = ONE_MM_PX;
+
+            const textX =
+                line.align === "left"
+                    ? STAMP_W / 2 - (STAMP_W / 2 - TEXT_SAFE_PADDING) + line.x
+                    : line.align === "center"
+                        ? STAMP_W / 2 + line.x
+                        : STAMP_W / 2 + (STAMP_W / 2 - TEXT_SAFE_PADDING) + line.x;
 
             // Match render logic: push text away from date area
             const isBlocked = isInsideDateArea(textX, y, textWidth, textHeight);
-            if (isBlocked && dateArea) {
-                if (y < STAMP_H / 2) {
-                    y = dateArea.y - 4;
-                } else {
-                    y = dateArea.y + dateArea.h + textHeight + 4;
-                }
-            }
+            // if (isBlocked && dateArea) {
+            //     if (y < STAMP_H / 2) {
+            //         y = dateArea.y - 4;
+            //     } else {
+            //         y = dateArea.y + dateArea.h + textHeight + 4;
+            //     }
+            // }
 
             // Check 1mm distance from date border
             const left = textX - textWidth / 2;
@@ -1073,8 +1159,13 @@ export default function Ovalstamp() {
         !frame.outerEnabled &&
         !frame.innerEnabled;
 
+    // REPLACE WITH:
     const hasError =
-        isTopInvalid || isBottomInvalid || isAnyStandardTextInvalid || imageOverlapsDate || textOverlapsDate
+        isTopInvalid ||
+        isBottomInvalid ||
+        checkStandardTextInvalid() ||
+        imageOverlapsDate ||
+        textOverlapsDate;
 
     const handleWeiter = () => {
         if (isStampEmpty) return;
@@ -1086,6 +1177,9 @@ export default function Ovalstamp() {
 
         setIsPreview(true);
     };
+
+
+
 
     return (
         <>
@@ -1202,14 +1296,14 @@ export default function Ovalstamp() {
                                         "Speichern und beenden"
                                     )}
                                 </button> */}
-                                 {!isStampEmpty && (
-                                        <button
-                                            onClick={handleWeiter}
-                                            className="bg-blue-900 text-white px-6 py-2 rounded-lg"
-                                        >
-                                            Weiter
-                                        </button>
-                                    )}
+                                {!isStampEmpty && (
+                                    <button
+                                        onClick={handleWeiter}
+                                        className="bg-blue-900 text-white px-6 py-2 rounded-lg"
+                                    >
+                                        Weiter
+                                    </button>
+                                )}
                             </div>
                         </div>
                         <h1 className="lg:text-[30px] md:text-[30px] text-[18px] w-full mb-7
@@ -1621,137 +1715,193 @@ export default function Ovalstamp() {
 
                                                                     {/* -------- STANDARD TEXT -------- */}
                                                                     {(() => {
+
                                                                         const visibleLines = lines.filter(l => l.text?.trim());
                                                                         if (!visibleLines.length) return null;
 
-                                                                        const TEXT_VERTICAL_PADDING = 5;
+                                                                        let topLines: Line[] = [];
+                                                                        let bottomLines: Line[] = [];
 
-                                                                        const fontSizes = visibleLines.map(line =>
-                                                                            line.size === "Auto"
-                                                                                ? getAutoFontSize(line.text, CANVAS_W)
-                                                                                : parseFloat(line.size)
-                                                                        );
-
-                                                                        const metricsList = visibleLines.map((line, i) =>
-                                                                            measureTextMetrics(line.text, fontSizes[i], line.font.family)
-                                                                        );
-
-                                                                        const heights = metricsList.map(m => m.ascent + m.descent);
-
-                                                                        const totalHeight =
-                                                                            heights.reduce((sum, h) => sum + h, 0) +
-                                                                            (visibleLines.length - 1) * TEXT_VERTICAL_PADDING;
-
-                                                                        const geometry = getFrameGeometry(frame, STAMP_W);
-
-                                                                        const stampCenterY = STAMP_H / 2;
-
-                                                                        let safeTop = 0;
-                                                                        let safeBottom = STAMP_H;
-
-                                                                        if (!frame.outerEnabled && !frame.innerEnabled) {
-                                                                            safeTop = 0;
-                                                                            safeBottom = STAMP_H;
+                                                                        // ✅ SAME AS ROUND
+                                                                        if (dateArea) {
+                                                                            const topCount = Math.ceil(visibleLines.length / 2);
+                                                                            topLines = visibleLines.slice(0, topCount);
+                                                                            bottomLines = visibleLines.slice(topCount);
                                                                         } else {
-                                                                            const innerEdgeY = stampCenterY - geometry.outerInnerEdge;
-                                                                            const bottomEdgeY = stampCenterY + geometry.outerInnerEdge;
-
-                                                                            safeTop = innerEdgeY;
-                                                                            safeBottom = bottomEdgeY;
+                                                                            topLines = visibleLines;
                                                                         }
 
-                                                                        const safeCenterY = (safeTop + safeBottom) / 2;
+                                                                        const TEXT_VERTICAL_PADDING = 5;
+                                                                        const safeCenterY = STAMP_H / 2;
 
-                                                                        let currentY = safeCenterY - totalHeight / 2;
+                                                                        const calcHeight = (group: Line[]) => {
+                                                                            const heights = group.map(line => {
+                                                                                const size =
+                                                                                    line.size === "Auto"
+                                                                                        ? getAutoFontSize(line.text, CANVAS_W)
+                                                                                        : parseFloat(line.size);
 
-                                                                        return visibleLines.map((line, i) => {
-                                                                            const fontSizePx = fontSizes[i];
-                                                                            const metrics = metricsList[i];
-                                                                            const textHeight = heights[i];
+                                                                                const m = measureTextMetrics(line.text, size, line.font.family);
+                                                                                return m.ascent + m.descent;
+                                                                            });
 
-                                                                            let y = currentY + metrics.ascent + line.y;
+                                                                            return heights.reduce((s, h) => s + h, 0) +
+                                                                                (group.length - 1) * TEXT_VERTICAL_PADDING;
+                                                                        };
 
-                                                                            const textWidth = measureTextWidth(
-                                                                                line.text,
-                                                                                fontSizePx,
-                                                                                line.font.family
-                                                                            );
+                                                                        const topHeight = calcHeight(topLines);
 
-                                                                            const textX =
-                                                                                line.align === "left"
-                                                                                    ? 0 + line.x
-                                                                                    : line.align === "center"
-                                                                                        ? STAMP_W / 2 + line.x
-                                                                                        : STAMP_W + line.x;
+                                                                        let topStartY;
+                                                                        let bottomStartY;
 
-                                                                            const isBlocked = isInsideDateArea(
-                                                                                textX,
-                                                                                y,
-                                                                                textWidth,
-                                                                                textHeight
-                                                                            );
+                                                                        if (dateArea) {
+                                                                            topStartY = dateArea.y - DATE_SAFE - topHeight;
+                                                                            bottomStartY = dateArea.y + dateArea.h + DATE_SAFE;
+                                                                        } else {
+                                                                            const totalHeight = calcHeight(visibleLines);
 
-                                                                            if (isBlocked && dateArea) {
-                                                                                if (y < STAMP_H / 2) {
-                                                                                    y = dateArea.y - 4;
-                                                                                } else {
-                                                                                    y = dateArea.y + dateArea.h + textHeight + 4;
-                                                                                }
-                                                                            }
+                                                                            topStartY = safeCenterY - totalHeight / 2;
+                                                                            bottomStartY = topStartY + calcHeight(topLines) + TEXT_VERTICAL_PADDING;
+                                                                        }
 
-                                                                            currentY += textHeight + TEXT_VERTICAL_PADDING;
-                                                                            const isInvalid = isStandardTextInvalid(
-                                                                                textX,
-                                                                                y,
-                                                                                textWidth,
-                                                                                textHeight
-                                                                            );
-                                                                            if (isInvalid) {
-                                                                                hasInvalidStandardText = true;
-                                                                            }
-                                                                            return (
-                                                                                <g key={i} onMouseDown={(e) => startDragText(e, i)}>
+                                                                        const renderGroup = (group: Line[], startY: number, offsetIndex: number) => {
 
-                                                                                    {line.inverted && (
-                                                                                        <rect
-                                                                                            x={textX - textWidth / 2 - line.invertPadding}
-                                                                                            y={y - textHeight - line.invertPadding}
-                                                                                            width={textWidth + line.invertPadding * 2}
-                                                                                            height={textHeight + line.invertPadding * 2}
-                                                                                            fill={STAMP_COLOR}
-                                                                                        />
-                                                                                    )}
+                                                                            let currentY = startY;
+                                                                            let hasInvalidStandardText = false;
 
-                                                                                    <text
-                                                                                        x={textX}
-                                                                                        y={y}
-                                                                                        textAnchor={
-                                                                                            line.align === "left"
-                                                                                                ? "start"
-                                                                                                : line.align === "center"
-                                                                                                    ? "middle"
-                                                                                                    : "end"
-                                                                                        }
-                                                                                        fontSize={fontSizePx}
-                                                                                        fontWeight={line.bold ? "bold" : "normal"}
-                                                                                        fontStyle={line.italic ? "italic" : "normal"}
-                                                                                        fontFamily={line.font.family}
-                                                                                        letterSpacing={line.letterSpacing}
-                                                                                        textDecoration={line.underline ? "underline" : "none"}
-                                                                                        fill={
-                                                                                            line.inverted
-                                                                                                ? "white"
-                                                                                                : isInvalid
-                                                                                                    ? "red"
-                                                                                                    : STAMP_COLOR
-                                                                                        }
-                                                                                    >
-                                                                                        {line.text}
-                                                                                    </text>
+                                                                            return group.map((line, i) => {
 
-                                                                                </g>
-                                                                            );
-                                                                        });
+                                                                                const fontSizePx =
+                                                                                    line.size === "Auto"
+                                                                                        ? getAutoFontSize(line.text, CANVAS_W)
+                                                                                        : parseFloat(line.size);
+
+                                                                                const metrics = measureTextMetrics(
+                                                                                    line.text,
+                                                                                    fontSizePx,
+                                                                                    line.font.family
+                                                                                );
+
+                                                                                const textHeight = metrics.ascent + metrics.descent;
+
+                                                                                let y = currentY + metrics.ascent + line.y;
+
+                                                                                const textWidth = measureTextWidth(
+                                                                                    line.text,
+                                                                                    fontSizePx,
+                                                                                    line.font.family
+                                                                                );
+
+                                                                                const TEXT_SAFE_PADDING = ONE_MM_PX;
+
+                                                                                // ✅ ROUND SAME POSITIONING
+                                                                                const textX =
+                                                                                    line.align === "left"
+                                                                                        ? STAMP_W / 2 - (STAMP_W / 2 - TEXT_SAFE_PADDING) + line.x
+                                                                                        : line.align === "center"
+                                                                                            ? STAMP_W / 2 + line.x
+                                                                                            : STAMP_W / 2 + (STAMP_W / 2 - TEXT_SAFE_PADDING) + line.x;
+
+                                                                                // DATE BLOCK AVOID
+                                                                                const isBlocked = isInsideDateArea(
+                                                                                    textX,
+                                                                                    y,
+                                                                                    textWidth,
+                                                                                    textHeight
+                                                                                );
+
+                                                                                // if (isBlocked && dateArea) {
+                                                                                //     if (y < STAMP_H / 2) {
+                                                                                //         y = dateArea.y - 4;
+                                                                                //     } else {
+                                                                                //         y = dateArea.y + dateArea.h + textHeight + 4;
+                                                                                //     }
+                                                                                // }
+
+                                                                                const textLeft =
+                                                                                    line.align === "left"
+                                                                                        ? textX
+                                                                                        : line.align === "center"
+                                                                                            ? textX - textWidth / 2
+                                                                                            : textX - textWidth;
+
+                                                                                const textRight = textLeft + textWidth;
+                                                                                const textTop = y - textHeight;
+                                                                                const textBottom = y;
+                                                                                const overlapsDate = dateArea && !(
+                                                                                    textRight < dateArea.x ||
+                                                                                    textLeft > dateArea.x + dateArea.w ||
+                                                                                    textBottom < dateArea.y ||
+                                                                                    textTop > dateArea.y + dateArea.h
+                                                                                );
+
+                                                                                const isInvalid =
+                                                                                    isOutsideSafeEllipse(
+                                                                                        textLeft,
+                                                                                        textRight,
+                                                                                        textTop,
+                                                                                        textBottom
+                                                                                    ) || overlapsDate;
+                                                                                    
+
+                                                                                // if (isInvalid) {
+                                                                                //     hasInvalidStandardText = true;
+                                                                                // }
+
+                                                                                currentY += textHeight + TEXT_VERTICAL_PADDING;
+
+                                                                                return (
+                                                                                    <g key={offsetIndex + i} onMouseDown={(e) => startDragText(e, offsetIndex + i)}>
+
+                                                                                        {line.inverted && (
+                                                                                            <rect
+                                                                                                x={textX - textWidth / 2 - line.invertPadding}
+                                                                                                y={y - textHeight - line.invertPadding}
+                                                                                                width={textWidth + line.invertPadding * 2}
+                                                                                                height={textHeight + line.invertPadding * 2}
+                                                                                                fill={STAMP_COLOR}
+                                                                                            />
+                                                                                        )}
+
+                                                                                        <text
+                                                                                            x={textX}
+                                                                                            y={y}
+                                                                                            textAnchor={
+                                                                                                line.align === "left"
+                                                                                                    ? "start"
+                                                                                                    : line.align === "center"
+                                                                                                        ? "middle"
+                                                                                                        : "end"
+                                                                                            }
+                                                                                            fontSize={fontSizePx}
+                                                                                            fontWeight={line.bold ? "bold" : "normal"}
+                                                                                            fontStyle={line.italic ? "italic" : "normal"}
+                                                                                            fontFamily={line.font.family}
+                                                                                            letterSpacing={line.letterSpacing}
+                                                                                            textDecoration={line.underline ? "underline" : "none"}
+                                                                                            fill={
+                                                                                                line.inverted
+                                                                                                    ? "white"
+                                                                                                    : isInvalid
+                                                                                                        ? "red"
+                                                                                                        : STAMP_COLOR
+                                                                                            }
+                                                                                        >
+                                                                                            {line.text}
+                                                                                        </text>
+
+                                                                                    </g>
+                                                                                );
+                                                                            });
+                                                                        };
+
+                                                                        return (
+                                                                            <>
+                                                                                {renderGroup(topLines, topStartY, 0)}
+                                                                                {renderGroup(bottomLines, bottomStartY, topLines.length)}
+                                                                            </>
+                                                                        );
+
                                                                     })()}
 
 
@@ -1780,11 +1930,34 @@ export default function Ovalstamp() {
                                             </div>
                                         </div>
                                     </div>
-                                    {(isTopInvalid || isBottomInvalid || isAnyStandardTextInvalid || imageOverlapsDate || textOverlapsDate) && (
+
+                                    {(isTopInvalid ) && (
                                         <div className="text-red-600 mt-3 font-semibold text-center">
                                             Bitte halten Sie mindestens 1 mm Abstand zum Rand ein.
                                         </div>
                                     )}
+
+                                      {( isBottomInvalid ) && (
+                                        <div className="text-red-600 mt-3 font-semibold text-center">
+                                            Bitte halten Sie mindestens 1 mm Abstand zum Rand ein.
+                                        </div>
+                                    )}
+                                      {(checkStandardTextInvalid()) && (
+                                        <div className="text-red-600 mt-3 font-semibold text-center">
+                                            Bitte halten Sie mindestens 1 mm Abstand zum Rand ein.
+                                        </div>
+                                    )}
+                                      {(imageOverlapsDate) && (
+                                        <div className="text-red-600 mt-3 font-semibold text-center">
+                                            Bitte halten Sie mindestens 1 mm Abstand zum Rand ein.
+                                        </div>
+                                    )}
+                                      {( textOverlapsDate) && (
+                                        <div className="text-red-600 mt-3 font-semibold text-center">
+                                            Bitte halten Sie mindestens 1 mm Abstand zum Rand ein.
+                                        </div>
+                                    )}
+                                      
                                 </div>
 
                             </div>
@@ -1862,9 +2035,9 @@ export default function Ovalstamp() {
                                             STAMP_W={STAMP_W}
                                             STAMP_H={STAMP_H}
                                             stampImage={graphicImage || clipartImage}
-                                            hasDate={hasDate} 
-                                            datePosition={datePosition}/>
-                                            
+                                            hasDate={hasDate}
+                                            datePosition={datePosition} />
+
                                     )}
 
                                     {activeTab === "frame" && <FramePanel frame={frame} setFrame={setFrame} />}
