@@ -237,7 +237,7 @@ export default function TextPanel({
 
                 <div className=" md:border-t border-gray-300 text-sm">
                     <h1 className={`p-2 flex md:hidden items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold`}>1</h1>
-                    <h1 className="p-2">top rounded</h1>
+                    <h1 className="p-2">oben abgerundet</h1>
                     <div className={`
 grid
 lg:grid-cols-[50px_1fr_120px_90px_150px_130px_90px_140px]
@@ -400,7 +400,7 @@ text-sm
                 </div>
                 <div className=" border-t border-gray-300 text-sm">
                     <h1 className={`p-2 flex md:hidden items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold`}>2</h1>
-                    <h1 className="p-2">bottom rounded</h1>
+                    <h1 className="p-2">unten abgerundet</h1>
                     <div className={`
 grid
 lg:grid-cols-[50px_1fr_120px_90px_150px_130px_90px_140px]
