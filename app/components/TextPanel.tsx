@@ -59,7 +59,7 @@ export default function TextPanel({
         setLines(prev => prev.map(updater));
     };
     const ONE_MM_PX = 96 / 25.4
-    const SAFE = ONE_MM_PX + 1;
+    const SAFE = ONE_MM_PX;
     return (
         <>
             <div className="mt-4 flex md:flex-row flex-col gap-3 md:gap-0 
@@ -71,7 +71,7 @@ export default function TextPanel({
                         <div className="flex gap-3 items-center">
                             <button
                                 onClick={() =>
-                                    updateAllLines(line => ({ ...line, align: "left" }))
+                                    updateAllLines(line => ({ ...line, align: "left", x: 0, }))
                                 }
                                 className="border border-gray-300 rounded-[10px] p-2 hover:bg-blue-900 hover:text-white transition">
                                 <MdFormatAlignLeft size={22} className="lg:w-[22px] w-[20px]" />
@@ -88,7 +88,7 @@ export default function TextPanel({
                             <button className="border border-gray-300 rounded-[10px] p-2 hover:bg-blue-900 hover:text-white transition">
                                 <MdFormatAlignRight
                                     onClick={() =>
-                                        updateAllLines(line => ({ ...line, align: "right" }))
+                                        updateAllLines(line => ({ ...line, align: "right", x: 0, }))
                                     }
                                     size={22} className="lg:w-[22px] w-[20px]" />
                             </button>
@@ -305,15 +305,33 @@ text-sm
 
                         <div className="p-2 flex gap-1">
                             <IconBtn active={topRound.align === "left"}
-                                onClick={() => setTopRound(prev => ({ ...prev, align: "left" }))}>
+                                onClick={() =>
+                                    setLines(prev =>
+                                        prev.map(line =>
+                                            moveLine({ ...line, align: "left" }, 0, 0, CANVAS_W, STAMP_W, STAMP_H)
+                                        )
+                                    )
+                                }>
                                 <MdFormatAlignLeft size={22} />
                             </IconBtn>
                             <IconBtn active={topRound.align === "center"}
-                                onClick={() => setTopRound(prev => ({ ...prev, align: "center" }))}>
+                                onClick={() =>
+                                    setLines(prev =>
+                                        prev.map(line =>
+                                            moveLine({ ...line, align: "center" }, 0, 0, CANVAS_W, STAMP_W, STAMP_H)
+                                        )
+                                    )
+                                }>
                                 <MdFormatAlignCenter size={22} />
                             </IconBtn>
                             <IconBtn active={topRound.align === "right"}
-                                onClick={() => setTopRound(prev => ({ ...prev, align: "right" }))}>
+                                onClick={() =>
+                                    setLines(prev =>
+                                        prev.map(line =>
+                                            moveLine({ ...line, align: "right" }, 0, 0, CANVAS_W, STAMP_W, STAMP_H)
+                                        )
+                                    )
+                                }>
                                 <MdFormatAlignRight size={22} />
                             </IconBtn>
                         </div>

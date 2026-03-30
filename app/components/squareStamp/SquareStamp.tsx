@@ -1566,9 +1566,17 @@ export default function SquareStamp() {
 
                         <button
                             onClick={handleSaveAndReturn}
-                            className="bg-green-700 text-white px-6 py-2 rounded"
+                            className={`px-6 w-[200px] rounded flex items-center justify-center gap-2
+    ${saving ? "bg-green-700 text-white cursor-not-allowed" : "bg-green-700 text-white"}`}
                         >
-                            zur Karte hinzufügen
+                            {saving ? (
+                                <>
+                                    <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+
+                                </>
+                            ) : (
+                                "Zur Karte hinzufügen"
+                            )}
                         </button>
                     </div>
 
