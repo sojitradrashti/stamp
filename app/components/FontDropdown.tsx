@@ -37,7 +37,7 @@ export default function FontDropdown({
 
             {open && (
                 <div
-                    className="absolute z-[100] top-full mt-2 w-[520px]
+                    className="absolute z-[100] top-full mt-2 md:w-[520px] w-[290px]
           bg-white border border-gray-400 shadow-xl
           max-h-[300px] overflow-y-auto"
                 >

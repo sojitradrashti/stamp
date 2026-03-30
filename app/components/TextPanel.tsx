@@ -157,7 +157,7 @@ export default function TextPanel({
                                         x: 0,
                                     }));
                                 }}
-                                 className={`pos-btn border border-gray-400 
+                                className={`pos-btn border border-gray-400 
     lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
     rounded-[5px] flex justify-center items-center
     ${isCenterDate ? "opacity-40 cursor-not-allowed" : "hover:bg-blue-900 hover:text-white"}
@@ -251,7 +251,7 @@ export default function TextPanel({
 grid
 lg:grid-cols-[50px_1fr_120px_90px_150px_130px_90px_140px]
 md:grid-cols-[20px_1fr_100px_80px_100px_100px_70px_100px]
-grid-cols-3 sm:grid-cols-4
+grid-cols-1 sm:grid-cols-4
 items-center
 text-sm
 
@@ -270,8 +270,161 @@ text-sm
                                 }
                                 className="w-full border border-gray-300 px-2 py-1 rounded-[3px] flex justify-between items-center text-sm bg-white" />
                         </div>
+                        <div className="grid grid-cols-2 md:hidden">
 
-                        <div className="p-2">
+                            <div className="p-2">
+                                <FontDropdown
+                                    value={topRound.font}
+                                    onChange={(font) =>
+                                        setTopRound(prev => ({
+                                            ...prev,
+                                            font,
+                                        }))
+                                    } />
+                            </div>
+
+                            <div className="p-2">
+                                <FontSizeDropdown
+                                    value={topRound.size}
+                                    onChange={(size) =>
+                                        setTopRound(prev => ({
+                                            ...prev,
+                                            size,
+                                        }))
+                                    } />
+                            </div>
+
+                            <div className="p-2 flex gap-1">
+                                <IconBtn active={topRound.bold}
+                                    onClick={() =>
+                                        setTopRound(prev => ({
+                                            ...prev,
+                                            bold: !prev.bold,
+                                        }))
+                                    } ><FaBold /></IconBtn>
+                                <IconBtn active={topRound.italic}
+                                    onClick={() =>
+                                        setTopRound(prev => ({
+                                            ...prev,
+                                            italic: !prev.italic,
+                                        }))
+                                    }><FaItalic /></IconBtn>
+                                <IconBtn disabled><FaUnderline /></IconBtn>
+                                {/* <IconBtn disabled><FaCopy /></IconBtn> */}
+                            </div>
+
+                            {/* <div className="p-2 flex gap-1">
+                            <IconBtn active={topRound.align === "left"}
+                                onClick={() =>
+                                    setLines(prev =>
+                                        prev.map(line =>
+                                            moveLine({ ...line, align: "left" }, 0, 0, CANVAS_W, STAMP_W, STAMP_H)
+                                        )
+                                    )
+                                }>
+                                <MdFormatAlignLeft size={22} />
+                            </IconBtn>
+                            <IconBtn active={topRound.align === "center"}
+                                onClick={() =>
+                                    setLines(prev =>
+                                        prev.map(line =>
+                                            moveLine({ ...line, align: "center" }, 0, 0, CANVAS_W, STAMP_W, STAMP_H)
+                                        )
+                                    )
+                                }>
+                                <MdFormatAlignCenter size={22} />
+                            </IconBtn>
+                            <IconBtn active={topRound.align === "right"}
+                                onClick={() =>
+                                    setLines(prev =>
+                                        prev.map(line =>
+                                            moveLine({ ...line, align: "right" }, 0, 0, CANVAS_W, STAMP_W, STAMP_H)
+                                        )
+                                    )
+                                }>
+                                <MdFormatAlignRight size={22} />
+                            </IconBtn>
+                        </div> */}
+
+                            <div className="p-2 flex gap-1">
+                                <IconBtn active={topRound.align === "left"}
+                                    onClick={() => setTopRound(prev => ({ ...prev, align: "left" }))}>
+                                    <MdFormatAlignLeft size={22} />
+                                </IconBtn>
+                                <IconBtn active={topRound.align === "center"}
+                                    onClick={() => setTopRound(prev => ({ ...prev, align: "center" }))}>
+                                    <MdFormatAlignCenter size={22} />
+                                </IconBtn>
+                                <IconBtn active={topRound.align === "right"}
+                                    onClick={() => setTopRound(prev => ({ ...prev, align: "right" }))}>
+                                    <MdFormatAlignRight size={22} />
+                                </IconBtn>
+                            </div>
+
+                            <div className="p-2 flex gap-1">
+                                <IconBtn onClick={() =>
+                                    setTopRound(prev => ({
+                                        ...prev,
+                                        letterSpacing: prev.letterSpacing - 0.5,
+                                    }))
+                                }>A-</IconBtn>
+                                <IconBtn onClick={() =>
+                                    setTopRound(prev => ({
+                                        ...prev,
+                                        letterSpacing: prev.letterSpacing + 0.5,
+                                    }))
+                                }>A+</IconBtn>
+                            </div>
+
+                            <div className="p-2 flex gap-1">
+                                <IconBtn
+                                    onClick={() =>
+                                        setTopRound(prev => ({
+                                            ...prev,
+                                            angleOffset: (prev.angleOffset || 0) - 1
+                                        }))
+                                    }>
+                                    <Image src="/assets/Linear/Arrows/left.svg" alt="left" width={9} height={9} />
+
+                                </IconBtn>
+
+                                <IconBtn onClick={() =>
+                                    setTopRound(prev => ({
+                                        ...prev,
+                                        angleOffset: (prev.angleOffset || 0) + 1
+                                    }))
+                                }>
+                                    <Image src="/assets/Linear/Arrows/right.svg" alt="left" width={9} height={9} />
+                                </IconBtn>
+                                <IconBtn
+                                    onClick={() =>
+                                        setTopRound(prev => ({
+                                            ...prev,
+                                            radiusOffset: (prev.radiusOffset || 0) + 1
+                                        }))
+                                    }>
+                                    <Image src="/assets/Linear/Arrows/top.svg" alt="left" width={15} height={15} />
+                                </IconBtn>
+                                <IconBtn onClick={() =>
+                                    setTopRound(prev => ({
+                                        ...prev,
+                                        radiusOffset: (prev.radiusOffset || 0) - 1
+                                    }))
+                                }>
+                                    <Image src="/assets/Linear/Arrows/bottom.svg" alt="left" width={15} height={15} />
+                                </IconBtn >
+
+                                {/* {line.inverted && (
+                            <>
+                                <IconBtn onClick={() => { const copy = [...lines]; copy[index].invertPadding = Math.max(MIN_INVERT_PADDING, copy[index].invertPadding - 1); setLines(copy); }}>-</IconBtn>
+                                <IconBtn onClick={() => { const copy = [...lines]; copy[index].invertPadding = Math.min(MAX_INVERT_PADDING, copy[index].invertPadding + 1); setLines(copy); }}>+</IconBtn>
+                            </>
+                        )} */}
+                            </div>
+                        </div>
+
+
+                        <div className="p-2 hidden md:block">
                             <FontDropdown
                                 value={topRound.font}
                                 onChange={(font) =>
@@ -282,7 +435,7 @@ text-sm
                                 } />
                         </div>
 
-                        <div className="p-2">
+                        <div className="p-2 hidden md:block">
                             <FontSizeDropdown
                                 value={topRound.size}
                                 onChange={(size) =>
@@ -293,7 +446,7 @@ text-sm
                                 } />
                         </div>
 
-                        <div className="p-2 flex gap-1">
+                        <div className="p-2 md:flex gap-1 hidden ">
                             <IconBtn active={topRound.bold}
                                 onClick={() =>
                                     setTopRound(prev => ({
@@ -345,7 +498,7 @@ text-sm
                             </IconBtn>
                         </div> */}
 
-                          <div className="p-2 flex gap-1">
+                        <div className="p-2 flex gap-1 hidden md:flex">
                             <IconBtn active={topRound.align === "left"}
                                 onClick={() => setTopRound(prev => ({ ...prev, align: "left" }))}>
                                 <MdFormatAlignLeft size={22} />
@@ -360,7 +513,7 @@ text-sm
                             </IconBtn>
                         </div>
 
-                        <div className="p-2 flex gap-1">
+                        <div className="p-2 md:flex hidden gap-1">
                             <IconBtn onClick={() =>
                                 setTopRound(prev => ({
                                     ...prev,
@@ -375,7 +528,7 @@ text-sm
                             }>A+</IconBtn>
                         </div>
 
-                        <div className="p-2 flex gap-1">
+                        <div className="p-2 md:flex hidden gap-1">
                             <IconBtn
                                 onClick={() =>
                                     setTopRound(prev => ({
@@ -421,6 +574,7 @@ text-sm
                         )} */}
                         </div>
                     </div>
+
                 </div>
                 <div className=" border-t border-gray-300 text-sm">
                     <h1 className={`p-2 flex md:hidden items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold`}>2</h1>
@@ -429,7 +583,7 @@ text-sm
 grid
 lg:grid-cols-[50px_1fr_120px_90px_150px_130px_90px_140px]
 md:grid-cols-[20px_1fr_100px_80px_100px_100px_70px_100px]
-grid-cols-3 sm:grid-cols-4
+grid-cols-1 sm:grid-cols-4
 items-center
 text-sm
 
@@ -449,8 +603,125 @@ text-sm
                                 }
                                 className="w-full border border-gray-300 px-2 py-1 rounded-[3px] flex justify-between items-center text-sm bg-white" />
                         </div>
+                        <div className="grid grid-cols-2 md:hidden">
+                            <div className="p-2">
+                                <FontDropdown
+                                    value={bottomRound.font}
+                                    onChange={(font) =>
+                                        setBottomRound(prev => ({
+                                            ...prev,
+                                            font,
+                                        }))
+                                    } />
+                            </div>
 
-                        <div className="p-2">
+                            <div className="p-2">
+                                <FontSizeDropdown
+                                    value={bottomRound.size}
+                                    onChange={(size) =>
+                                        setBottomRound(prev => ({
+                                            ...prev,
+                                            size,
+                                        }))
+                                    } />
+                            </div>
+
+                            <div className="p-2 flex gap-1">
+                                <IconBtn active={bottomRound.bold}
+                                    onClick={() =>
+                                        setBottomRound(prev => ({
+                                            ...prev,
+                                            bold: !prev.bold,
+                                        }))
+                                    } ><FaBold /></IconBtn>
+                                <IconBtn active={bottomRound.italic}
+                                    onClick={() =>
+                                        setBottomRound(prev => ({
+                                            ...prev,
+                                            italic: !prev.italic,
+                                        }))
+                                    }><FaItalic /></IconBtn>
+                                <IconBtn disabled><FaUnderline /></IconBtn>
+                                {/* <IconBtn disabled><FaCopy /></IconBtn> */}
+                            </div>
+                            <div className="p-2 flex gap-1">
+                                <IconBtn active={bottomRound.align === "left"}
+                                    onClick={() => setBottomRound(prev => ({ ...prev, align: "left" }))}>
+                                    <MdFormatAlignLeft size={22} />
+                                </IconBtn>
+                                <IconBtn active={bottomRound.align === "center"}
+                                    onClick={() => setBottomRound(prev => ({ ...prev, align: "center" }))}>
+                                    <MdFormatAlignCenter size={22} />
+                                </IconBtn>
+                                <IconBtn active={bottomRound.align === "right"}
+                                    onClick={() => setBottomRound(prev => ({ ...prev, align: "right" }))}>
+                                    <MdFormatAlignRight size={22} />
+                                </IconBtn>
+                            </div>
+
+                            <div className="p-2 flex gap-1">
+                                <IconBtn onClick={() =>
+                                    setBottomRound(prev => ({
+                                        ...prev,
+                                        letterSpacing: prev.letterSpacing - 0.5,
+                                    }))
+                                }>A-</IconBtn>
+                                <IconBtn onClick={() =>
+                                    setBottomRound(prev => ({
+                                        ...prev,
+                                        letterSpacing: prev.letterSpacing + 0.5,
+                                    }))
+                                }>A+</IconBtn>
+                            </div>
+
+                            <div className="p-2 flex gap-1">
+                                <IconBtn
+                                    onClick={() =>
+                                        setBottomRound(prev => ({
+                                            ...prev,
+                                            angleOffset: (prev.angleOffset || 0) - 1
+                                        }))
+                                    }>
+                                    <Image src="/assets/Linear/Arrows/left.svg" alt="left" width={9} height={9} />
+
+                                </IconBtn>
+
+                                <IconBtn onClick={() =>
+                                    setBottomRound(prev => ({
+                                        ...prev,
+                                        angleOffset: (prev.angleOffset || 0) + 1
+                                    }))
+                                }>
+                                    <Image src="/assets/Linear/Arrows/right.svg" alt="left" width={9} height={9} />
+                                </IconBtn>
+                                <IconBtn
+                                    onClick={() =>
+                                        setBottomRound(prev => ({
+                                            ...prev,
+                                            radiusOffset: (prev.radiusOffset || 0) - 1
+                                        }))
+                                    }>
+                                    <Image src="/assets/Linear/Arrows/top.svg" alt="left" width={15} height={15} />
+                                </IconBtn>
+                                <IconBtn onClick={() =>
+                                    setBottomRound(prev => ({
+                                        ...prev,
+                                        radiusOffset: (prev.radiusOffset || 0) + 1
+                                    }))
+                                }>
+                                    <Image src="/assets/Linear/Arrows/bottom.svg" alt="left" width={15} height={15} />
+                                </IconBtn >
+
+                                {/* {line.inverted && (
+                            <>
+                                <IconBtn onClick={() => { const copy = [...lines]; copy[index].invertPadding = Math.max(MIN_INVERT_PADDING, copy[index].invertPadding - 1); setLines(copy); }}>-</IconBtn>
+                                <IconBtn onClick={() => { const copy = [...lines]; copy[index].invertPadding = Math.min(MAX_INVERT_PADDING, copy[index].invertPadding + 1); setLines(copy); }}>+</IconBtn>
+                            </>
+                        )} */}
+                            </div>
+                        </div>
+
+                        <div className="p-2 md:block hidden">
                             <FontDropdown
                                 value={bottomRound.font}
                                 onChange={(font) =>
@@ -461,7 +732,7 @@ text-sm
                                 } />
                         </div>
 
-                        <div className="p-2">
+                        <div className="p-2 md:block hidden">
                             <FontSizeDropdown
                                 value={bottomRound.size}
                                 onChange={(size) =>
@@ -472,7 +743,7 @@ text-sm
                                 } />
                         </div>
 
-                        <div className="p-2 flex gap-1">
+                        <div className="p-2 md:flex hidden gap-1">
                             <IconBtn active={bottomRound.bold}
                                 onClick={() =>
                                     setBottomRound(prev => ({
@@ -490,7 +761,7 @@ text-sm
                             <IconBtn disabled><FaUnderline /></IconBtn>
                             {/* <IconBtn disabled><FaCopy /></IconBtn> */}
                         </div>
-                        <div className="p-2 flex gap-1">
+                        <div className="p-2 md:flex hidden gap-1">
                             <IconBtn active={bottomRound.align === "left"}
                                 onClick={() => setBottomRound(prev => ({ ...prev, align: "left" }))}>
                                 <MdFormatAlignLeft size={22} />
@@ -505,7 +776,7 @@ text-sm
                             </IconBtn>
                         </div>
 
-                        <div className="p-2 flex gap-1">
+                        <div className="p-2 md:flex hidden gap-1">
                             <IconBtn onClick={() =>
                                 setBottomRound(prev => ({
                                     ...prev,
@@ -520,7 +791,7 @@ text-sm
                             }>A+</IconBtn>
                         </div>
 
-                        <div className="p-2 flex gap-1">
+                        <div className="p-2 md:flex hidden gap-1">
                             <IconBtn
                                 onClick={() =>
                                     setBottomRound(prev => ({
@@ -581,14 +852,13 @@ text-sm
 grid
 lg:grid-cols-[50px_1fr_120px_90px_150px_130px_90px_140px]
 md:grid-cols-[20px_1fr_100px_80px_100px_100px_70px_100px]
-grid-cols-3 sm:grid-cols-4
+grid-cols-1 sm:grid-cols-4
 items-center
 text-sm
 ${index !== 0 ? "md:border-t border-gray-300 mt-2" : ""}
 `}>
 
                             <div className="p-2 flex items-center gap-1 md:text-[16px] md:font-normal text-[18px] font-bold md:flex hidden">{index + 3}.</div>
-
                             <div className="p-2">
                                 <input
                                     value={lines[index].text}
@@ -600,7 +870,115 @@ ${index !== 0 ? "md:border-t border-gray-300 mt-2" : ""}
                                     className="w-full border border-gray-300 px-2 py-1 rounded-[3px] flex justify-between items-center text-sm bg-white" />
                             </div>
 
-                            <div className="p-2">
+                            <div className="grid grid-cols-2 md:hidden">
+
+
+                                <div className="p-2">
+                                    <FontDropdown
+                                        value={lines[index].font}
+                                        onChange={(font) => {
+                                            const copy = [...lines];
+                                            copy[index].font = font;
+                                            setLines(copy);
+                                        }}
+                                    />
+                                </div>
+
+                                <div className="p-2">
+                                    <FontSizeDropdown
+                                        value={lines[index].size}
+                                        onChange={(size) => {
+                                            const copy = [...lines];
+                                            copy[index].size = size;
+                                            setLines(copy);
+                                        }}
+                                    />
+                                </div>
+
+                                <div className="p-2 flex gap-1">
+                                    <IconBtn active={line.bold} onClick={() => { const copy = [...lines]; copy[index].bold = !copy[index].bold; setLines(copy); }}><FaBold /></IconBtn>
+                                    <IconBtn active={line.italic} onClick={() => { const copy = [...lines]; copy[index].italic = !copy[index].italic; setLines(copy); }}><FaItalic /></IconBtn>
+                                    <IconBtn active={line.underline} onClick={() => { const copy = [...lines]; copy[index].underline = !copy[index].underline; setLines(copy); }}><FaUnderline /></IconBtn>
+                                    {/* <IconBtn active={line.inverted} onClick={() => { const copy = [...lines]; copy[index].inverted = !copy[index].inverted; setLines(copy); }}><FaCopy /></IconBtn> */}
+                                </div>
+
+                                <div className="p-2 flex gap-1">
+                                    <IconBtn
+                                        active={line.align === "left"}
+                                        onClick={() => {
+                                            setLines(prev => {
+                                                const copy = [...prev];
+                                                copy[index] = {
+                                                    ...copy[index],
+                                                    align: "left",
+                                                    x: SAFE
+                                                };
+                                                return copy;
+                                            });
+                                        }}
+                                    ><MdFormatAlignLeft size={22} /></IconBtn>
+
+                                    <IconBtn active={line.align === "center"} onClick={() => { const copy = [...lines]; copy[index].align = "center"; setLines(copy); }}><MdFormatAlignCenter size={22} /></IconBtn>
+                                    <IconBtn
+                                        active={line.align === "right"}
+                                        onClick={() => {
+                                            const SAFE = ONE_MM_PX + 1;
+
+                                            setLines(prev => {
+                                                const copy = [...prev];
+                                                copy[index] = {
+                                                    ...copy[index],
+                                                    align: "right",
+                                                    x: -SAFE
+                                                };
+                                                return copy;
+                                            });
+                                        }}
+                                    ><MdFormatAlignRight size={22} /></IconBtn>
+                                </div>
+
+                                <div className="p-2 flex gap-1">
+                                    <IconBtn onClick={() => { const copy = [...lines]; copy[index].letterSpacing -= 0.5; setLines(copy); }}>A-</IconBtn>
+                                    <IconBtn onClick={() => { const copy = [...lines]; copy[index].letterSpacing += 0.5; setLines(copy); }}>A+</IconBtn>
+                                </div>
+
+                                <div className="p-2 flex gap-1">
+                                    <IconBtn onClick={() => { setLines(prev => { const copy = [...prev]; copy[index] = moveLine(copy[index], -5, 0, CANVAS_W, STAMP_W, STAMP_H); return copy; }); }}>
+                                        <Image src="/assets/Linear/Arrows/left.svg" alt="left" width={9} height={9} />
+                                    </IconBtn>
+
+                                    <IconBtn onClick={() => { setLines(prev => { const copy = [...prev]; copy[index] = moveLine(copy[index], 5, 0, CANVAS_W, STAMP_W, STAMP_H); return copy; }); }}>
+                                        <Image src="/assets/Linear/Arrows/right.svg" alt="left" width={9} height={9} />
+                                    </IconBtn>
+                                    <IconBtn onClick={() => { setLines(prev => { const copy = [...prev]; copy[index] = moveLine(copy[index], 0, -5, CANVAS_W, STAMP_W, STAMP_H); return copy; }); }}>
+                                        <Image src="/assets/Linear/Arrows/top.svg" alt="left" width={15} height={15} />
+                                    </IconBtn>
+                                    <IconBtn onClick={() => { setLines(prev => { const copy = [...prev]; copy[index] = moveLine(copy[index], 0, 5, CANVAS_W, STAMP_W, STAMP_H); return copy; }); }}>
+                                        <Image src="/assets/Linear/Arrows/bottom.svg" alt="left" width={15} height={15} />
+                                    </IconBtn>
+
+                                    {line.inverted && (
+                                        <>
+                                            <IconBtn onClick={() => { const copy = [...lines]; copy[index].invertPadding = Math.max(MIN_INVERT_PADDING, copy[index].invertPadding - 1); setLines(copy); }}>-</IconBtn>
+                                            <IconBtn onClick={() => { const copy = [...lines]; copy[index].invertPadding = Math.min(MAX_INVERT_PADDING, copy[index].invertPadding + 1); setLines(copy); }}>+</IconBtn>
+                                        </>
+                                    )}
+                                </div>
+                            </div>
+
+
+                            <div className="p-2 md:block hidden ">
+                                <input
+                                    value={lines[index].text}
+                                    onChange={(e) => {
+                                        const copy = [...lines];
+                                        copy[index].text = e.target.value;
+                                        setLines(copy);
+                                    }}
+                                    className="w-full border border-gray-300 px-2 py-1 rounded-[3px] flex justify-between items-center text-sm bg-white" />
+                            </div>
+
+                            <div className="p-2 md:block hidden">
                                 <FontDropdown
                                     value={lines[index].font}
                                     onChange={(font) => {
@@ -611,7 +989,7 @@ ${index !== 0 ? "md:border-t border-gray-300 mt-2" : ""}
                                 />
                             </div>
 
-                            <div className="p-2">
+                            <div className="p-2 md:block hidden">
                                 <FontSizeDropdown
                                     value={lines[index].size}
                                     onChange={(size) => {
@@ -622,14 +1000,14 @@ ${index !== 0 ? "md:border-t border-gray-300 mt-2" : ""}
                                 />
                             </div>
 
-                            <div className="p-2 flex gap-1">
+                            <div className="p-2 md:flex hidden gap-1">
                                 <IconBtn active={line.bold} onClick={() => { const copy = [...lines]; copy[index].bold = !copy[index].bold; setLines(copy); }}><FaBold /></IconBtn>
                                 <IconBtn active={line.italic} onClick={() => { const copy = [...lines]; copy[index].italic = !copy[index].italic; setLines(copy); }}><FaItalic /></IconBtn>
                                 <IconBtn active={line.underline} onClick={() => { const copy = [...lines]; copy[index].underline = !copy[index].underline; setLines(copy); }}><FaUnderline /></IconBtn>
                                 {/* <IconBtn active={line.inverted} onClick={() => { const copy = [...lines]; copy[index].inverted = !copy[index].inverted; setLines(copy); }}><FaCopy /></IconBtn> */}
                             </div>
 
-                            <div className="p-2 flex gap-1">
+                            <div className="p-2 md:flex hidden gap-1">
                                 <IconBtn
                                     active={line.align === "left"}
                                     onClick={() => {
@@ -664,12 +1042,12 @@ ${index !== 0 ? "md:border-t border-gray-300 mt-2" : ""}
                                 ><MdFormatAlignRight size={22} /></IconBtn>
                             </div>
 
-                            <div className="p-2 flex gap-1">
+                            <div className="p-2 md:flex hidden gap-1">
                                 <IconBtn onClick={() => { const copy = [...lines]; copy[index].letterSpacing -= 0.5; setLines(copy); }}>A-</IconBtn>
                                 <IconBtn onClick={() => { const copy = [...lines]; copy[index].letterSpacing += 0.5; setLines(copy); }}>A+</IconBtn>
                             </div>
 
-                            <div className="p-2 flex gap-1">
+                            <div className="p-2 md:flex hidden gap-1">
                                 <IconBtn onClick={() => { setLines(prev => { const copy = [...prev]; copy[index] = moveLine(copy[index], -5, 0, CANVAS_W, STAMP_W, STAMP_H); return copy; }); }}>
                                     <Image src="/assets/Linear/Arrows/left.svg" alt="left" width={9} height={9} />
                                 </IconBtn>

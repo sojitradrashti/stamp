@@ -2553,7 +2553,7 @@ function TextPanel({
 grid
 lg:grid-cols-[50px_1fr_120px_90px_150px_130px_90px_140px]
 md:grid-cols-[20px_1fr_100px_80px_100px_100px_70px_100px]
-grid-cols-3 sm:grid-cols-4
+grid-cols-1 sm:grid-cols-4
 items-center
 text-sm
 ${index !== 0 ? "md:border-t border-gray-300 mt-2" : ""}
@@ -2579,6 +2579,7 @@ ${index !== 0 ? "md:border-t border-gray-300 mt-2" : ""}
         flex justify-between items-center text-sm bg-white"/>
 
                             </div>
+                            <div className="grid grid-cols-2 md:hidden">
 
                             {/* FONT */}
                             <div className="p-2">
@@ -2754,6 +2755,270 @@ ${index !== 0 ? "md:border-t border-gray-300 mt-2" : ""}
 
                             {/* POSITION */}
                             <div className="p-2 flex gap-1">
+                                <IconBtn onClick={() => {
+                                    setLines(prev => {
+                                        const copy = [...prev];
+                                        copy[index] = moveLine(copy[index], -5, 0, CANVAS_W,
+                                            STAMP_W,
+                                            STAMP_H, frame);
+                                        return copy;
+                                    });
+                                }}>
+
+                                    <Image src="/assets/Linear/Arrows/left.svg"
+                                        alt="left" width={9} height={9} />
+                                </IconBtn>
+
+
+                                <IconBtn onClick={() => {
+                                    setLines(prev => {
+                                        const copy = [...prev];
+                                        copy[index] = moveLine(copy[index], 5, 0, CANVAS_W,
+                                            STAMP_W, STAMP_H, frame);
+                                        return copy;
+                                    });
+                                }}>
+                                    <Image src="/assets/Linear/Arrows/right.svg"
+                                        alt="left"
+                                        width={9} height={9} />
+                                </IconBtn>
+                                <IconBtn onClick={() => {
+                                    setLines(prev => {
+                                        const copy = [...prev];
+                                        copy[index] = moveLine(copy[index], 0, -5, CANVAS_W,
+                                            STAMP_W,
+                                            STAMP_H, frame);
+                                        return copy;
+                                    });
+                                }}>
+                                    <Image src="/assets/Linear/Arrows/top.svg"
+                                        alt="left"
+                                        width={15} height={15} />
+                                </IconBtn>
+                                <IconBtn onClick={() => {
+                                    setLines(prev => {
+                                        const copy = [...prev];
+                                        copy[index] = moveLine(copy[index], 0, 5, CANVAS_W,
+                                            STAMP_W,
+                                            STAMP_H, frame);
+                                        return copy;
+                                    });
+                                }}>
+
+                                    <Image src="/assets/Linear/Arrows/bottom.svg"
+                                        alt="left" width={15} height={15} />
+                                </IconBtn>
+
+
+                                {line.inverted && (
+                                    <>
+                                        <IconBtn
+                                            onClick={() => {
+                                                const copy = [...lines];
+                                                copy[index].invertPadding = Math.max(
+                                                    MIN_INVERT_PADDING,
+                                                    copy[index].invertPadding - 1
+                                                );
+                                                setLines(copy);
+                                            }}
+                                        >
+                                            <h1 className="text-[16px] leading-[24px] font-semibold">−</h1>
+                                        </IconBtn>
+
+                                        <IconBtn
+                                            onClick={() => {
+                                                const copy = [...lines];
+                                                copy[index].invertPadding = Math.min(
+                                                    MAX_INVERT_PADDING,
+                                                    copy[index].invertPadding + 1
+                                                );
+                                                setLines(copy);
+                                            }}
+                                        >
+                                            <h1 className="text-[16px] leading-[24px] font-semibold">+</h1>
+                                        </IconBtn>
+                                    </>
+                                )}
+
+
+                            </div>
+                            </div>
+
+
+                            {/* FONT */}
+                            <div className="p-2 hidden md:block">
+                                <FontDropdown
+                                    value={lines[index].font}
+                                    onChange={(font) => {
+                                        const copy = [...lines];
+                                        copy[index].font = font;
+                                        setLines(copy);
+                                    }}
+                                />
+
+
+                            </div>
+
+                            {/* SIZE */}
+                            <div className="p-2 hidden md:block">
+                                <FontSizeDropdown
+                                    value={lines[index].size}
+                                    onChange={(size) => {
+                                        const copy = [...lines];
+                                        copy[index].size = size;
+                                        copy[index].x = 0;
+                                        setLines(copy);
+                                    }}
+                                />
+
+
+                            </div>
+
+                            {/* OPTIONS */}
+                            <div className="p-2 md:flex hidden gap-1">
+                                <IconBtn
+                                    active={line.bold}
+                                    onClick={() => {
+                                        const copy = [...lines];
+                                        copy[index].bold = !copy[index].bold;
+                                        setLines(copy);
+                                    }}
+                                >
+                                    <FaBold />
+                                </IconBtn>
+
+                                <IconBtn
+                                    active={line.italic}
+                                    onClick={() => {
+                                        const copy = [...lines];
+                                        copy[index].italic = !copy[index].italic;
+                                        setLines(copy);
+                                    }}
+                                >
+                                    <FaItalic />
+                                </IconBtn>
+
+                                <IconBtn
+                                    active={line.underline}
+                                    onClick={() => {
+                                        const copy = [...lines];
+                                        copy[index].underline = !copy[index].underline;
+                                        setLines(copy);
+                                    }}
+                                >
+                                    <FaUnderline />
+                                </IconBtn>
+
+                                {/* <IconBtn
+                                    active={line.inverted}
+                                    onClick={() => {
+                                        const copy = [...lines];
+                                        copy[index].inverted = !copy[index].inverted;
+                                        setLines(copy);
+                                    }}
+                                >
+                                    <FaCopy />
+                                </IconBtn> */}
+
+                            </div>
+
+                            {/* ORIENTATION */}
+                            <div className="p-2 md:flex hidden gap-1">
+
+                                {/* LEFT */}
+                                <IconBtn
+                                    active={line.align === "left"}
+                                    onClick={() =>
+                                        setLines(prev => {
+                                            const copy = [...prev];
+                                            copy[index] = moveLine(
+                                                { ...copy[index], align: "left" },
+                                                0,
+                                                0,
+                                                CANVAS_W,
+                                                STAMP_W,
+                                                STAMP_H,
+                                                frame
+                                            );
+                                            return copy;
+                                        })
+                                    }
+                                >
+                                    <MdFormatAlignLeft size={22} />
+                                </IconBtn>
+
+                                {/* CENTER */}
+                                <IconBtn
+                                    active={line.align === "center"}
+                                    onClick={() =>
+                                        setLines(prev => {
+                                            const copy = [...prev];
+                                            copy[index] = moveLine(
+                                                { ...copy[index], align: "center" },
+                                                0,
+                                                0,
+                                                CANVAS_W,
+                                                STAMP_W,
+                                                STAMP_H,
+                                                frame
+                                            );
+                                            return copy;
+                                        })
+                                    }
+                                >
+                                    <MdFormatAlignCenter size={22} />
+                                </IconBtn>
+
+                                {/* RIGHT */}
+                                <IconBtn
+                                    active={line.align === "right"}
+                                    onClick={() =>
+                                        setLines(prev => {
+                                            const copy = [...prev];
+                                            copy[index] = moveLine(
+                                                { ...copy[index], align: "right" },
+                                                0,
+                                                0,
+                                                CANVAS_W,
+                                                STAMP_W,
+                                                STAMP_H,
+                                                frame
+                                            );
+                                            return copy;
+                                        })
+                                    }
+                                >
+                                    <MdFormatAlignRight size={22} />
+                                </IconBtn>
+
+                            </div>
+
+                            {/* WIDTH */}
+                            <div className="p-2 md:flex hidden gap-1">
+                                <IconBtn
+                                    onClick={() => {
+                                        const copy = [...lines];
+                                        copy[index].letterSpacing -= 0.5;
+                                        setLines(copy);
+                                    }}
+                                >
+                                    A-
+                                </IconBtn>
+
+                                <IconBtn
+                                    onClick={() => {
+                                        const copy = [...lines];
+                                        copy[index].letterSpacing += 0.5;
+                                        setLines(copy);
+                                    }}
+                                >
+                                    A+
+                                </IconBtn>
+
+                            </div>
+
+                            {/* POSITION */}
+                            <div className="p-2 md:flex hidden gap-1">
                                 <IconBtn onClick={() => {
                                     setLines(prev => {
                                         const copy = [...prev];
@@ -4268,7 +4533,7 @@ function FontDropdown({
             {/* Dropdown */}
             {open && (
                 <div
-                    className="absolute z-[100] top-full mt-2 md:w-[520px] w-[200px]
+                    className="absolute z-[100] top-full mt-2 md:w-[520px] w-[290px]
           bg-white border border-gray-400 shadow-xl
           max-h-[300px] overflow-y-auto"
                 >
