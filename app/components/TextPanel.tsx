@@ -24,6 +24,8 @@ export default function TextPanel({
     STAMP_H,
     stampImage,
     hasDate,
+    dateArea,
+    datePosition
 }: {
     lines: Line[];
     setLines: React.Dispatch<React.SetStateAction<Line[]>>;
@@ -39,9 +41,11 @@ export default function TextPanel({
     STAMP_H: number;
     stampImage: StampImage | null;
     hasDate?: boolean
+    dateArea?: { x: number; y: number; w: number; h: number };
+    datePosition?: string;
 }) {
     const HEADER = [
-         "#",
+        "#",
         "Inhalt",
         "Schriftart",
         "Größe",
@@ -144,11 +148,23 @@ export default function TextPanel({
 
                             <button
                                 onClick={() =>
-                                    updateAllLines(line => ({
-                                        ...line,
-                                        verticalAlign: "top",
-                                        y: ONE_MM_PX + 1
-                                    }))
+                                    updateAllLines(line => {
+                                        let newY = ONE_MM_PX + 1;
+
+                                        if (hasDate && datePosition === "center") {
+                                            // Push text ABOVE date area
+                                            const safeTopY =
+                                                -(STAMP_H / 2 - (dateArea?.y ?? 0)) + SAFE;
+
+                                            newY = Math.min(newY, safeTopY);
+                                        }
+
+                                        return {
+                                            ...line,
+                                            verticalAlign: "top",
+                                            y: newY,
+                                        };
+                                    })
                                 }
                                 className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
                                  rounded-[5px] flex justify-center items-center">
@@ -177,11 +193,26 @@ export default function TextPanel({
 
                             <button
                                 onClick={() =>
-                                    updateAllLines(line => ({
-                                        ...line,
-                                        verticalAlign: "bottom",
-                                        y: -(ONE_MM_PX + 1)
-                                    }))
+                                    updateAllLines(line => {
+                                        let newY = -(ONE_MM_PX + 1);
+
+                                        if (hasDate && datePosition === "center") {
+                                            // Push text BELOW date area
+                                            const safeBottomY =
+                                                (dateArea?.y ?? 0) +
+                                                (dateArea?.h ?? 0) -
+                                                STAMP_H / 2 +
+                                                SAFE;
+
+                                            newY = Math.max(newY, safeBottomY);
+                                        }
+
+                                        return {
+                                            ...line,
+                                            verticalAlign: "bottom",
+                                            y: newY,
+                                        };
+                                    })
                                 }
                                 className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px] rounded-[5px] flex justify-center items-center">
                                 <Image src="/assets/Linear/Arrows/bottom.svg"

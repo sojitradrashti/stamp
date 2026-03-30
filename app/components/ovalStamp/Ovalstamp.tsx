@@ -598,6 +598,7 @@ export default function Ovalstamp() {
                 const finalReturnUrl = new URL(returnUrl, window.location.origin);
                 finalReturnUrl.searchParams.set("designUUID", result.designUUID || designUUID);
                 finalReturnUrl.searchParams.set("ordernumber", orderNumber || "");
+                finalReturnUrl.searchParams.set("layoutLink", result.previewUrl || "");
                 window.location.href = finalReturnUrl.toString();
             } else {
                 window.location.href = "https://stage5610.stempelfactory.de/checkout/cart";

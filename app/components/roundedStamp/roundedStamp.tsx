@@ -556,6 +556,7 @@ export default function RoundStampe() {
                 const finalReturnUrl = new URL(returnUrl, window.location.origin);
                 finalReturnUrl.searchParams.set("designUUID", result.designUUID || designUUID);
                 finalReturnUrl.searchParams.set("ordernumber", orderNumber || "");
+                finalReturnUrl.searchParams.set("layoutLink", result.previewUrl || "");
                 window.location.href = finalReturnUrl.toString();
             } else {
                 window.location.href = "https://stage5610.stempelfactory.de/checkout/cart";
@@ -990,14 +991,18 @@ export default function RoundStampe() {
 
         const limit = safeRadius - Math.max(textWidth, textHeight) / 2;
 
-        if (dist > limit) return { x, y };
+        // ✅ IF OUTSIDE → CLAMP BACK
+        if (dist > limit) {
+            const angle = Math.atan2(dy, dx);
 
-        const angle = Math.atan2(dy, dx);
+            return {
+                x: centerX + Math.cos(angle) * limit,
+                y: centerY + Math.sin(angle) * limit
+            };
+        }
 
-        return {
-            x: centerX + Math.cos(angle) * limit,
-            y: centerY + Math.sin(angle) * limit
-        };
+        // ✅ IF SAFE → KEEP POSITION
+        return { x, y };
     }
     const getInkColor = (color?: string | null) => {
         switch (color) {
@@ -1159,6 +1164,8 @@ export default function RoundStampe() {
 
         return checkGroup(topLines, topStartY) || checkGroup(bottomLines, bottomStartY);
     })();
+
+
 
 
     return (
@@ -1811,7 +1818,9 @@ export default function RoundStampe() {
                                         STAMP_W={STAMP_W}
                                         STAMP_H={STAMP_H}
                                         stampImage={graphicImage || clipartImage}
-                                        hasDate={hasDate} />
+                                        hasDate={hasDate}
+                                        dateArea={dateArea ?? undefined}
+                                        datePosition={datePosition} />
                                 )}
 
                                 {activeTab === "frame" && <FramePanel frame={frame} setFrame={setFrame} />}
