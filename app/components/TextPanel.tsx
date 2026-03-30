@@ -308,7 +308,7 @@ text-sm
                             {/* <IconBtn disabled><FaCopy /></IconBtn> */}
                         </div>
 
-                        <div className="p-2 flex gap-1">
+                        {/* <div className="p-2 flex gap-1">
                             <IconBtn active={topRound.align === "left"}
                                 onClick={() =>
                                     setLines(prev =>
@@ -337,6 +337,21 @@ text-sm
                                         )
                                     )
                                 }>
+                                <MdFormatAlignRight size={22} />
+                            </IconBtn>
+                        </div> */}
+
+                          <div className="p-2 flex gap-1">
+                            <IconBtn active={topRound.align === "left"}
+                                onClick={() => setTopRound(prev => ({ ...prev, align: "left" }))}>
+                                <MdFormatAlignLeft size={22} />
+                            </IconBtn>
+                            <IconBtn active={topRound.align === "center"}
+                                onClick={() => setTopRound(prev => ({ ...prev, align: "center" }))}>
+                                <MdFormatAlignCenter size={22} />
+                            </IconBtn>
+                            <IconBtn active={topRound.align === "right"}
+                                onClick={() => setTopRound(prev => ({ ...prev, align: "right" }))}>
                                 <MdFormatAlignRight size={22} />
                             </IconBtn>
                         </div>
