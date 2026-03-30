@@ -81,7 +81,11 @@ export default function TextPanel({
 
                             <button
                                 onClick={() =>
-                                    updateAllLines(line => ({ ...line, align: "center" }))
+                                    updateAllLines(line => ({
+                                        ...line,
+                                        align: "center",
+                                        x: 0,
+                                    }))
                                 }
                                 className="border border-gray-300 rounded-[10px] p-2 hover:bg-blue-900 hover:text-white transition">
                                 <MdFormatAlignCenter size={22} className="lg:w-[22px] w-[20px]" />
@@ -171,7 +175,7 @@ export default function TextPanel({
                                     updateAllLines(line => ({
                                         ...line,
                                         verticalAlign: "top",
-                                        y: ONE_MM_PX + 1,
+                                        y: 0,
                                     }));
                                 }}
                                 className={`pos-btn border border-gray-400 
@@ -211,7 +215,7 @@ export default function TextPanel({
                                     updateAllLines(line => ({
                                         ...line,
                                         verticalAlign: "bottom",
-                                        y: -(ONE_MM_PX + 1),
+                                        y: 0,
                                     }));
                                 }}
                                 className={`pos-btn border border-gray-400 
