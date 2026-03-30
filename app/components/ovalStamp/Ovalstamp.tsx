@@ -1862,7 +1862,9 @@ export default function Ovalstamp() {
                                             STAMP_W={STAMP_W}
                                             STAMP_H={STAMP_H}
                                             stampImage={graphicImage || clipartImage}
-                                            hasDate={hasDate} />
+                                            hasDate={hasDate} 
+                                            datePosition={datePosition}/>
+                                            
                                     )}
 
                                     {activeTab === "frame" && <FramePanel frame={frame} setFrame={setFrame} />}

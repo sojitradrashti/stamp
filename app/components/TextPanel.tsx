@@ -60,6 +60,8 @@ export default function TextPanel({
     };
     const ONE_MM_PX = 96 / 25.4
     const SAFE = ONE_MM_PX;
+
+    const isCenterDate = hasDate && datePosition === "center";
     return (
         <>
             <div className="mt-4 flex md:flex-row flex-col gap-3 md:gap-0 
@@ -101,14 +103,22 @@ export default function TextPanel({
                         <div className="flex gap-2 items-center ">
 
                             <button
-                                onClick={() =>
+                                disabled={isCenterDate}
+                                onClick={() => {
+                                    if (isCenterDate) return;
+
                                     updateAllLines(line => ({
                                         ...line,
                                         align: "left",
                                         x: 0,
-                                    }))
-                                }
-                                className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px] rounded-[5px] flex justify-center items-center">
+                                    }));
+                                }}
+                                className={`pos-btn border border-gray-400 
+    lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
+    rounded-[5px] flex justify-center items-center
+    ${isCenterDate ? "opacity-40 cursor-not-allowed" : "hover:bg-blue-900 hover:text-white"}
+    `}
+                            >
                                 <Image src="/assets/Linear/Arrows/left.svg"
                                     alt="left" width={10} height={10} className="lg:w-[10px] md:w-[8px]" />
                             </button>
@@ -126,50 +136,52 @@ export default function TextPanel({
                                 <div className="flex leading-none">
 
                                     <Image src="/assets/Linear/Arrows/right.svg"
-                                        alt="left" width={10} height={10} className="lg:w-[10px] md:w-[8px]" />
+                                        alt="center" width={10} height={10} className="lg:w-[10px] md:w-[8px]" />
                                     <Image src="/assets/Linear/Arrows/left.svg"
-                                        alt="left" width={10} height={10} className="lg:w-[10px] md:w-[8px]" />
+                                        alt="center" width={10} height={10} className="lg:w-[10px] md:w-[8px]" />
                                 </div>
                             </button>
 
                             <button
-                                onClick={() =>
+                                disabled={isCenterDate}
+                                onClick={() => {
+                                    if (isCenterDate) return;
+
                                     updateAllLines(line => ({
                                         ...line,
                                         align: "right",
                                         x: 0,
-                                    }))
-                                }
-                                className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
-                                 rounded-[5px] flex justify-center items-center">
+                                    }));
+                                }}
+                                 className={`pos-btn border border-gray-400 
+    lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
+    rounded-[5px] flex justify-center items-center
+    ${isCenterDate ? "opacity-40 cursor-not-allowed" : "hover:bg-blue-900 hover:text-white"}
+    `}
+                            >
                                 <Image src="/assets/Linear/Arrows/right.svg"
-                                    alt="left" width={10} height={10} className="lg:w-[10px] md:w-[8px]" />
+                                    alt="right" width={10} height={10} className="lg:w-[10px] md:w-[8px]" />
                             </button>
 
                             <button
-                                onClick={() =>
-                                    updateAllLines(line => {
-                                        let newY = ONE_MM_PX + 1;
+                                disabled={isCenterDate}
+                                onClick={() => {
+                                    if (isCenterDate) return;
 
-                                        if (hasDate && datePosition === "center") {
-                                            // Push text ABOVE date area
-                                            const safeTopY =
-                                                -(STAMP_H / 2 - (dateArea?.y ?? 0)) + SAFE;
-
-                                            newY = Math.min(newY, safeTopY);
-                                        }
-
-                                        return {
-                                            ...line,
-                                            verticalAlign: "top",
-                                            y: newY,
-                                        };
-                                    })
-                                }
-                                className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
-                                 rounded-[5px] flex justify-center items-center">
+                                    updateAllLines(line => ({
+                                        ...line,
+                                        verticalAlign: "top",
+                                        y: ONE_MM_PX + 1,
+                                    }));
+                                }}
+                                className={`pos-btn border border-gray-400 
+    lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
+    rounded-[5px] flex justify-center items-center
+    ${isCenterDate ? "opacity-40 cursor-not-allowed" : "hover:bg-blue-900 hover:text-white"}
+    `}
+                            >
                                 <Image src="/assets/Linear/Arrows/top.svg"
-                                    alt="left" width={15} height={15} className="lg:w-[15px] md:w-[12px]" />
+                                    alt="top" width={15} height={15} className="lg:w-[15px] md:w-[12px]" />
                             </button>
 
                             <button
@@ -185,38 +197,31 @@ export default function TextPanel({
                                 <div className="flex flex-col leading-none  items-center">
 
                                     <Image src="/assets/Linear/Arrows/bottom.svg"
-                                        alt="left" width={15} height={15} className="lg:w-[15px] md:w-[12px]" />
+                                        alt="center" width={15} height={15} className="lg:w-[15px] md:w-[12px]" />
                                     <Image src="/assets/Linear/Arrows/top.svg"
-                                        alt="left" width={15} height={15} className="lg:w-[15px] md:w-[12px]" />
+                                        alt="center" width={15} height={15} className="lg:w-[15px] md:w-[12px]" />
                                 </div>
                             </button>
 
                             <button
-                                onClick={() =>
-                                    updateAllLines(line => {
-                                        let newY = -(ONE_MM_PX + 1);
+                                disabled={isCenterDate}
+                                onClick={() => {
+                                    if (isCenterDate) return;
 
-                                        if (hasDate && datePosition === "center") {
-                                            // Push text BELOW date area
-                                            const safeBottomY =
-                                                (dateArea?.y ?? 0) +
-                                                (dateArea?.h ?? 0) -
-                                                STAMP_H / 2 +
-                                                SAFE;
-
-                                            newY = Math.max(newY, safeBottomY);
-                                        }
-
-                                        return {
-                                            ...line,
-                                            verticalAlign: "bottom",
-                                            y: newY,
-                                        };
-                                    })
-                                }
-                                className="pos-btn border border-gray-400 lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px] rounded-[5px] flex justify-center items-center">
+                                    updateAllLines(line => ({
+                                        ...line,
+                                        verticalAlign: "bottom",
+                                        y: -(ONE_MM_PX + 1),
+                                    }));
+                                }}
+                                className={`pos-btn border border-gray-400 
+    lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
+    rounded-[5px] flex justify-center items-center
+    ${isCenterDate ? "opacity-40 cursor-not-allowed" : "hover:bg-blue-900 hover:text-white"}
+    `}
+                            >
                                 <Image src="/assets/Linear/Arrows/bottom.svg"
-                                    alt="left" width={15} height={15} className="lg:w-[15px] md:w-[12px]" />
+                                    alt="bottom" width={15} height={15} className="lg:w-[15px] md:w-[12px]" />
                             </button>
                         </div>
 

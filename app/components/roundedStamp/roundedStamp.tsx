@@ -942,12 +942,13 @@ export default function RoundStampe() {
                 }
             }
 
+            // In the validation useEffect, same replacement:
             const textX =
                 line.align === "left"
-                    ? textAreaStartX + TEXT_SAFE_PADDING + line.x
+                    ? STAMP_W / 2 - SAFE_RADIUS + TEXT_SAFE_PADDING + line.x
                     : line.align === "center"
-                        ? textAreaStartX + textAreaWidth / 2 + line.x
-                        : textAreaStartX + textAreaWidth - TEXT_SAFE_PADDING + line.x;
+                        ? STAMP_W / 2 + line.x
+                        : STAMP_W / 2 + SAFE_RADIUS - TEXT_SAFE_PADDING + line.x;
 
             const textY = STAMP_H / 2 + line.y;
 
@@ -1302,7 +1303,7 @@ export default function RoundStampe() {
                             {saving ? (
                                 <>
                                     <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                                    
+
                                 </>
                             ) : (
                                 "Zur Karte hinzufügen"
@@ -1807,10 +1808,10 @@ export default function RoundStampe() {
 
                                                                                 const textX =
                                                                                     line.align === "left"
-                                                                                        ? textAreaStartX + TEXT_SAFE_PADDING + line.x
+                                                                                        ? STAMP_W / 2 - SAFE_RADIUS + TEXT_SAFE_PADDING + line.x   // clamp to circle left edge
                                                                                         : line.align === "center"
-                                                                                            ? textAreaStartX + textAreaWidth / 2 + line.x
-                                                                                            : textAreaStartX + textAreaWidth - TEXT_SAFE_PADDING + line.x;
+                                                                                            ? STAMP_W / 2 + line.x                                   // true center
+                                                                                            : STAMP_W / 2 + SAFE_RADIUS - TEXT_SAFE_PADDING + line.x; // clamp to circle right edge
 
 
                                                                                 // Compute actual left/right edges based on SVG text anchor
