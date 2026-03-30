@@ -818,7 +818,7 @@ export default function SquareStamp() {
             if (!svg) return;
 
             const serializer = new XMLSerializer();
-            const PADDING = 2; // px padding to avoid clipping the red border stroke
+            const PADDING = 4; // px padding to avoid clipping the red border stroke
 
             // Clone the SVG and adjust viewBox to include overflow
             const clone = svg.cloneNode(true) as SVGSVGElement;
@@ -826,7 +826,7 @@ export default function SquareStamp() {
             clone.setAttribute("width", String(BASE_W + PADDING * 2));
             clone.setAttribute("height", String(BASE_H + PADDING * 2));
             clone.removeAttribute("class"); // remove overflow-visible
-            const svgString = serializer.serializeToString(svg);
+            const svgString = serializer.serializeToString(clone);
 
             /* ================= SVG → PNG (HIGH QUALITY) ================= */
 
@@ -850,11 +850,14 @@ export default function SquareStamp() {
 
             await new Promise<void>((resolve, reject) => {
                 img.onload = () => {
+                    const paddedW = BASE_W + PADDING * 2;
+                    const paddedH = BASE_H + PADDING * 2;
+
                     ctx.setTransform(
-                        printWidthPx / BASE_W,
+                        printWidthPx / paddedW,
                         0,
                         0,
-                        printHeightPx / BASE_H,
+                        printHeightPx / paddedH,
                         0,
                         0
                     );
@@ -2295,19 +2298,11 @@ function TextPanel({
                             {/* CENTER */}
                             <button
                                 onClick={() =>
-                                    setLines(prev =>
-                                        prev.map(line =>
-                                            moveLine(
-                                                { ...line, align: "center" },
-                                                0,
-                                                0,
-                                                CANVAS_W,
-                                                STAMP_W,
-                                                STAMP_H,
-                                                frame
-                                            )
-                                        )
-                                    )
+                                    updateAllLines(line => ({
+                                        ...line,
+                                        align: "center",
+                                        x: 0,
+                                    }))
                                 }
                                 className="border border-gray-300 rounded-[10px] lg:p-2 p-1 hover:bg-blue-900 hover:text-white transition"
                             >
@@ -2488,6 +2483,7 @@ function TextPanel({
 
                             {/* Down */}
                             <button
+                                disabled={isCenterDate}
                                 onClick={() =>
                                     updateAllLines(line =>
                                         moveLine(
@@ -2501,10 +2497,14 @@ function TextPanel({
                                         )
                                     )
                                 }
-                                className="pos-btn border border-gray-400 
-    lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px] 
+                                className={`pos-btn border border-gray-400 
+    lg:w-[30px] lg:h-[30px] md:w-[20px] md:h-[20px] w-[25px] h-[25px]
     rounded-[5px] flex justify-center items-center
-    hover:bg-blue-900 hover:text-white"
+    ${isCenterDate
+                                        ? "opacity-40 cursor-not-allowed"
+                                        : "hover:bg-blue-900 hover:text-white"}
+    `}
+                                title={isCenterDate ? "Disabled when date is centered" : ""}
                             >
                                 <Image
                                     src="/assets/Linear/Arrows/bottom.svg"
